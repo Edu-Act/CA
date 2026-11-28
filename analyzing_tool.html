@@ -148,9 +148,9 @@
     }
     .btn-save-section:hover:not(:disabled) { background: #3a65c0; }
     .btn-ai-section {
-      background: #e8f5e9;
-      color: #2e7d32;
-      border: 1px solid #a5d6a7;
+      background: #f1f8f2;
+      color: #5a9e62;
+      border: 1px solid #c8e6c9;
       padding: 7px 12px;
       font-size: 13px;
       font-weight: 600;
@@ -159,11 +159,11 @@
       margin-right: 6px;
       transition: background 0.2s;
     }
-    .btn-ai-section:hover { background: #c8e6c9; }
+    .btn-ai-section:hover { background: #e0f0e2; }
     .btn-close-section {
-      background: #fff3e0;
-      color: #e65100;
-      border: 1px solid #ffcc80;
+      background: #fdf6ee;
+      color: #c77a00;
+      border: 1px solid #f0dbb8;
       padding: 7px 12px;
       font-size: 13px;
       font-weight: 600;
@@ -172,7 +172,7 @@
       margin-right: 6px;
       transition: background 0.2s;
     }
-    .btn-close-section:hover { background: #ffe0b2; }
+    .btn-close-section:hover { background: #f5e8d0; }
 
     /* Navigation Confirm Modal */
     .nav-confirm-overlay {
@@ -265,11 +265,15 @@
       margin-bottom: 10px;
     }
     .ai-modal-value.ai-reason {
-      min-height: 240px;
-      max-height: 400px;
+      min-height: 360px;
+      max-height: 600px;
       overflow-y: auto;
       margin-bottom: 14px;
+      scrollbar-width: thin;
     }
+    .ai-modal-value.ai-reason::-webkit-scrollbar { display: block; width: 6px; }
+    .ai-modal-value.ai-reason::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 3px; }
+    .ai-modal-value.ai-reason::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
     .ai-modal-bottom-btns {
       display: flex;
       justify-content: center;
@@ -504,21 +508,19 @@
     }
 
     .col-labels .result-label {
-      margin-left: auto;
-      text-align: right;
+      margin-left: 8px;
+      text-align: left;
       padding: 3px 12px;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
       font-family: 'Georgia', 'Times New Roman', serif;
       font-weight: 700;
-      color: #555;
-      font-size: 14px;
+      color: #2e6b3a;
+      font-size: 13px;
       line-height: 22px;
       min-height: 22px;
-      border: 1.5px solid #aab;
-      border-radius: 20px;
-      background: transparent;
+      border: none;
+      border-radius: 16px;
+      background: #e8f4e8;
       flex: none;
     }
 
@@ -744,7 +746,7 @@
       border: none;
       border-top: 1px solid #e0e0e0;
       padding: 10px 16px;
-      font-size: 14px;
+      font-size: 15px;
       font-family: inherit;
       resize: none;
       background: #fafbfc;
@@ -753,6 +755,8 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
       text-align: justify;
+      line-height: 1.75;
+      spellcheck: false;
     }
     .form-textarea::-webkit-scrollbar { display: none; }
 
@@ -990,6 +994,7 @@
         font-size: 13px;
         color: #000;
         margin-bottom: 4px;
+        margin-top: 2em;
       }
       .print-reason-text {
         font-weight: 400;
@@ -1002,6 +1007,138 @@
       .top-bar, .panel-resizer, .main-container {
         display: none !important;
       }
+      .print-header-area {
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+      }
+      .print-reason-block {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* ── Radio button text styling ── */
+    .header-check-items label {
+      color: #666;
+    }
+    .header-check-items label:has(input[type="radio"]:checked) {
+      color: #000;
+      font-weight: 700;
+    }
+
+    /* ── Dropdown text styling ── */
+    .inline-dropdown-group select {
+      font-size: 13px;
+    }
+    .inline-dropdown-group select option:checked {
+      font-weight: 700;
+    }
+    select.has-value {
+      font-weight: 700;
+    }
+
+    /* ── Section background when empty ── */
+    .expand-section.section-empty .expand-header {
+      background: #e8e8e8 !important;
+    }
+    .expand-section.section-empty.active .expand-header {
+      background: #ddd !important;
+    }
+
+    /* ── Overview section ── */
+    .section-overview .expand-header { background: #f0eaff; }
+    .section-overview.active .expand-header { background: #e0d4f5; }
+
+    /* ── First section (confusing) new color to differentiate from empty ── */
+    .section-noevidence:not(.section-empty) .expand-header { background: #fff3e0; }
+    .section-noevidence:not(.section-empty).active .expand-header { background: #ffe0b2; }
+
+    /* ── PDF search bar ── */
+    .pdf-search-bar {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      padding: 4px 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .pdf-search-bar.active { display: flex; }
+    .pdf-search-bar input {
+      border: none;
+      outline: none;
+      font-size: 13px;
+      width: 180px;
+      padding: 4px 0;
+    }
+    .pdf-search-bar button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      color: #666;
+      padding: 2px 4px;
+    }
+    .pdf-search-bar button:hover { color: #333; }
+    .pdf-search-bar .search-count {
+      font-size: 11px;
+      color: #888;
+      white-space: nowrap;
+    }
+
+    /* ── Textarea with scrollbar ── */
+    .form-textarea.with-scrollbar {
+      scrollbar-width: thin;
+      -ms-overflow-style: auto;
+    }
+    .form-textarea.with-scrollbar::-webkit-scrollbar { display: block; width: 6px; }
+    .form-textarea.with-scrollbar::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 3px; }
+    .form-textarea.with-scrollbar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+    .form-textarea.with-scrollbar::-webkit-scrollbar-thumb:hover { background: #aaa; }
+
+    /* ── Section-centered modal ── */
+    .section-modal-overlay {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 500;
+      align-items: center;
+      justify-content: center;
+    }
+    .section-modal-overlay.active { display: flex; }
+    .section-modal-box {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+      text-align: center;
+      min-width: 240px;
+      max-width: 340px;
+    }
+    .section-modal-box p {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 16px;
+      color: #333;
+    }
+    .section-modal-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .section-modal-btns button {
+      padding: 7px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -1131,13 +1268,18 @@
       </div>
       <div class="top-right" style="flex: 1;">
         <span id="userEmail" style="display: none;"></span>
-        <div class="action-group" style="width: 100%; margin-left: 0;">
-          <span id="colBChip" onclick="startEditColB()" title="클릭하여 수정" style="cursor:pointer; margin-right: auto; text-align: left; padding: 3px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #dff0df; border-radius: 20px; color: #2e6b3a; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; max-width: 16em;"></span>
-          <input type="text" id="colBInput" style="display:none; border:1px solid #28a745; outline:none; font-size:14px; padding:3px 10px; min-width:60px; max-width:16em; border-radius:20px; background:#f0fff0; margin-right:auto;" />
-          <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
-          <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet</button>
-          <button class="btn btn-warning action-btn-h" onclick="printPage()">Print</button>
-          <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
+        <div class="col-labels" style="width: 100%; gap: 0;">
+          <span class="chip" id="colGSpan" title="클릭하여 수정" style="cursor:pointer; font-weight:700; background:#e8edf3; color:#3a506b; border-radius:20px; padding:4px 14px; font-size:14px;" onclick="startEditColG()"></span>
+          <input type="text" id="colGInput" class="chip" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em;" />
+          <span id="colEqualSign" style="font-size:17px; font-weight:400; color:#666; flex:none; margin:0 4px;">=</span>
+          <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700; border-radius:20px; padding:4px 14px;" onclick="startEditColJ()">??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i></span>
+          <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; background:#fff8ef;" />
+          <div class="action-group" style="margin-left: auto;">
+            <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
+            <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet</button>
+            <button class="btn btn-warning action-btn-h" onclick="printPage()">Print</button>
+            <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1151,12 +1293,11 @@
       </div>
       <div class="top-right" style="justify-content: flex-start; flex: 1; min-width: 0;">
         <div class="col-labels" style="width: 100%;">
-          <span class="chip" id="colGSpan" title="클릭하여 수정" style="cursor:pointer; font-weight:700;" onclick="startEditColG()"></span>
-          <input type="text" id="colGInput" class="chip" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em;" />
-          <span id="colEqualSign" style="font-size:17px; font-weight:400; color:#666; flex:none; margin:0;">=</span>
-          <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700;" onclick="startEditColJ()">??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i></span>
-          <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; background:#fff8ef;" />
-          <span class="result-label" style="flex: 0 0 auto; min-width: 0;"></span>
+          <div style="flex: 1 1 auto; min-width: 0; display: flex; align-items: center;">
+            <span id="colBChip" onclick="startEditColB()" title="클릭하여 수정" style="cursor:pointer; text-align: left; padding: 3px 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #dff0df; border-radius: 20px; color: #2e6b3a; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; max-width: 100%;"></span>
+            <input type="text" id="colBInput" style="display:none; border:1px solid #28a745; outline:none; font-size:14px; padding:3px 10px; min-width:60px; max-width:16em; border-radius:20px; background:#f0fff0;" />
+          </div>
+          <span class="result-label" style="flex: none; padding: 3px 12px; background: #e8f4e8; border-radius: 16px; font-size: 13px; font-weight: 600; color: #2e6b3a; white-space: nowrap;"></span>
           <button id="headerToggleBtn" onclick="toggleHeader()" style="flex:none; width:42px; height:31px; border:1px solid #ccc; border-radius:4px; background:#f0f2f5; cursor:pointer; font-size:14px; font-weight:700; color:#666; display:flex; align-items:center; justify-content:center; padding:0; transition:background 0.2s;" title="헤더 축소">▲</button>
         </div>
       </div>
@@ -1167,6 +1308,13 @@
   <div class="main-container">
 
     <div class="pdf-panel" id="pdfPanel">
+      <div class="pdf-search-bar" id="pdfSearchBar">
+        <i class="ti ti-search" style="font-size:14px; color:#888;"></i>
+        <input type="text" id="pdfSearchInput" placeholder="PDF 내 검색..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchInPdf();}" />
+        <span class="search-count" id="pdfSearchCount"></span>
+        <button onclick="searchInPdf()" title="검색"><i class="ti ti-arrow-right" style="font-size:13px;"></i></button>
+        <button onclick="closePdfSearch()" title="닫기"><i class="ti ti-x" style="font-size:13px;"></i></button>
+      </div>
       <span class="pdf-placeholder" id="pdfPlaceholder">상단의 Load 버튼을 클릭하면 해당 연구물의 PDF가 보여집니다.</span>
     </div>
 
@@ -1177,20 +1325,40 @@
       <!-- 의미 칩이 상단 col-labels로 이동됨, 히든 필드로 값 유지 -->
       <input type="hidden" id="topNoteField" />
 
+
+      <!-- ⓪ 연구의 개요 (K열) -->
+      <div class="expand-section section-overview" id="sectionOverview">
+        <div class="expand-header" onclick="toggleSectionExpand('overview')">
+          <div class="header-content">
+            <div class="header-check-items">
+              <label id="overviewLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer;">
+                <i class="ti ti-file-description" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
+                연구의 개요
+              </label>
+              <span class="section-check" id="checkOverview" style="display:none;">✓</span>
+            </div>
+          </div>
+          <button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('overview');">Close</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+        </div>
+        <div class="expand-body">
+          <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
+        </div>
+      </div>
+
       <!-- ① 교육≠교육학 / 교육=교육학 (L열, M열) -->
       <div class="expand-section section-noevidence" id="sectionConfusing">
         <div class="expand-header" onclick="toggleSectionExpand('confusing')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육≠교육학" onclick="expandSection('confusing');" /> 교육≠교육학</label>
-              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfEq" value="교육=교육학" onclick="expandSection('confusing');" /> 교육=교육학</label>
+              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육≠교육학" onclick="toggleRadioSection('confusing', this);" /> 교육≠교육학</label>
+              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfEq" value="교육=교육학" onclick="toggleRadioSection('confusing', this);" /> 교육=교육학</label>
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
           <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('confusing');">Close</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..."></textarea>
+          <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1200,7 +1368,7 @@
           <div class="header-content">
             <div class="header-check-items">
               <label onclick="event.stopPropagation();">
-                <input type="radio" name="institutionalRadio" id="radioInstBasis" value="제도 기반" onclick="onInstitutionalChange('basis');" /> 제도 기반
+                <input type="radio" name="institutionalRadio" id="radioInstBasis" value="제도 기반" onclick="onInstitutionalChange('basis'); toggleRadioSection('institutional', this);" /> 제도 기반
                 <span class="inline-dropdown-group" id="instBasisDropdownGroup" style="display:none;">
                   <select id="instBasisDropdown">
                     <option value="" disabled selected>선택</option>
@@ -1210,7 +1378,7 @@
                 </span>
               </label>
               <label onclick="event.stopPropagation();">
-                <input type="radio" name="institutionalRadio" id="radioInstNone" value="제도 무관" onclick="onInstitutionalChange('none');" /> 제도 무관
+                <input type="radio" name="institutionalRadio" id="radioInstNone" value="제도 무관" onclick="onInstitutionalChange('none'); toggleRadioSection('institutional', this);" /> 제도 무관
                 <span class="inline-dropdown-group" id="instNoneDropdownGroup" style="display:none;">
                   <select id="instNoneDropdown">
                     <option value="" disabled selected>선택</option>
@@ -1225,7 +1393,7 @@
           <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('institutional');">Close</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..."></textarea>
+          <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1234,9 +1402,9 @@
         <div class="expand-header" onclick="toggleSectionExpand('referencing')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();"><input type="radio" name="referencingRadio" id="radioRefCommon" value="상식 참조" onclick="onReferencingChange('common');" /> 상식 참조</label>
+              <label onclick="event.stopPropagation();"><input type="radio" name="referencingRadio" id="radioRefCommon" value="상식 참조" onclick="onReferencingChange('common'); toggleRadioSection('referencing', this);" /> 상식 참조</label>
               <label onclick="event.stopPropagation();">
-                <input type="radio" name="referencingRadio" id="radioRefAcademic" value="학적 지식 참조" onclick="onReferencingChange('academic');" /> 학적 지식 참조
+                <input type="radio" name="referencingRadio" id="radioRefAcademic" value="학적 지식 참조" onclick="onReferencingChange('academic'); toggleRadioSection('referencing', this);" /> 학적 지식 참조
                 <span class="inline-dropdown-group" id="refDropdownGroup" style="display:none;">
                   <select id="refDropdown"><option value="" disabled selected>참조 분과 선택</option></select>
                   <span class="add-btn" onclick="event.stopPropagation(); showAddPopover('ref');">+
@@ -1257,7 +1425,7 @@
           <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('referencing');">Close</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..."></textarea>
+          <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1267,7 +1435,7 @@
           <div class="header-content">
             <div class="header-check-items">
               <label onclick="event.stopPropagation();">
-                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange();" />
+                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); toggleRadioSection('functioning', this);" />
                 기대 결과 혹은 기능
                 <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
                   → <select id="funcDropdown"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
@@ -1289,7 +1457,7 @@
           <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('functioning');">Close</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..."></textarea>
+          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1300,8 +1468,14 @@
   <div class="ai-modal-overlay" id="aiModalOverlay" onclick="closeAiModal();">
     <div class="ai-modal-box" onclick="event.stopPropagation();">
       <div class="ai-modal-title" id="aiModalTitle">AI 분석 결과</div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:4px;">교육의 의미 (T열)</div>
+      <div class="ai-modal-value ai-judgment" id="aiModalOverviewAi" style="min-height:24px; margin-bottom:10px;">-</div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:4px;">연구 개요 AI (U열)</div>
+      <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalOverviewDetailAi" style="min-height:120px; max-height:200px; overflow-y:auto; margin-bottom:10px;">-</div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:4px;">판정</div>
       <div class="ai-modal-value ai-judgment" id="aiModalJudgment">-</div>
-      <div class="ai-modal-value ai-reason" id="aiModalReason">-</div>
+      <div style="font-size:12px; color:#888; font-weight:600; margin-bottom:4px;">판정 사유</div>
+      <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalReason" style="overflow-y:auto;">-</div>
       <div class="ai-modal-bottom-btns">
         <button class="ai-modal-close" onclick="closeAiModal();">Close</button>
         <button class="ai-modal-apply" onclick="applyAiToSection();">Apply</button>
@@ -1366,6 +1540,17 @@
       document.getElementById('aiModalTitle').textContent = map.title;
       document.getElementById('aiModalJudgment').textContent = judgment;
       document.getElementById('aiModalReason').textContent = reason;
+
+      // Overview fields (T열=meaning=colJ, U열=overview_ai=col_overview_ai)
+      var overviewAi = '-';
+      var overviewDetailAi = '-';
+      if (typeof allRowsCache !== 'undefined' && allRowsCache && typeof dataIndex !== 'undefined' && allRowsCache[dataIndex]) {
+        var rowObj2 = allRowsCache[dataIndex];
+        overviewAi = rowObj2.colJ || '-';
+        overviewDetailAi = rowObj2.col_overview_ai || '-';
+      }
+      document.getElementById('aiModalOverviewAi').textContent = overviewAi;
+      document.getElementById('aiModalOverviewDetailAi').textContent = overviewDetailAi;
 
       // 오른쪽 패널(form-panel) 기준으로 위치 설정
       var overlay = document.getElementById('aiModalOverlay');
@@ -1575,12 +1760,14 @@
 
     // ── 각 섹션의 저장된 상태 (독립 섹션) ──
     let savedSnapshots = {
+      overview: '',
       confusing: '',
       institutional: '',
       referencing: '',
       functioning: ''
     };
     let savedRadioSnapshots = {
+      overview: '',
       confusing: '',
       institutional: '',
       referencing: '',
@@ -1588,6 +1775,7 @@
     };
 
     function getTextareaId(section) {
+      if (section === 'overview') return 'overviewTextField';
       if (section === 'confusing') return 'confusingTextField';
       if (section === 'institutional') return 'institutionalTextField';
       if (section === 'referencing') return 'referencingTextField';
@@ -1596,6 +1784,7 @@
     }
 
     function getRadioName(section) {
+      if (section === 'overview') return null;
       if (section === 'confusing') return 'confusingRadio';
       if (section === 'institutional') return 'institutionalRadio';
       if (section === 'referencing') return 'referencingRadio';
@@ -1647,6 +1836,7 @@
     }
 
     function getSectionEl(section) {
+      if (section === 'overview') return document.getElementById('sectionOverview');
       if (section === 'confusing') return document.getElementById('sectionConfusing');
       if (section === 'institutional') return document.getElementById('sectionInstitutional');
       if (section === 'referencing') return document.getElementById('sectionReferencing');
@@ -1654,7 +1844,7 @@
       return null;
     }
 
-    var allSections = ['confusing','institutional','referencing','functioning'];
+    var allSections = ['overview','confusing','institutional','referencing','functioning'];
 
     // 현재 열려있는 섹션 찾기
     function getActiveSection() {
@@ -1696,6 +1886,20 @@
 
     // 이전 호환용 — 내부에서 직접 호출 시 가드 없이 열기
     function expandSection(section) {
+      doExpandSection(section);
+    }
+
+    // 라디오 버튼 토글: 이미 체크된 라디오를 다시 클릭하면 섹션 접기
+    var _lastRadioClicked = {};
+    function toggleRadioSection(section, radio) {
+      var sectionEl = getSectionEl(section);
+      if (!sectionEl) return;
+      var radioId = radio.id;
+      if (sectionEl.classList.contains('active') && _lastRadioClicked[section] === radioId) {
+        collapseSection(section);
+        return;
+      }
+      _lastRadioClicked[section] = radioId;
       doExpandSection(section);
     }
 
@@ -2049,6 +2253,29 @@
 
     // ── savePair: 모든 섹션의 저장을 통합 처리 ──
     function doSave(type) {
+      if (type === 'overview') {
+        var textVal = document.getElementById('overviewTextField').value.trim();
+        fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 12, value: textVal })
+        })
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res.success) {
+              if (allRowsCache[dataIndex]) allRowsCache[dataIndex].col_overview = textVal;
+              setCheckVisible(document.getElementById('checkOverview'), true);
+              persistCache();
+              takeSnapshot('overview');
+              showConfirmSaveDone('저장되었습니다.');
+            } else {
+              showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
+            }
+          })
+          .catch(function(err) { showConfirmSaveDone('저장 중 오류가 발생했습니다.'); });
+        return;
+      }
+
       if (type === 'confusing') {
         // Validation
         var selRadio = document.querySelector('input[name="confusingRadio"]:checked');
@@ -2059,7 +2286,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 11, val1: val1, col2: 12, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 13, val1: val1, col2: 14, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2100,7 +2327,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 13, val1: val1, col2: 14, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 15, val1: val1, col2: 16, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2138,7 +2365,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 15, val1: val1, col2: 16, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 17, val1: val1, col2: 18, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2169,7 +2396,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 17, val1: val1, col2: 18, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 19, val1: val1, col2: 20, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2196,7 +2423,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 19, value: meaningVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 21, value: meaningVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2218,7 +2445,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 9, value: pdfVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 10, value: pdfVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2241,7 +2468,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 8, value: apaVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 9, value: apaVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2413,7 +2640,7 @@
     }
 
     // ── 데이터 캐시 (전체 한 번에 로드) ──
-    var CACHE_VERSION = 'v5_newStructure'; // K-S열 구조 변경: 4섹션 독립
+    var CACHE_VERSION = 'v7_keywordCol'; // G열 keyword 추가, 열 이동 G~AC → H~AD
     let allRowsCache = []; // [{row, colA, colB, colG, colH, colI, colJ, colK, ...}, ...]
     let dataIndex = 0;     // 현재 표시 중인 캐시 인덱스
     let dataLoaded = false;
@@ -2462,11 +2689,11 @@
         isModifyModeApa = false;
       }
 
-      // 학술지명 칩
+      // keyword 칩 (G열)
       var colBChip = document.getElementById('colBChip');
       if (colBChip) {
-        if (d.colB) {
-          colBChip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(d.colB);
+        if (d.col_keyword) {
+          colBChip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(d.col_keyword);
         } else {
           colBChip.innerHTML = '<i class="ti ti-click"></i> ???';
         }
@@ -2498,9 +2725,17 @@
         }
       }
 
-      // ── 섹션 초기화 (독립적 4섹션) ──
+      // ── 개요 섹션 로드 ──
+      var overviewField = document.getElementById('overviewTextField');
+      if (overviewField) {
+        overviewField.value = d.col_overview || '';
+        savedSnapshots.overview = d.col_overview || '';
+        setCheckVisible(document.getElementById('checkOverview'), !!(d.col_overview && String(d.col_overview).trim()));
+      }
+
+      // ── 섹션 초기화 (독립적 5섹션) ──
       // 모든 섹션 닫기
-      ['confusing','institutional','referencing','functioning'].forEach(function(sec) {
+      ['overview','confusing','institutional','referencing','functioning'].forEach(function(sec) {
         collapseSection(sec);
       });
       // 라디오 초기화
@@ -2523,7 +2758,7 @@
       document.getElementById('instNoneDropdown').selectedIndex = 0;
       document.getElementById('refDropdown').selectedIndex = 0;
       document.getElementById('funcDropdown').selectedIndex = 0;
-      savedSnapshots = { confusing: '', institutional: '', referencing: '', functioning: '' };
+      savedSnapshots = { overview: '', confusing: '', institutional: '', referencing: '', functioning: '' };
 
       // 체크 표시 초기화
       setCheckVisible(document.getElementById('checkConfusing'), false);
@@ -2602,6 +2837,8 @@
         ph.textContent = '상단의 Load 버튼을 클릭하면 해당 연구물의 PDF가 보여집니다.';
         panel.appendChild(ph);
       }
+      // 데이터 로드 후 섹션 빈/채움 상태 갱신
+      updateSectionEmptyStates();
     }
 
     // 전체 데이터를 캐시에서 로드 (없으면 서버에서 로드)
@@ -2912,7 +3149,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 7, value: newVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 8, value: newVal })
         }).then(function(r) { return r.json(); }).then(function(res) {
           if (!res.success) showAlertModal('범주 저장 실패: ' + (res.message || ''));
         }).catch(function() {
@@ -2929,7 +3166,7 @@
       input.addEventListener('blur', function() { finishEditColG(true); });
     });
 
-    // ── 학술지명(B열) 인라인 편집 ──
+    // ── 키워드(G열) 인라인 편집 ──
     var isEditingColB = false;
     function startEditColB() {
       if (isEditingColB) return;
@@ -2937,7 +3174,7 @@
       isEditingColB = true;
       var span = document.getElementById('colBChip');
       var input = document.getElementById('colBInput');
-      var rawVal = (allRowsCache[dataIndex] && allRowsCache[dataIndex].colB) || '';
+      var rawVal = (allRowsCache[dataIndex] && allRowsCache[dataIndex].col_keyword) || '';
       input.value = rawVal;
       span.style.display = 'none';
       input.style.display = '';
@@ -2952,14 +3189,14 @@
       input.style.display = 'none';
       span.style.display = '';
       isEditingColB = false;
-      var currentRawVal = (allRowsCache[dataIndex] && allRowsCache[dataIndex].colB) || '';
+      var currentRawVal = (allRowsCache[dataIndex] && allRowsCache[dataIndex].col_keyword) || '';
       if (save && newVal !== currentRawVal) {
         if (newVal) {
           span.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(newVal);
         } else {
           span.textContent = '';
         }
-        if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colB = newVal;
+        if (allRowsCache[dataIndex]) allRowsCache[dataIndex].col_keyword = newVal;
         try {
           sessionStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
         } catch(e) {
@@ -2968,11 +3205,11 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 2, value: newVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 7, value: newVal })
         }).then(function(r) { return r.json(); }).then(function(res) {
-          if (!res.success) showAlertModal('학술지명 저장 실패: ' + (res.message || ''));
+          if (!res.success) showAlertModal('키워드 저장 실패: ' + (res.message || ''));
         }).catch(function() {
-          showAlertModal('학술지명 저장 중 오류가 발생했습니다.');
+          showAlertModal('키워드 저장 중 오류가 발생했습니다.');
         });
       }
     }
@@ -3026,7 +3263,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 19, value: newVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 21, value: newVal })
         }).then(function(r) { return r.json(); }).then(function(res) {
           if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
         }).catch(function() {
@@ -3083,8 +3320,8 @@
     function cancelSearchNav() {
       document.getElementById('searchNavConfirm').style.display = 'none';
     }
-    var smSearchCols = ['colA','colB','colD','colE','colG','colF','colJ','colK'];
-    var smColMaxW = {colA:'46px', colB:'120px', colD:'120px', colE:'50px', colG:'151px', colF:'281px', colJ:'120px', colK:'147px'};
+    var smSearchCols = ['colA','colB','colD','colE','colF','colG','col_keyword','colK'];
+    var smColMaxW = {colA:'46px', colB:'120px', colD:'120px', colE:'50px', colF:'281px', colG:'151px', col_keyword:'120px', colK:'147px'};
     var smColAlign = {colA:'center', colB:'center', colE:'center'};
     var smFilteredCache = [];
 
@@ -3389,6 +3626,385 @@
       };
     }
 
+
+    // ── Close/Open button toggle ──
+    function updateCloseOpenButtons() {
+      allSections.forEach(function(sec) {
+        var el = getSectionEl(sec);
+        if (!el) return;
+        var closeBtn = el.querySelector('.btn-close-section');
+        if (!closeBtn) return;
+        if (el.classList.contains('active')) {
+          closeBtn.textContent = 'Close';
+          closeBtn.style.background = '#fff3e0';
+          closeBtn.style.color = '#e65100';
+          closeBtn.style.borderColor = '#ffcc80';
+        } else {
+          closeBtn.textContent = 'Open';
+          closeBtn.style.background = '#e8f5e9';
+          closeBtn.style.color = '#2e7d32';
+          closeBtn.style.borderColor = '#a5d6a7';
+        }
+      });
+    }
+
+    // Override collapseSection and doExpandSection to update buttons
+    var origCollapse = collapseSection;
+    collapseSection = function(section) {
+      origCollapse(section);
+      updateCloseOpenButtons();
+      updateSectionEmptyStates();
+    };
+    var origDoExpand = doExpandSection;
+    doExpandSection = function(section) {
+      origDoExpand(section);
+      updateCloseOpenButtons();
+      updateSectionEmptyStates();
+    };
+
+    // Update closeSectionBtn to toggle open/close
+    var origCloseSectionBtn = closeSectionBtn;
+    closeSectionBtn = function(section) {
+      var el = getSectionEl(section);
+      if (!el) return;
+      if (!el.classList.contains('active')) {
+        // Section is closed, open it
+        tryExpandSection(section);
+        return;
+      }
+      // Section is open, close it (with dirty check)
+      origCloseSectionBtn(section);
+    };
+
+    // ── Section empty state ──
+    function isSectionEmpty(section) {
+      if (section === 'overview') {
+        var tf = document.getElementById('overviewTextField');
+        return !tf || !tf.value.trim();
+      }
+      var radioName = getRadioName(section);
+      if (!radioName) return true;
+      var hasRadio = !!document.querySelector('input[name="' + radioName + '"]:checked');
+      var tid = getTextareaId(section);
+      var hasText = tid && document.getElementById(tid) && document.getElementById(tid).value.trim() !== '';
+      return !hasRadio && !hasText;
+    }
+
+    function updateSectionEmptyStates() {
+      allSections.forEach(function(sec) {
+        var el = getSectionEl(sec);
+        if (!el) return;
+        if (isSectionEmpty(sec)) {
+          el.classList.add('section-empty');
+        } else {
+          el.classList.remove('section-empty');
+        }
+      });
+      // 연구의 개요 텍스트가 있으면 라벨 굵게
+      var ovLabel = document.getElementById('overviewLabel');
+      if (ovLabel) {
+        var ovEmpty = isSectionEmpty('overview');
+        ovLabel.style.fontWeight = ovEmpty ? '600' : '800';
+        ovLabel.style.color = ovEmpty ? '#555' : '#333';
+      }
+    }
+
+    // ── Validation: "사유를 입력하세요" modal ──
+    function showTextareaValidationModal(textareaId, msg) {
+      var ta = document.getElementById(textareaId);
+      if (!ta) return;
+      showSectionCenteredModal(ta, msg, [{text: '확인', primary: true, action: function(){}}]);
+    }
+
+    function showSectionCenteredModal(targetEl, msg, buttons) {
+      // Remove any existing section modal
+      var existing = document.querySelector('.section-modal-overlay');
+      if (existing) existing.remove();
+
+      var overlay = document.createElement('div');
+      overlay.className = 'section-modal-overlay active';
+      overlay.style.position = 'fixed';
+      overlay.style.top = '0';
+      overlay.style.left = '0';
+      overlay.style.right = '0';
+      overlay.style.bottom = '0';
+      overlay.style.background = 'rgba(0,0,0,0.25)';
+      overlay.style.zIndex = '9998';
+      overlay.style.display = 'flex';
+      overlay.style.alignItems = 'center';
+      overlay.style.justifyContent = 'center';
+
+      var box = document.createElement('div');
+      box.className = 'section-modal-box';
+
+      // Position centered on the textarea
+      var rect = targetEl.getBoundingClientRect();
+      var centerX = rect.left + rect.width / 2;
+      var centerY = rect.top + rect.height / 2;
+
+      overlay.style.alignItems = 'flex-start';
+      overlay.style.justifyContent = 'flex-start';
+
+      var p = document.createElement('p');
+      p.textContent = msg;
+      box.appendChild(p);
+
+      var btnDiv = document.createElement('div');
+      btnDiv.className = 'section-modal-btns';
+      buttons.forEach(function(b) {
+        var btn = document.createElement('button');
+        btn.textContent = b.text;
+        if (b.primary) {
+          btn.style.background = '#4a7cdf';
+          btn.style.color = '#fff';
+        } else {
+          btn.style.background = '#e9ecef';
+          btn.style.color = '#333';
+        }
+        btn.addEventListener('click', function() {
+          overlay.remove();
+          if (b.action) b.action();
+        });
+        btnDiv.appendChild(btn);
+      });
+      box.appendChild(btnDiv);
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+
+      // Center on textarea after render
+      setTimeout(function() {
+        var boxW = box.offsetWidth;
+        var boxH = box.offsetHeight;
+        box.style.position = 'fixed';
+        box.style.left = Math.max(10, centerX - boxW/2) + 'px';
+        box.style.top = Math.max(10, centerY - boxH/2) + 'px';
+      }, 0);
+
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) overlay.remove();
+      });
+    }
+
+    // ── Validation on Close/Save: check radio selected but no text ──
+    var origSaveSection = saveSection;
+    saveSection = function(type) {
+      // For sections with radio buttons, check if radio is selected but textarea empty
+      if (type === 'confusing' || type === 'institutional' || type === 'referencing' || type === 'functioning') {
+        var radioName = getRadioName(type);
+        var hasRadio = radioName && document.querySelector('input[name="' + radioName + '"]:checked');
+        var tid = getTextareaId(type);
+        var hasText = tid && document.getElementById(tid) && document.getElementById(tid).value.trim();
+        if (hasRadio && !hasText) {
+          showTextareaValidationModal(tid, '사유를 입력하세요.');
+          return;
+        }
+      }
+      origSaveSection(type);
+    };
+
+    // ── Radio change confirmation ──
+    function setupRadioChangeConfirmation() {
+      var radioGroups = ['confusingRadio', 'institutionalRadio', 'referencingRadio', 'functioningRadio'];
+      radioGroups.forEach(function(groupName) {
+        var radios = document.querySelectorAll('input[name="' + groupName + '"]');
+        radios.forEach(function(radio) {
+          var origOnclick = radio.onclick;
+          radio.onclick = null;
+          radio.addEventListener('click', function(e) {
+            var section = groupName.replace('Radio', '');
+            if (section === 'confusing') section = 'confusing';
+            else if (section === 'institutional') section = 'institutional';
+            else if (section === 'referencing') section = 'referencing';
+            else if (section === 'functioning') section = 'functioning';
+
+            // Check if another radio in this group was already selected
+            var currentVal = '';
+            radios.forEach(function(r) {
+              if (r !== radio && r.dataset.wasChecked === 'true') {
+                currentVal = r.value;
+              }
+            });
+
+            if (currentVal && currentVal !== radio.value) {
+              // Another radio was selected, show confirmation
+              e.preventDefault();
+              var tid = getTextareaId(section);
+              var ta = document.getElementById(tid);
+              showSectionCenteredModal(ta, '선택을 변경하시겠습니까?', [
+                {text: '취소', primary: false, action: function() {
+                  // Restore previous selection
+                  radios.forEach(function(r) {
+                    if (r.dataset.wasChecked === 'true') r.checked = true;
+                    else r.checked = false;
+                  });
+                }},
+                {text: '변경', primary: true, action: function() {
+                  radio.checked = true;
+                  radios.forEach(function(r) {
+                    r.dataset.wasChecked = r.checked ? 'true' : 'false';
+                  });
+                  if (origOnclick) origOnclick.call(radio);
+                }}
+              ]);
+            } else {
+              radio.dataset.wasChecked = 'true';
+              radios.forEach(function(r) {
+                if (r !== radio) r.dataset.wasChecked = 'false';
+              });
+              if (origOnclick) origOnclick.call(radio);
+            }
+          });
+        });
+      });
+    }
+
+    // ── Navigation confirm: save then auto-navigate ──
+    var origNavConfirmSaveAndGo = navConfirmSaveAndGo;
+    navConfirmSaveAndGo = function() {
+      document.getElementById('navConfirmOverlay').classList.remove('active');
+      var active = getActiveSection();
+      if (active) {
+        var origPendingTarget = pendingNavTarget;
+        var origPendingType = pendingNavType;
+
+        // Show saving modal
+        var tid = getTextareaId(active);
+        var ta = document.getElementById(tid);
+        var savingOverlay = document.createElement('div');
+        savingOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.25);z-index:9998;display:flex;align-items:center;justify-content:center;';
+        var savingBox = document.createElement('div');
+        savingBox.className = 'section-modal-box';
+        savingBox.innerHTML = '<p style="margin-bottom:0;">저장 중...</p>';
+        savingOverlay.appendChild(savingBox);
+        document.body.appendChild(savingOverlay);
+
+        // Position centered on textarea
+        if (ta) {
+          var rect = ta.getBoundingClientRect();
+          setTimeout(function() {
+            savingBox.style.position = 'fixed';
+            savingBox.style.left = Math.max(10, rect.left + rect.width/2 - savingBox.offsetWidth/2) + 'px';
+            savingBox.style.top = Math.max(10, rect.top + rect.height/2 - savingBox.offsetHeight/2) + 'px';
+          }, 0);
+        }
+
+        // Save and then navigate
+        origSaveSection(active);
+        setTimeout(function() {
+          savingOverlay.remove();
+          if (origPendingType === 'ai') {
+            doExpandSection(origPendingTarget);
+            showAiModalDirect(origPendingTarget);
+          } else {
+            doExpandSection(origPendingTarget);
+          }
+          pendingNavTarget = null;
+          pendingNavType = null;
+        }, 800);
+      }
+    };
+
+    // ── PDF Search ──
+    function togglePdfSearch() {
+      var bar = document.getElementById('pdfSearchBar');
+      if (bar.classList.contains('active')) {
+        closePdfSearch();
+      } else {
+        bar.classList.add('active');
+        document.getElementById('pdfSearchInput').focus();
+      }
+    }
+    function closePdfSearch() {
+      var bar = document.getElementById('pdfSearchBar');
+      bar.classList.remove('active');
+      document.getElementById('pdfSearchInput').value = '';
+      document.getElementById('pdfSearchCount').textContent = '';
+    }
+    function searchInPdf() {
+      var query = document.getElementById('pdfSearchInput').value.trim();
+      if (!query) return;
+      // Try to search within the PDF iframe using window.find
+      var iframe = document.querySelector('#pdfPanel iframe');
+      if (iframe) {
+        try {
+          var iframeWin = iframe.contentWindow;
+          if (iframeWin) {
+            iframeWin.find(query, false, false, true);
+          }
+        } catch(e) {
+          // Cross-origin - can't search in embedded PDF
+          document.getElementById('pdfSearchCount').textContent = '검색 불가 (보안 제한)';
+        }
+      }
+    }
+    // Ctrl+F in PDF panel opens search
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        var pdfPanel = document.getElementById('pdfPanel');
+        if (pdfPanel && pdfPanel.querySelector('iframe')) {
+          e.preventDefault();
+          togglePdfSearch();
+        }
+      }
+    });
+
+    // ── Print fix: all pages ──
+    // The existing printPage function already builds content.
+    // The issue is @page settings or content being clipped.
+    // Add page-break handling for print.
+
+    // ── Dropdown bold when has value ──
+    function updateDropdownBoldState() {
+      var selects = document.querySelectorAll('.inline-dropdown-group select, .cat-group select');
+      selects.forEach(function(sel) {
+        if (sel.value && sel.selectedIndex > 0) {
+          sel.style.fontWeight = '700';
+        } else {
+          sel.style.fontWeight = '500';
+        }
+      });
+    }
+    // Listen for changes on all selects
+    document.addEventListener('change', function(e) {
+      if (e.target.tagName === 'SELECT') {
+        updateDropdownBoldState();
+      }
+    });
+
+    // ── Position save modals on textarea center ──
+    var origPositionModalOnFormPanel = positionModalOnFormPanel;
+    positionModalOnFormPanel = function(modal, modalBox) {
+      // Find the active section's textarea
+      var activeSection = getActiveSection();
+      if (activeSection) {
+        var tid = getTextareaId(activeSection);
+        var ta = document.getElementById(tid);
+        if (ta) {
+          var rect = ta.getBoundingClientRect();
+          var boxWidth = Math.min(340, rect.width * 0.8);
+          var centerX = rect.left + rect.width / 2;
+          var centerY = rect.top + rect.height / 2;
+          modal.style.alignItems = 'flex-start';
+          modal.style.justifyContent = 'flex-start';
+          modalBox.style.marginLeft = Math.max(10, centerX - boxWidth/2) + 'px';
+          modalBox.style.marginTop = Math.max(10, centerY - 80) + 'px';
+          return;
+        }
+      }
+      origPositionModalOnFormPanel(modal, modalBox);
+    };
+
+    // ── Init ──
+    window.addEventListener('DOMContentLoaded', function() {
+      updateCloseOpenButtons();
+      updateSectionEmptyStates();
+      updateDropdownBoldState();
+      // setupRadioChangeConfirmation();  // Enable after page fully loads
+      setTimeout(function() {
+        setupRadioChangeConfirmation();
+      }, 500);
+    });
+
     // (old category helpers removed - replaced by populateDropdownFromCache and popover functions above)
 
     // ── 헤더 접기/펼치기 ──
@@ -3531,9 +4147,9 @@
               <th class="sm-th" style="width:120px;" data-col="colB">학술지 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:120px;" data-col="colD">저자 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:50px;" data-col="colE">연도 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-              <th class="sm-th" style="width:151px;" data-col="colG">분류 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:281px;" data-col="colF">논문명 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-              <th class="sm-th" style="width:120px;" data-col="colJ">의미 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+              <th class="sm-th" style="width:151px;" data-col="colG">분류 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+              <th class="sm-th" style="width:120px;" data-col="col_keyword">키워드 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:147px;" data-col="colK">결과 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
             </tr>
           </thead>

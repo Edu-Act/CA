@@ -636,7 +636,7 @@
       if(!col)return;
       var dd=document.getElementById('colDropdown');
       dd.innerHTML='';
-      var src=smFilteredCache.length>0?smFilteredCache:allData;
+      var src=allData;
       var vals={};
       for(var i=0;i<src.length;i++){
         var v=String(getVal(src[i],col)).trim();
