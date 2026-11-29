@@ -161,18 +161,19 @@
     }
     .btn-ai-section:hover { background: #e0f0e2; }
     .btn-close-section {
-      background: #fdf6ee;
-      color: #c77a00;
-      border: 1px solid #f0dbb8;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      border-radius: 6px;
+      background: transparent;
+      color: #555;
+      border: 1px solid #ccc;
+      padding: 4px 7px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 5px;
       cursor: pointer;
-      margin-right: 6px;
+      margin-left: 6px;
       transition: background 0.2s;
+      line-height: 1;
     }
-    .btn-close-section:hover { background: #f5e8d0; }
+    .btn-close-section:hover { filter: brightness(0.93); }
 
     /* Navigation Confirm Modal */
     .nav-confirm-overlay {
@@ -1037,7 +1038,10 @@
         max-height: none !important;
       }
       .print-reason-block {
-        page-break-inside: avoid;
+        page-break-inside: auto;
+      }
+      .print-reason-title {
+        page-break-after: avoid;
       }
     }
 
@@ -1362,7 +1366,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('overview');">Close</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">by AI</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('overview');">∨</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1379,7 +1383,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('confusing');">Close</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">by AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('confusing');">∨</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1414,7 +1418,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('institutional');">Close</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">by AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('institutional');">∨</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1446,7 +1450,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('referencing');">Close</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">by AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('referencing');">∨</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1478,7 +1482,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">by AI</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('functioning');">Close</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">by AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button><button class="btn-close-section" onclick="event.stopPropagation(); closeSectionBtn('functioning');">∨</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1658,38 +1662,71 @@
       var judgment = field1Val;
       var reason = field2Val;
 
-      // 라디오 버튼 선택
+      // 라디오 버튼 선택 (click 이벤트 대신 직접 설정하여 섹션 토글 방지)
+      var selectedRadio = null;
       if (judgment.trim()) {
         var radios = document.querySelectorAll('input[name="' + map.radioName + '"]');
         var matched = false;
         radios.forEach(function(r) {
           if (r.value === judgment.trim()) {
             r.checked = true;
+            r.dataset.wasChecked = 'true';
             matched = true;
-            r.click();
+            selectedRadio = r;
+          } else {
+            r.checked = false;
+            r.dataset.wasChecked = 'false';
           }
         });
+        // side effects 직접 호출 (doExpandSection 없이)
+        if (matched && selectedRadio) {
+          if (currentAiSection === 'institutional') {
+            var v = (selectedRadio.value === '제도 기반') ? 'basis' : 'none';
+            if (typeof onInstitutionalChange === 'function') onInstitutionalChange(v);
+          } else if (currentAiSection === 'referencing') {
+            var v2 = (selectedRadio.value === '상식 참조') ? 'common' : 'academic';
+            if (typeof onReferencingChange === 'function') onReferencingChange(v2);
+          } else if (currentAiSection === 'functioning') {
+            if (typeof onFunctioningChange === 'function') onFunctioningChange();
+          }
+        }
         if (!matched && currentAiSection === 'institutional') {
           var val = judgment.trim();
           if (val === '학교 사태' || val === '학교외 기관 사태') {
-            document.getElementById('radioInstBasis').click();
+            var rb = document.getElementById('radioInstBasis');
+            rb.checked = true; rb.dataset.wasChecked = 'true';
+            radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
+            if (typeof onInstitutionalChange === 'function') onInstitutionalChange('basis');
             setDropdownValue('instBasisDropdown', val);
           } else if (val === '제도 배제' || val === '제도 포괄') {
-            document.getElementById('radioInstNone').click();
+            var rb = document.getElementById('radioInstNone');
+            rb.checked = true; rb.dataset.wasChecked = 'true';
+            radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
+            if (typeof onInstitutionalChange === 'function') onInstitutionalChange('none');
             setDropdownValue('instNoneDropdown', val);
           }
         }
         if (!matched && currentAiSection === 'referencing') {
           var val = judgment.trim();
+          var rb;
           if (val === '상식' || val === '상식 참조') {
-            document.getElementById('radioRefCommon').click();
+            rb = document.getElementById('radioRefCommon');
+            rb.checked = true; rb.dataset.wasChecked = 'true';
+            radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
+            if (typeof onReferencingChange === 'function') onReferencingChange('common');
           } else {
-            document.getElementById('radioRefAcademic').click();
+            rb = document.getElementById('radioRefAcademic');
+            rb.checked = true; rb.dataset.wasChecked = 'true';
+            radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
+            if (typeof onReferencingChange === 'function') onReferencingChange('academic');
             setDropdownValue('refDropdown', val);
           }
         }
         if (!matched && currentAiSection === 'functioning') {
-          document.getElementById('radioFunc').click();
+          var rb = document.getElementById('radioFunc');
+          rb.checked = true; rb.dataset.wasChecked = 'true';
+          radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
+          if (typeof onFunctioningChange === 'function') onFunctioningChange();
           setDropdownValue('funcDropdown', judgment.trim());
         }
       }
@@ -2069,7 +2106,6 @@
 
     // ── Section 2: 제도 기반/무관 → 드롭다운 표시 ──
     function onInstitutionalChange(type) {
-      expandSection('institutional');
       var basisGroup = document.getElementById('instBasisDropdownGroup');
       var noneGroup = document.getElementById('instNoneDropdownGroup');
       if (type === 'basis') {
@@ -2085,7 +2121,6 @@
 
     // ── Section 3: 상식/학적 → 드롭다운 표시 ──
     function onReferencingChange(type) {
-      expandSection('referencing');
       var ddGroup = document.getElementById('refDropdownGroup');
       if (type === 'academic') {
         ddGroup.style.display = '';
@@ -2096,7 +2131,6 @@
 
     // ── Section 4: 기대 결과/기능 → 드롭다운 표시 ──
     function onFunctioningChange() {
-      expandSection('functioning');
       document.getElementById('funcDropdownGroup').style.display = '';
     }
 
@@ -3752,22 +3786,27 @@
 
 
     // ── Close/Open button toggle ──
+    var sectionHeaderColors = {
+      overview:      { bg: '#f0eaff', border: '#d4c4f0', color: '#6b4fa0' },
+      confusing:     { bg: '#fff3e0', border: '#f0d8a8', color: '#a06b00' },
+      institutional: { bg: '#fef0f3', border: '#f0c4cf', color: '#a04060' },
+      referencing:   { bg: '#e3f2fd', border: '#a8c8f0', color: '#2060a0' },
+      functioning:   { bg: '#e8f5e9', border: '#a0d0a8', color: '#2e6b32' }
+    };
     function updateCloseOpenButtons() {
       allSections.forEach(function(sec) {
         var el = getSectionEl(sec);
         if (!el) return;
         var closeBtn = el.querySelector('.btn-close-section');
         if (!closeBtn) return;
+        var colors = sectionHeaderColors[sec] || { bg: '#f0f0f0', border: '#ccc', color: '#555' };
+        closeBtn.style.background = colors.bg;
+        closeBtn.style.borderColor = colors.border;
+        closeBtn.style.color = colors.color;
         if (el.classList.contains('active')) {
-          closeBtn.textContent = 'Close';
-          closeBtn.style.background = '#fff3e0';
-          closeBtn.style.color = '#e65100';
-          closeBtn.style.borderColor = '#ffcc80';
+          closeBtn.textContent = '∧';
         } else {
-          closeBtn.textContent = 'Open';
-          closeBtn.style.background = '#e8f5e9';
-          closeBtn.style.color = '#2e7d32';
-          closeBtn.style.borderColor = '#a5d6a7';
+          closeBtn.textContent = '∨';
         }
       });
     }
