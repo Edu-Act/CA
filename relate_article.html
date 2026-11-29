@@ -380,7 +380,7 @@
         var j=String(row.journal||'').trim();
         if(j) journals[j]=(journals[j]||0)+1;
         var a=String(row.author||'').trim();
-        if(a){var parts=a.split(/[,&]|(?:\band\b)/i);for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(part)authors[part]=true;}}
+        if(a){var parts=a.split(/[,;&]|(?:\band\b)/i);for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(part)authors[part]=true;}}
         var y=parseInt(String(row.year||''),10);
         if(!isNaN(y)) years.push(y);
       }
@@ -641,7 +641,7 @@
       for(var i=0;i<src.length;i++){
         var v=String(getVal(src[i],col)).trim();
         if(!v)continue;
-        if(col==='author'){var parts=v.split(/[,&]|(?:\band\b)/i);for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(part)vals[part]=true;}}
+        if(col==='author'){var parts=v.split(/[,;&]|(?:\band\b)/i);for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(part)vals[part]=true;}}
         else if(col==='category'){var parts=v.split('+');for(var p=0;p<parts.length;p++){var part=parts[p].trim();if(part)vals[part]=true;}}
         else{vals[v]=true;}
       }
@@ -659,7 +659,7 @@
       allDiv.onclick=function(){smActiveFilter={};document.getElementById('searchInput').value='';renderSearchResults('');dd.style.display='none';};
       dd.appendChild(allDiv);
 
-      for(var s=0;s<Math.min(sorted.length,300);s++){
+      for(var s=0;s<sorted.length;s++){
         (function(val,colName){
           var div=document.createElement('div');
           div.textContent=val;

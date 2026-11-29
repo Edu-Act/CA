@@ -960,6 +960,28 @@
       margin: 20mm;
     }
     @media print {
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body {
+        display: block !important;
+      }
+      body > *:not(.print-header-area) {
+        display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
+        min-height: 0 !important;
+        max-height: 0 !important;
+        line-height: 0 !important;
+        font-size: 0 !important;
+        visibility: hidden !important;
+      }
       .print-header-area {
         display: block !important;
         padding: 20px 24px;
@@ -1004,10 +1026,11 @@
         padding-left: 1em;
         text-align: justify;
       }
-      .top-bar, .panel-resizer, .main-container {
+      body > *:not(.print-header-area) {
         display: none !important;
       }
       .print-header-area {
+        display: block !important;
         overflow: visible !important;
         height: auto !important;
         max-height: none !important;
@@ -1350,8 +1373,8 @@
         <div class="expand-header" onclick="toggleSectionExpand('confusing')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육≠교육학" onclick="toggleRadioSection('confusing', this);" /> 교육≠교육학</label>
-              <label onclick="event.stopPropagation();"><input type="radio" name="confusingRadio" id="radioConfEq" value="교육=교육학" onclick="toggleRadioSection('confusing', this);" /> 교육=교육학</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육≠교육학" onclick="expandSection('confusing');" /> 교육≠교육학</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfEq" value="교육=교육학" onclick="expandSection('confusing');" /> 교육=교육학</label>
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
@@ -1367,18 +1390,18 @@
         <div class="expand-header" onclick="toggleSectionExpand('institutional')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();">
-                <input type="radio" name="institutionalRadio" id="radioInstBasis" value="제도 기반" onclick="onInstitutionalChange('basis'); toggleRadioSection('institutional', this);" /> 제도 기반
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="institutionalRadio" id="radioInstBasis" value="제도 기반" onclick="onInstitutionalChange('basis'); expandSection('institutional');" /> 제도 기반
                 <span class="inline-dropdown-group" id="instBasisDropdownGroup" style="display:none;">
-                  <select id="instBasisDropdown">
+                  <select id="instBasisDropdown" onclick="event.stopPropagation();">
                     <option value="" disabled selected>선택</option>
                     <option value="학교 사태">학교 사태</option>
                     <option value="학교외 기관 사태">학교외 기관 사태</option>
                   </select>
                 </span>
               </label>
-              <label onclick="event.stopPropagation();">
-                <input type="radio" name="institutionalRadio" id="radioInstNone" value="제도 무관" onclick="onInstitutionalChange('none'); toggleRadioSection('institutional', this);" /> 제도 무관
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="institutionalRadio" id="radioInstNone" value="제도 무관" onclick="onInstitutionalChange('none'); expandSection('institutional');" /> 제도 무관
                 <span class="inline-dropdown-group" id="instNoneDropdownGroup" style="display:none;">
                   <select id="instNoneDropdown">
                     <option value="" disabled selected>선택</option>
@@ -1402,9 +1425,9 @@
         <div class="expand-header" onclick="toggleSectionExpand('referencing')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();"><input type="radio" name="referencingRadio" id="radioRefCommon" value="상식 참조" onclick="onReferencingChange('common'); toggleRadioSection('referencing', this);" /> 상식 참조</label>
-              <label onclick="event.stopPropagation();">
-                <input type="radio" name="referencingRadio" id="radioRefAcademic" value="학적 지식 참조" onclick="onReferencingChange('academic'); toggleRadioSection('referencing', this);" /> 학적 지식 참조
+              <label onclick="event.stopPropagation(); "><input type="radio" name="referencingRadio" id="radioRefCommon" value="상식 참조" onclick="onReferencingChange('common'); expandSection('referencing');" /> 상식 참조</label>
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="referencingRadio" id="radioRefAcademic" value="학적 지식 참조" onclick="onReferencingChange('academic'); expandSection('referencing');" /> 학적 지식 참조
                 <span class="inline-dropdown-group" id="refDropdownGroup" style="display:none;">
                   <select id="refDropdown"><option value="" disabled selected>참조 분과 선택</option></select>
                   <span class="add-btn" onclick="event.stopPropagation(); showAddPopover('ref');">+
@@ -1434,8 +1457,8 @@
         <div class="expand-header" onclick="toggleSectionExpand('functioning')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation();">
-                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); toggleRadioSection('functioning', this);" />
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
                 기대 결과 혹은 기능
                 <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
                   → <select id="funcDropdown"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
@@ -1874,7 +1897,36 @@
       var el = getSectionEl(section);
       if (!el) return;
       allSections.forEach(function(s) {
-        if (s !== section) collapseSection(s);
+        if (s !== section) {
+          collapseSection(s);
+          // 텍스트 없이 라디오만 선택된 섹션 → 라디오 해제
+          if (s !== 'overview') {
+            var rn = getRadioName(s);
+            if (rn) {
+              var tid = getTextareaId(s);
+              var hasText = tid && document.getElementById(tid) && document.getElementById(tid).value.trim();
+              if (!hasText) {
+                document.querySelectorAll('input[name="' + rn + '"]').forEach(function(r) {
+                  r.checked = false;
+                  r.dataset.wasChecked = 'false';
+                });
+                // 드롭다운 그룹 숨기기
+                if (s === 'institutional') {
+                  var bg = document.getElementById('instBasisDropdownGroup');
+                  var ng = document.getElementById('instNoneDropdownGroup');
+                  if (bg) bg.style.display = 'none';
+                  if (ng) ng.style.display = 'none';
+                } else if (s === 'referencing') {
+                  var rg = document.getElementById('refDropdownGroup');
+                  if (rg) rg.style.display = 'none';
+                } else if (s === 'functioning') {
+                  var fg = document.getElementById('funcDropdownGroup');
+                  if (fg) fg.style.display = 'none';
+                }
+              }
+            }
+          }
+        }
       });
       if (el.classList.contains('active')) return;
       el.classList.add('active');
@@ -1882,24 +1934,10 @@
       var btn = document.getElementById(btnId);
       if (btn) btn.disabled = false;
       takeSnapshot(section);
+      updateSectionEmptyStates();
     }
 
-    // 이전 호환용 — 내부에서 직접 호출 시 가드 없이 열기
     function expandSection(section) {
-      doExpandSection(section);
-    }
-
-    // 라디오 버튼 토글: 이미 체크된 라디오를 다시 클릭하면 섹션 접기
-    var _lastRadioClicked = {};
-    function toggleRadioSection(section, radio) {
-      var sectionEl = getSectionEl(section);
-      if (!sectionEl) return;
-      var radioId = radio.id;
-      if (sectionEl.classList.contains('active') && _lastRadioClicked[section] === radioId) {
-        collapseSection(section);
-        return;
-      }
-      _lastRadioClicked[section] = radioId;
       doExpandSection(section);
     }
 
@@ -2689,23 +2727,38 @@
         isModifyModeApa = false;
       }
 
+      // keyword/category 칩 색상 판정
+      var kwVal = (d.col_keyword || '').trim();
+      var catVal = (d.colG || '').trim();
+      var kwContainsCat = kwVal && catVal && kwVal.toLowerCase().indexOf(catVal.toLowerCase()) !== -1;
+
       // keyword 칩 (G열)
       var colBChip = document.getElementById('colBChip');
       if (colBChip) {
-        if (d.col_keyword) {
-          colBChip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(d.col_keyword);
+        if (kwVal) {
+          colBChip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(kwVal);
         } else {
           colBChip.innerHTML = '<i class="ti ti-click"></i> ???';
+        }
+        if (kwContainsCat) {
+          colBChip.style.background = '#d6eaf8'; colBChip.style.color = '#1a5276';
+        } else {
+          colBChip.style.background = '#fef3cd'; colBChip.style.color = '#856404';
         }
       }
 
       // category 칩
       var colGSpan = document.getElementById('colGSpan');
       if (colGSpan) {
-        if (d.colG) {
-          colGSpan.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(d.colG);
+        if (catVal) {
+          colGSpan.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(catVal);
         } else {
           colGSpan.innerHTML = '<i class="ti ti-click"></i> ???';
+        }
+        if (kwContainsCat) {
+          colGSpan.style.background = '#d6eaf8'; colGSpan.style.color = '#1a5276';
+        } else {
+          colGSpan.style.background = '#e8edf3'; colGSpan.style.color = '#3a506b';
         }
       }
       // 결과 라벨
@@ -2771,11 +2824,17 @@
       populateDropdownFromCache('funcDropdown', 'colR', '결과 혹은 기능 선택', true);
 
       // ── 저장된 데이터가 있으면 라디오/드롭다운 복원 + 체크 표시 ──
+      // 모든 라디오 wasChecked 초기화
+      ['confusingRadio','institutionalRadio','referencingRadio','functioningRadio'].forEach(function(gn) {
+        document.querySelectorAll('input[name="' + gn + '"]').forEach(function(r) {
+          r.dataset.wasChecked = 'false';
+        });
+      });
       // Section 1: L열(confusing radio text), M열(textarea)
       if (d.colL && String(d.colL).trim()) {
         var colLVal = String(d.colL).trim();
         document.querySelectorAll('input[name="confusingRadio"]').forEach(function(r) {
-          if (r.value === colLVal) r.checked = true;
+          if (r.value === colLVal) { r.checked = true; r.dataset.wasChecked = 'true'; }
         });
         document.getElementById('confusingTextField').value = d.colM || '';
         setCheckVisible(document.getElementById('checkConfusing'), true);
@@ -2786,12 +2845,12 @@
         var colNVal = String(d.colN).trim();
         // 드롭다운 값으로 어느 라디오인지 판별
         if (colNVal === '학교 사태' || colNVal === '학교외 기관 사태') {
-          document.getElementById('radioInstBasis').checked = true;
+          document.getElementById('radioInstBasis').checked = true; document.getElementById('radioInstBasis').dataset.wasChecked = 'true';
           document.getElementById('instBasisDropdownGroup').style.display = '';
           document.getElementById('instNoneDropdownGroup').style.display = 'none';
           setDropdownValue('instBasisDropdown', colNVal);
         } else if (colNVal === '제도 배제' || colNVal === '제도 포괄') {
-          document.getElementById('radioInstNone').checked = true;
+          document.getElementById('radioInstNone').checked = true; document.getElementById('radioInstNone').dataset.wasChecked = 'true';
           document.getElementById('instNoneDropdownGroup').style.display = '';
           document.getElementById('instBasisDropdownGroup').style.display = 'none';
           setDropdownValue('instNoneDropdown', colNVal);
@@ -2804,10 +2863,10 @@
       if (d.colP && String(d.colP).trim()) {
         var colPVal = String(d.colP).trim();
         if (colPVal === '상식') {
-          document.getElementById('radioRefCommon').checked = true;
+          document.getElementById('radioRefCommon').checked = true; document.getElementById('radioRefCommon').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = 'none';
         } else {
-          document.getElementById('radioRefAcademic').checked = true;
+          document.getElementById('radioRefAcademic').checked = true; document.getElementById('radioRefAcademic').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = '';
           setDropdownValue('refDropdown', colPVal);
         }
@@ -2818,7 +2877,7 @@
       // Section 4: R열(functioning dropdown value), S열(textarea)
       if (d.colR && String(d.colR).trim()) {
         var colRVal = String(d.colR).trim();
-        document.getElementById('radioFunc').checked = true;
+        document.getElementById('radioFunc').checked = true; document.getElementById('radioFunc').dataset.wasChecked = 'true';
         document.getElementById('funcDropdownGroup').style.display = '';
         setDropdownValue('funcDropdown', colRVal);
         document.getElementById('functioningTextField').value = d.colS || '';
@@ -3124,6 +3183,29 @@
       input.focus();
       input.select();
     }
+    function refreshChipColors() {
+      var d = allRowsCache[dataIndex];
+      if (!d) return;
+      var kwVal = (d.col_keyword || '').trim();
+      var catVal = (d.colG || '').trim();
+      var kwContainsCat = kwVal && catVal && kwVal.toLowerCase().indexOf(catVal.toLowerCase()) !== -1;
+      var colBChip = document.getElementById('colBChip');
+      if (colBChip) {
+        if (kwContainsCat) {
+          colBChip.style.background = '#d6eaf8'; colBChip.style.color = '#1a5276';
+        } else {
+          colBChip.style.background = '#fef3cd'; colBChip.style.color = '#856404';
+        }
+      }
+      var colGSpan = document.getElementById('colGSpan');
+      if (colGSpan) {
+        if (kwContainsCat) {
+          colGSpan.style.background = '#d6eaf8'; colGSpan.style.color = '#1a5276';
+        } else {
+          colGSpan.style.background = '#e8edf3'; colGSpan.style.color = '#3a506b';
+        }
+      }
+    }
     function finishEditColG(save) {
       if (!isEditingColG) return;
       var span = document.getElementById('colGSpan');
@@ -3155,6 +3237,7 @@
         }).catch(function() {
           showAlertModal('범주 저장 중 오류가 발생했습니다.');
         });
+        refreshChipColors();
       }
     }
     document.addEventListener('DOMContentLoaded', function() {
@@ -3211,6 +3294,7 @@
         }).catch(function() {
           showAlertModal('키워드 저장 중 오류가 발생했습니다.');
         });
+        refreshChipColors();
       }
     }
     document.addEventListener('DOMContentLoaded', function() {
@@ -3469,6 +3553,14 @@
         // 판정 사유
         var reasonsHtml = '';
 
+        // Section 0: 연구의 개요
+        if (d.col_overview && String(d.col_overview).trim()) {
+          reasonsHtml += '<div class="print-reason-block">';
+          reasonsHtml += '<div class="print-reason-title">* 연구의 개요</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_overview) + '</div>';
+          reasonsHtml += '</div>';
+        }
+
         // Section 1: 교육≠교육학 / 교육=교육학
         if (d.colL && String(d.colL).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
@@ -3682,12 +3774,10 @@
         var tf = document.getElementById('overviewTextField');
         return !tf || !tf.value.trim();
       }
-      var radioName = getRadioName(section);
-      if (!radioName) return true;
-      var hasRadio = !!document.querySelector('input[name="' + radioName + '"]:checked');
+      // 텍스트 박스에 내용이 저장/불려온 경우에만 not empty
       var tid = getTextareaId(section);
       var hasText = tid && document.getElementById(tid) && document.getElementById(tid).value.trim() !== '';
-      return !hasRadio && !hasText;
+      return !hasText;
     }
 
     function updateSectionEmptyStates() {
@@ -3707,6 +3797,24 @@
         ovLabel.style.fontWeight = ovEmpty ? '600' : '800';
         ovLabel.style.color = ovEmpty ? '#555' : '#333';
       }
+      // 라디오 섹션: 텍스트 박스에 내용이 있을 때만 체크된 라디오 라벨 굵게
+      ['confusing','institutional','referencing','functioning'].forEach(function(sec) {
+        var radioName = getRadioName(sec);
+        if (!radioName) return;
+        var hasText = !isSectionEmpty(sec);
+        document.querySelectorAll('input[name="' + radioName + '"]').forEach(function(r) {
+          var lbl = r.parentElement;
+          if (lbl && lbl.tagName === 'LABEL') {
+            if (r.checked && hasText) {
+              lbl.style.fontWeight = '800';
+              lbl.style.color = '#333';
+            } else {
+              lbl.style.fontWeight = '';
+              lbl.style.color = '';
+            }
+          }
+        });
+      });
     }
 
     // ── Validation: "사유를 입력하세요" modal ──
@@ -3803,21 +3911,41 @@
     };
 
     // ── Radio change confirmation ──
+    function callRadioSideEffects(section, radio) {
+      // 각 섹션별 라디오 변경 시 부수 효과 호출
+      if (section === 'institutional') {
+        var val = (radio.value === '제도 기반') ? 'basis' : 'none';
+        if (typeof onInstitutionalChange === 'function') onInstitutionalChange(val);
+      } else if (section === 'referencing') {
+        var val2 = (radio.value === '상식 참조') ? 'common' : 'academic';
+        if (typeof onReferencingChange === 'function') onReferencingChange(val2);
+      } else if (section === 'functioning') {
+        if (typeof onFunctioningChange === 'function') onFunctioningChange();
+      }
+      doExpandSection(section);
+    }
     function setupRadioChangeConfirmation() {
       var radioGroups = ['confusingRadio', 'institutionalRadio', 'referencingRadio', 'functioningRadio'];
       radioGroups.forEach(function(groupName) {
         var radios = document.querySelectorAll('input[name="' + groupName + '"]');
         radios.forEach(function(radio) {
-          var origOnclick = radio.onclick;
           radio.onclick = null;
           radio.addEventListener('click', function(e) {
+            e.stopPropagation(); // label/header로 버블링 방지
             var section = groupName.replace('Radio', '');
-            if (section === 'confusing') section = 'confusing';
-            else if (section === 'institutional') section = 'institutional';
-            else if (section === 'referencing') section = 'referencing';
-            else if (section === 'functioning') section = 'functioning';
+            var sectionEl = getSectionEl(section);
 
-            // Check if another radio in this group was already selected
+            // 이미 체크된 라디오를 다시 클릭 → 섹션 토글
+            if (radio.dataset.wasChecked === 'true') {
+              if (sectionEl && sectionEl.classList.contains('active')) {
+                collapseSection(section);
+              } else {
+                doExpandSection(section);
+              }
+              return;
+            }
+
+            // 다른 라디오가 이전에 선택되어 있었는지 확인
             var currentVal = '';
             radios.forEach(function(r) {
               if (r !== radio && r.dataset.wasChecked === 'true') {
@@ -3826,16 +3954,18 @@
             });
 
             if (currentVal && currentVal !== radio.value) {
-              // Another radio was selected, show confirmation
+              // 다른 라디오가 선택됨 → 변경 확인 모달
               e.preventDefault();
               var tid = getTextareaId(section);
               var ta = document.getElementById(tid);
               showSectionCenteredModal(ta, '선택을 변경하시겠습니까?', [
                 {text: '취소', primary: false, action: function() {
-                  // Restore previous selection
                   radios.forEach(function(r) {
-                    if (r.dataset.wasChecked === 'true') r.checked = true;
-                    else r.checked = false;
+                    if (r.dataset.wasChecked === 'true') {
+                      r.checked = true;
+                    } else {
+                      r.checked = false;
+                    }
                   });
                 }},
                 {text: '변경', primary: true, action: function() {
@@ -3843,15 +3973,16 @@
                   radios.forEach(function(r) {
                     r.dataset.wasChecked = r.checked ? 'true' : 'false';
                   });
-                  if (origOnclick) origOnclick.call(radio);
+                  callRadioSideEffects(section, radio);
                 }}
               ]);
             } else {
+              // 첫 선택 또는 동일 라디오
               radio.dataset.wasChecked = 'true';
               radios.forEach(function(r) {
                 if (r !== radio) r.dataset.wasChecked = 'false';
               });
-              if (origOnclick) origOnclick.call(radio);
+              callRadioSideEffects(section, radio);
             }
           });
         });
@@ -3906,44 +4037,25 @@
 
     // ── PDF Search ──
     function togglePdfSearch() {
-      var bar = document.getElementById('pdfSearchBar');
-      if (bar.classList.contains('active')) {
-        closePdfSearch();
-      } else {
-        bar.classList.add('active');
-        document.getElementById('pdfSearchInput').focus();
+      var iframe = document.querySelector('#pdfPanel iframe');
+      if (iframe && iframe.src) {
+        window.open(iframe.src, '_blank');
       }
     }
     function closePdfSearch() {
       var bar = document.getElementById('pdfSearchBar');
       bar.classList.remove('active');
-      document.getElementById('pdfSearchInput').value = '';
-      document.getElementById('pdfSearchCount').textContent = '';
     }
     function searchInPdf() {
-      var query = document.getElementById('pdfSearchInput').value.trim();
-      if (!query) return;
-      // Try to search within the PDF iframe using window.find
-      var iframe = document.querySelector('#pdfPanel iframe');
-      if (iframe) {
-        try {
-          var iframeWin = iframe.contentWindow;
-          if (iframeWin) {
-            iframeWin.find(query, false, false, true);
-          }
-        } catch(e) {
-          // Cross-origin - can't search in embedded PDF
-          document.getElementById('pdfSearchCount').textContent = '검색 불가 (보안 제한)';
-        }
-      }
+      togglePdfSearch();
     }
     // Ctrl+F in PDF panel opens search
     document.addEventListener('keydown', function(e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-        var pdfPanel = document.getElementById('pdfPanel');
-        if (pdfPanel && pdfPanel.querySelector('iframe')) {
+        var iframe = document.querySelector('#pdfPanel iframe');
+        if (iframe && iframe.src) {
           e.preventDefault();
-          togglePdfSearch();
+          window.open(iframe.src, '_blank');
         }
       }
     });
