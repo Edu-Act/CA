@@ -1438,7 +1438,7 @@
               <label onclick="event.stopPropagation(); ">
                 <input type="radio" name="referencingRadio" id="radioRefAcademic" value="학적 지식 참조" onclick="onReferencingChange('academic'); expandSection('referencing');" /> 학적 지식 참조
                 <span class="inline-dropdown-group" id="refDropdownGroup" style="display:none;">
-                  <select id="refDropdown"><option value="" disabled selected>참조 분과 선택</option></select>
+                  <select id="refDropdown" onchange="onRefDropdownChange();"><option value="" disabled selected>참조 분과 선택</option></select>
                   <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('ref');">+
                     <div class="add-popover" id="addPopoverRef">
                       <p>새로운 참조 분과 입력</p>
@@ -1458,10 +1458,38 @@
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
+          <div id="refCatRow" style="display:none; margin-top:6px; align-items:center; gap:6px;">
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0;">
+              <select id="refCat1Dropdown" style="width:140px; min-width:140px;" onchange="onRefCat1Change();"><option value="" disabled selected>하위 영역 선택</option></select>
+              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat1');">+
+                <div class="add-popover" id="addPopoverRefCat1">
+                  <p>새로운 하위 영역 입력</p>
+                  <input type="text" id="addPopInputRefCat1" placeholder="하위 영역을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
+                  <div class="popover-buttons">
+                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat1');">취소</button>
+                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat1');">추가</button>
+                  </div>
+                </div>
+              </span>
+            </span>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:56px;">
+              <select id="refCat2Dropdown" style="width:140px; min-width:140px;"><option value="" disabled selected>참조 이론 선택</option></select>
+              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat2');">+
+                <div class="add-popover" id="addPopoverRefCat2">
+                  <p>새로운 참조 이론 입력</p>
+                  <input type="text" id="addPopInputRefCat2" placeholder="참조 이론을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
+                  <div class="popover-buttons">
+                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat2');">취소</button>
+                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat2');">추가</button>
+                  </div>
+                </div>
+              </span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- ④ 기대 결과 혹은 기능 (R열, S열) -->
+      <!-- ④ 기대 결과 혹은 기능 (U열, V열) -->
       <div class="expand-section section-functioning" id="sectionFunctioning">
         <div class="expand-header" onclick="toggleSectionExpand('functioning')">
           <div class="header-content">
@@ -1503,7 +1531,15 @@
       <div class="ai-modal-body" id="aiModalBody" style="flex:1; overflow-y:hidden; padding:0 4px; display:flex; flex-direction:column; min-height:0;">
         <div id="aiModalField1Row">
           <div style="font-size:14px; color:#555; font-weight:700; margin-bottom:6px;" id="aiModalField1Label">필드 1</div>
-          <div class="ai-modal-value ai-judgment" id="aiModalField1" style="min-height:24px; margin-bottom:12px; white-space:pre-wrap; font-size:15px;">-</div>
+          <div id="aiModalField1Wrapper" style="display:flex; gap:6px; margin-bottom:12px;">
+            <div class="ai-modal-value ai-judgment" id="aiModalField1" style="min-height:24px; white-space:pre-wrap; font-size:15px; flex:1;">-</div>
+            <div id="aiModalExtra1" style="display:none; flex:1; min-width:0;">
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" style="min-height:24px; white-space:pre-wrap; font-size:15px; color:#666;">-</div>
+            </div>
+            <div id="aiModalExtra2" style="display:none; flex:1; min-width:0;">
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField2" style="min-height:24px; white-space:pre-wrap; font-size:15px; color:#666;">-</div>
+            </div>
+          </div>
         </div>
         <div id="aiModalField2Row" style="flex:1; display:flex; flex-direction:column; min-height:0;">
           <div style="font-size:14px; color:#555; font-weight:700; margin-bottom:6px;" id="aiModalField2Label">필드 2</div>
@@ -1558,11 +1594,11 @@
 
     // ── AI 모달 표시/닫기/적용 ──
     var aiSectionMap = {
-      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (U열)', field2Label: '연구 개요 AI (V열)', title: '연구의 개요 (AI)', overviewOnly: true, textareaId: 'overviewTextField' },
-      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (W열)',       field2Label: '판정 사유 (X열)',     title: '① 교육≠교육학 / 교육=교육학 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
-      institutional: { field1Col: 'colV',            field2Col: 'colW',            field1Label: '판정 (Y열)',       field2Label: '판정 사유 (Z열)',     title: '② 제도 기반 / 제도 무관 (AI)', radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
-      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AA열)',      field2Label: '판정 사유 (AB열)',    title: '③ 상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField' },
-      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AC열)',      field2Label: '판정 사유 (AD열)',    title: '④ 기대 결과 혹은 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
+      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (W열)', field2Label: '연구 개요 AI (X열)', title: '연구의 개요 (AI)', overviewOnly: true, textareaId: 'overviewTextField' },
+      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Y열)',       field2Label: '판정 사유 (Z열)',     title: '① 교육≠교육학 / 교육=교육학 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
+      institutional: { field1Col: 'colV',            field2Col: 'colW',            field1Label: '판정 (AA열)',      field2Label: '판정 사유 (AB열)',    title: '② 제도 기반 / 제도 무관 (AI)', radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
+      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AC열)',      field2Label: '판정 사유 (AF열)',    title: '③ 상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AD열)', extraLabel2: '참조 이론 (AE열)' },
+      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AG열)',      field2Label: '판정 사유 (AH열)',    title: '④ 기대 결과 혹은 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
     };
     var currentAiSection = null;
 
@@ -1583,13 +1619,37 @@
       // 필드 값 설정
       var field1Val = '-';
       var field2Val = '-';
+      var extra1Val = '-';
+      var extra2Val = '-';
       if (typeof allRowsCache !== 'undefined' && allRowsCache && typeof dataIndex !== 'undefined' && allRowsCache[dataIndex]) {
         var rowObj = allRowsCache[dataIndex];
         field1Val = rowObj[map.field1Col] || '-';
         field2Val = rowObj[map.field2Col] || '-';
+        if (map.hasExtraCols) {
+          extra1Val = rowObj[map.extraCol1] || '-';
+          extra2Val = rowObj[map.extraCol2] || '-';
+        }
       }
       document.getElementById('aiModalField1').textContent = field1Val;
       document.getElementById('aiModalField2').textContent = field2Val;
+
+      // Extra columns (referencing section cat1/cat2)
+      var extraDiv1 = document.getElementById('aiModalExtra1');
+      var extraDiv2 = document.getElementById('aiModalExtra2');
+      if (map.hasExtraCols) {
+        extraDiv1.style.display = '';
+        extraDiv2.style.display = '';
+        document.getElementById('aiModalExtraField1').textContent = extra1Val;
+        document.getElementById('aiModalExtraField2').textContent = extra2Val;
+        document.getElementById('aiModalExtraField1').title = map.extraLabel1;
+        document.getElementById('aiModalExtraField2').title = map.extraLabel2;
+        // placeholder styling
+        document.getElementById('aiModalExtraField1').setAttribute('data-placeholder', '하위 영역');
+        document.getElementById('aiModalExtraField2').setAttribute('data-placeholder', '참조 이론');
+      } else {
+        extraDiv1.style.display = 'none';
+        extraDiv2.style.display = 'none';
+      }
 
       // PDF viewer 기준 80% 크기로 모달 설정, 화면 정중앙 배치
       var overlay = document.getElementById('aiModalOverlay');
@@ -1751,6 +1811,16 @@
       var textarea = document.getElementById(map.textareaId);
       if (textarea) {
         textarea.value = reason;
+      }
+
+      // Extra columns (referencing cat1/cat2) → set dropdowns
+      if (map.hasExtraCols) {
+        var extraVal1 = document.getElementById('aiModalExtraField1').textContent || '';
+        var extraVal2 = document.getElementById('aiModalExtraField2').textContent || '';
+        if (extraVal1 === '-') extraVal1 = '';
+        if (extraVal2 === '-') extraVal2 = '';
+        if (extraVal1) setDropdownValue('refCat1Dropdown', extraVal1);
+        if (extraVal2) setDropdownValue('refCat2Dropdown', extraVal2);
       }
 
       updateSectionEmptyStates();
@@ -2262,10 +2332,13 @@
     // ── Section 3: 상식/학적 → 드롭다운 표시 ──
     function onReferencingChange(type) {
       var ddGroup = document.getElementById('refDropdownGroup');
+      var catRow = document.getElementById('refCatRow');
       if (type === 'academic') {
         ddGroup.style.display = '';
+        if (catRow) catRow.style.display = 'flex';
       } else {
         ddGroup.style.display = 'none';
+        if (catRow) catRow.style.display = 'none';
       }
     }
 
@@ -2293,19 +2366,20 @@
     function showAddPopover(type) {
       hideAddPopover('ref');
       hideAddPopover('func');
+      hideAddPopover('refCat1');
+      hideAddPopover('refCat2');
       var pop = document.getElementById('addPopover' + type.charAt(0).toUpperCase() + type.slice(1));
       if (!pop) {
         pop = document.getElementById('addPopoverRef');
         if (type === 'func') pop = document.getElementById('addPopoverFunc');
       }
-      pop.classList.add('show');
+      if (pop) pop.classList.add('show');
       var input = document.getElementById('addPopInput' + type.charAt(0).toUpperCase() + type.slice(1));
       if (!input) {
         input = document.getElementById('addPopInputRef');
         if (type === 'func') input = document.getElementById('addPopInputFunc');
       }
-      input.value = '';
-      setTimeout(function() { input.focus(); }, 100);
+      if (input) { input.value = ''; setTimeout(function() { input.focus(); }, 100); }
     }
 
     function hideAddPopover(type) {
@@ -2318,11 +2392,11 @@
     }
 
     function confirmAddPopover(type) {
-      var inputId = type === 'ref' ? 'addPopInputRef' : 'addPopInputFunc';
-      var selectId = type === 'ref' ? 'refDropdown' : 'funcDropdown';
-      var val = document.getElementById(inputId).value.trim();
+      var typeMap = { ref: { input: 'addPopInputRef', select: 'refDropdown' }, func: { input: 'addPopInputFunc', select: 'funcDropdown' }, refCat1: { input: 'addPopInputRefCat1', select: 'refCat1Dropdown' }, refCat2: { input: 'addPopInputRefCat2', select: 'refCat2Dropdown' } };
+      var info = typeMap[type] || { input: 'addPopInput' + type.charAt(0).toUpperCase() + type.slice(1), select: type + 'Dropdown' };
+      var val = document.getElementById(info.input).value.trim();
       if (!val) { showAlertModal('항목명을 입력해주세요.'); return; }
-      var sel = document.getElementById(selectId);
+      var sel = document.getElementById(info.select);
       for (var i = 0; i < sel.options.length; i++) {
         if (sel.options[i].value === val) {
           sel.value = val;
@@ -2362,6 +2436,71 @@
         sel.appendChild(opt);
       }
       if (currentVal) setDropdownValue(selectId, currentVal);
+    }
+
+    // ── refDropdown → refCat1 → refCat2 계층적 필터링 ──
+    function populateRefCat1Filtered(parentVal) {
+      var sel = document.getElementById('refCat1Dropdown');
+      var currentVal = sel.value;
+      var vals = {};
+      if (parentVal && allRowsCache) {
+        for (var i = 0; i < allRowsCache.length; i++) {
+          var row = allRowsCache[i];
+          if (String(row.colP || '').trim() === parentVal) {
+            var v = String(row.col_ref_cat1 || '').trim();
+            if (v) vals[v] = true;
+          }
+        }
+      }
+      var sorted = Object.keys(vals).sort(function(a, b) { return a.localeCompare(b, 'ko'); });
+      sel.innerHTML = '';
+      var defOpt = document.createElement('option');
+      defOpt.value = ''; defOpt.textContent = '하위 영역 선택'; defOpt.disabled = true; defOpt.selected = true;
+      sel.appendChild(defOpt);
+      for (var j = 0; j < sorted.length; j++) {
+        var opt = document.createElement('option');
+        opt.value = sorted[j]; opt.textContent = sorted[j];
+        sel.appendChild(opt);
+      }
+      if (currentVal) setDropdownValue('refCat1Dropdown', currentVal);
+    }
+
+    function populateRefCat2Filtered(cat1Val) {
+      var sel = document.getElementById('refCat2Dropdown');
+      var currentVal = sel.value;
+      var vals = {};
+      if (cat1Val && allRowsCache) {
+        for (var i = 0; i < allRowsCache.length; i++) {
+          var row = allRowsCache[i];
+          if (String(row.col_ref_cat1 || '').trim() === cat1Val) {
+            var v = String(row.col_ref_cat2 || '').trim();
+            if (v) vals[v] = true;
+          }
+        }
+      }
+      var sorted = Object.keys(vals).sort(function(a, b) { return a.localeCompare(b, 'ko'); });
+      sel.innerHTML = '';
+      var defOpt = document.createElement('option');
+      defOpt.value = ''; defOpt.textContent = '참조 이론 선택'; defOpt.disabled = true; defOpt.selected = true;
+      sel.appendChild(defOpt);
+      for (var j = 0; j < sorted.length; j++) {
+        var opt = document.createElement('option');
+        opt.value = sorted[j]; opt.textContent = sorted[j];
+        sel.appendChild(opt);
+      }
+      if (currentVal) setDropdownValue('refCat2Dropdown', currentVal);
+    }
+
+    function onRefDropdownChange() {
+      var parentVal = document.getElementById('refDropdown').value;
+      populateRefCat1Filtered(parentVal);
+      // cat1이 바뀌면 cat2도 초기화
+      document.getElementById('refCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
+    }
+
+    function onRefCat1Change() {
+      var cat1Val = document.getElementById('refCat1Dropdown').value;
+      populateRefCat2Filtered(cat1Val);
     }
 
     // ── 저장 확인 모달 ──
@@ -2609,7 +2748,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 17, val1: val1, col2: 18, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 17, val1: val1, col2: 20, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -2618,6 +2757,22 @@
                 allRowsCache[dataIndex].colP = val1;
                 allRowsCache[dataIndex].colQ = textVal;
               }
+              // cat1, cat2 추가 저장 (R열=18, S열=19)
+              var refCat1Val = '';
+              var refCat2Val = '';
+              var refCat1El = document.getElementById('refCat1Dropdown');
+              var refCat2El = document.getElementById('refCat2Dropdown');
+              if (refCat1El) refCat1Val = refCat1El.value || '';
+              if (refCat2El) refCat2Val = refCat2El.value || '';
+              if (allRowsCache[dataIndex]) {
+                allRowsCache[dataIndex].col_ref_cat1 = refCat1Val;
+                allRowsCache[dataIndex].col_ref_cat2 = refCat2Val;
+              }
+              fetch(GAS_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 18, val1: refCat1Val, col2: 19, val2: refCat2Val })
+              });
               setCheckVisible(document.getElementById('checkReferencing'), true);
               updateResultLabel(res.colK);
               persistCache();
@@ -2640,7 +2795,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 19, val1: val1, col2: 20, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 21, val1: val1, col2: 22, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -3028,6 +3183,9 @@
 
       // 드롭다운 옵션 채우기
       populateDropdownFromCache('refDropdown', 'colP', '참조 분과 선택', false);
+      // refCat1/refCat2는 계층적 필터링으로 아래에서 별도 처리
+      document.getElementById('refCat1Dropdown').innerHTML = '<option value="" disabled selected>하위 영역 선택</option>';
+      document.getElementById('refCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
       populateDropdownFromCache('funcDropdown', 'colR', '결과 혹은 기능 선택', true);
 
       // ── 저장된 데이터가 있으면 라디오/드롭다운 복원 + 체크 표시 ──
@@ -3080,6 +3238,16 @@
         document.getElementById('referencingTextField').value = d.colQ || '';
         setCheckVisible(document.getElementById('checkReferencing'), true);
         savedSnapshots.referencing = d.colQ || '';
+        // cat1/cat2 드롭다운 복원 (계층적 필터링)
+        if (colPVal !== '상식') {
+          document.getElementById('refCatRow').style.display = 'flex';
+          populateRefCat1Filtered(colPVal);
+          if (d.col_ref_cat1) {
+            setDropdownValue('refCat1Dropdown', d.col_ref_cat1);
+            populateRefCat2Filtered(d.col_ref_cat1);
+          }
+          if (d.col_ref_cat2) setDropdownValue('refCat2Dropdown', d.col_ref_cat2);
+        }
       }
       // Section 4: R열(functioning dropdown value), S열(textarea)
       if (d.colR && String(d.colR).trim()) {
