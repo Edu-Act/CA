@@ -160,6 +160,19 @@
       transition: background 0.2s;
     }
     .btn-ai-section:hover { background: #e0f0e2; }
+    .btn-note-section {
+      background: #fff8e1;
+      color: #f57f17;
+      border: 1px solid #ffe082;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 4px;
+      transition: background 0.2s;
+    }
+    .btn-note-section:hover { background: #fff0b3; }
     .btn-close-section {
       background: transparent;
       color: #555;
@@ -1455,7 +1468,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('confusing');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1490,7 +1503,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('institutional');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1522,7 +1535,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('referencing');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1590,7 +1603,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('functioning');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1628,7 +1641,7 @@
   <!-- Sankey Flow Diagram Modal -->
   <!-- Unified Visualization Modal (Spectrum / T1 / T2) -->
   <div id="vizModalOverlay" onclick="if(event.target===this)closeVizModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:9998; justify-content:center; align-items:center;">
-    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; height:calc(100vh - 120px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
+    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
       <div style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative;">
         <div style="display:flex; align-items:center; gap:4px;">
           <button id="vizTabSpectrum" class="viz-tab viz-tab-active" onclick="switchVizTab('spectrum')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">Spectrum</button>
@@ -2665,9 +2678,29 @@
       if (parentVal && allRowsCache) {
         for (var i = 0; i < allRowsCache.length; i++) {
           var row = allRowsCache[i];
-          if (String(row.colP || '').trim() === parentVal) {
-            var v = String(row.col_ref_cat1 || '').trim();
-            if (v) vals[v] = true;
+          var rowColP = String(row.colP || '').trim();
+          var rowCat1 = String(row.col_ref_cat1 || '').trim();
+          if (!rowColP || !rowCat1) continue;
+
+          // Split both colP and cat1 by +
+          var colPParts = rowColP.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+          var cat1Parts = rowCat1.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+
+          // Check if parentVal matches the whole colP value or any individual part
+          if (rowColP === parentVal) {
+            // Exact match (including + compound): show all individual cat1 parts
+            for (var p = 0; p < cat1Parts.length; p++) {
+              if (cat1Parts[p]) vals[cat1Parts[p]] = true;
+            }
+          } else {
+            // Check if parentVal is one of the individual parts in a + compound
+            for (var p = 0; p < colPParts.length; p++) {
+              if (colPParts[p] === parentVal) {
+                // Positional mapping: use the cat1 at same index (or last if shorter)
+                var catIdx = p < cat1Parts.length ? p : cat1Parts.length - 1;
+                if (cat1Parts[catIdx]) vals[cat1Parts[catIdx]] = true;
+              }
+            }
           }
         }
       }
@@ -2692,9 +2725,27 @@
       if (cat1Val && allRowsCache) {
         for (var i = 0; i < allRowsCache.length; i++) {
           var row = allRowsCache[i];
-          if (String(row.col_ref_cat1 || '').trim() === cat1Val) {
-            var v = String(row.col_ref_cat2 || '').trim();
-            if (v) vals[v] = true;
+          var rowCat1 = String(row.col_ref_cat1 || '').trim();
+          var rowCat2 = String(row.col_ref_cat2 || '').trim();
+          if (!rowCat1 || !rowCat2) continue;
+
+          // Split both cat1 and cat2 by +
+          var cat1Parts = rowCat1.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+          var cat2Parts = rowCat2.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+
+          if (rowCat1 === cat1Val) {
+            // Exact match (including + compound): show all individual cat2 parts
+            for (var p = 0; p < cat2Parts.length; p++) {
+              if (cat2Parts[p]) vals[cat2Parts[p]] = true;
+            }
+          } else {
+            // Check if cat1Val is one of the individual parts in a + compound
+            for (var p = 0; p < cat1Parts.length; p++) {
+              if (cat1Parts[p] === cat1Val) {
+                var catIdx = p < cat2Parts.length ? p : cat2Parts.length - 1;
+                if (cat2Parts[catIdx]) vals[cat2Parts[catIdx]] = true;
+              }
+            }
           }
         }
       }
@@ -4415,6 +4466,26 @@
       window.print();
     }
 
+    // ── N 버튼: note.html 팝업 ──
+    var noteMemoKeys = {
+      'confusing': 'col_memo_confusing',
+      'institutional': 'col_memo_institutional',
+      'referencing': 'col_memo_referencing',
+      'functioning': 'col_memo_functioning'
+    };
+    function openNotePopup(section) {
+      var memoKey = noteMemoKeys[section] || '';
+      var memoVal = '';
+      if (allRowsCache && allRowsCache[dataIndex] && memoKey) {
+        memoVal = String(allRowsCache[dataIndex][memoKey] || '');
+      }
+      var w = 700, h = 550;
+      var left = (screen.width - w) / 2;
+      var top = (screen.height - h) / 2;
+      var popup = window.open('note.html?section=' + encodeURIComponent(section) + '&memo=' + encodeURIComponent(memoVal), 'notePopup_' + section, 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+      if (popup) popup.focus();
+    }
+
     // ── 로그아웃 ──
     function confirmLogout() {
       var dirtySec = getAnySectionDirty();
@@ -5073,6 +5144,26 @@
     function showSankeyModal() { openVizModal('spectrum'); }
     function closeSankeyModal() { closeVizModal(); }
 
+    // ── Helper: split + values and build positional triplets ──
+    function splitPlusTriplets(colPVal, cat1Val, cat2Val) {
+      var parts3 = String(colPVal || '').trim().split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+      var parts4 = String(cat1Val || '').trim().split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+      var parts5 = String(cat2Val || '').trim().split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+      if (parts3.length === 0) parts3 = ['(미분류)'];
+      if (parts4.length === 0) parts4 = ['(없음)'];
+      if (parts5.length === 0) parts5 = ['(없음)'];
+      var maxLen = Math.max(parts3.length, parts4.length, parts5.length);
+      var triplets = [];
+      for (var t = 0; t < maxLen; t++) {
+        triplets.push({
+          l3: parts3[t < parts3.length ? t : parts3.length - 1],
+          l4: parts4[t < parts4.length ? t : parts4.length - 1],
+          l5: parts5[t < parts5.length ? t : parts5.length - 1]
+        });
+      }
+      return triplets;
+    }
+
     function buildSankey() {
       if (!allRowsCache || allRowsCache.length === 0) {
         document.getElementById('sankeyEmpty').textContent = '데이터가 없습니다. 먼저 데이터를 불러와주세요.';
@@ -5119,25 +5210,30 @@
         var rawL1 = String(r.colL || '').trim() || '(미분류)';
         var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
         var l2 = String(r.colN || '').trim() || '(미분류)';
-        var l3 = String(r.colP || '').trim() || '(미분류)';
-        var l4 = String(r.col_ref_cat1 || '').trim() || '(없음)';
-        var l5 = String(r.col_ref_cat2 || '').trim() || '(없음)';
         var l6 = String(r.colR || '').trim() || '(미분류)';
+
+        // Split + values for levels 3,4,5
+        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
 
         levels[0].nodes[l0] = (levels[0].nodes[l0] || 0) + 1;
         levels[1].nodes[l1] = (levels[1].nodes[l1] || 0) + 1;
         levels[2].nodes[l2] = (levels[2].nodes[l2] || 0) + 1;
-        levels[3].nodes[l3] = (levels[3].nodes[l3] || 0) + 1;
-        levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
-        levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
         levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
 
         var key01 = l0 + '→' + l1; flows[0][key01] = (flows[0][key01] || 0) + 1;
         var key12 = l1 + '→' + l2; flows[1][key12] = (flows[1][key12] || 0) + 1;
-        var key23 = l2 + '→' + l3; flows[2][key23] = (flows[2][key23] || 0) + 1;
-        var key34 = l3 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;
-        var key45 = l4 + '→' + l5; flows[4][key45] = (flows[4][key45] || 0) + 1;
-        var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
+
+        for (var ti = 0; ti < triplets.length; ti++) {
+          var l3 = triplets[ti].l3, l4 = triplets[ti].l4, l5 = triplets[ti].l5;
+          levels[3].nodes[l3] = (levels[3].nodes[l3] || 0) + 1;
+          levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
+          levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
+
+          var key23 = l2 + '→' + l3; flows[2][key23] = (flows[2][key23] || 0) + 1;
+          var key34 = l3 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;
+          var key45 = l4 + '→' + l5; flows[4][key45] = (flows[4][key45] || 0) + 1;
+          var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
+        }
       }
 
       // Convert nodes to sorted arrays — sort by count desc initially
@@ -5615,10 +5711,10 @@
         var rawL1 = String(r.colL || '').trim() || '(미분류)';
         var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
         var l2 = String(r.colN || '').trim() || '(미분류)';
-        var l3 = String(r.colP || '').trim() || '(미분류)';
-        var l4 = String(r.col_ref_cat1 || '').trim() || '(없음)';
-        var l5 = String(r.col_ref_cat2 || '').trim() || '(없음)';
         var l6 = String(r.colR || '').trim() || '(미분류)';
+
+        // Split + values for levels 3,4,5
+        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
 
         if (!root.children[l1]) root.children[l1] = { name: l1, count: 0, children: {} };
         root.children[l1].count++;
@@ -5628,20 +5724,24 @@
         n1.children[l2].count++;
         var n2 = n1.children[l2];
 
-        if (!n2.children[l3]) n2.children[l3] = { name: l3, count: 0, children: {} };
-        n2.children[l3].count++;
-        var n3 = n2.children[l3];
+        for (var ti = 0; ti < triplets.length; ti++) {
+          var l3 = triplets[ti].l3, l4 = triplets[ti].l4, l5 = triplets[ti].l5;
 
-        if (!n3.children[l4]) n3.children[l4] = { name: l4, count: 0, children: {} };
-        n3.children[l4].count++;
-        var n4 = n3.children[l4];
+          if (!n2.children[l3]) n2.children[l3] = { name: l3, count: 0, children: {} };
+          n2.children[l3].count++;
+          var n3 = n2.children[l3];
 
-        if (!n4.children[l5]) n4.children[l5] = { name: l5, count: 0, children: {} };
-        n4.children[l5].count++;
-        var n5 = n4.children[l5];
+          if (!n3.children[l4]) n3.children[l4] = { name: l4, count: 0, children: {} };
+          n3.children[l4].count++;
+          var n4 = n3.children[l4];
 
-        if (!n5.children[l6]) n5.children[l6] = { name: l6, count: 0, children: {} };
-        n5.children[l6].count++;
+          if (!n4.children[l5]) n4.children[l5] = { name: l5, count: 0, children: {} };
+          n4.children[l5].count++;
+          var n5 = n4.children[l5];
+
+          if (!n5.children[l6]) n5.children[l6] = { name: l6, count: 0, children: {} };
+          n5.children[l6].count++;
+        }
       }
 
       // Convert children objects to sorted arrays (count desc)
@@ -5914,18 +6014,39 @@
 
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        for (var li = 0; li < 7; li++) {
-          var val = getVal(r, li);
-          if (!levelNodes[li][val]) levelNodes[li][val] = { count: 0 };
-          levelNodes[li][val].count++;
-        }
-        // edges between consecutive levels
-        for (var li = 0; li < 6; li++) {
-          var from = getVal(r, li);
-          var to = getVal(r, li + 1);
-          var key = from + '→' + to;
-          if (!edges[li][key]) edges[li][key] = { from: from, to: to, count: 0 };
-          edges[li][key].count++;
+        var l0 = getVal(r, 0);
+        var l1 = getVal(r, 1);
+        var l2 = getVal(r, 2);
+        var l6 = getVal(r, 6);
+
+        // Count nodes for levels 0,1,2,6
+        if (!levelNodes[0][l0]) levelNodes[0][l0] = { count: 0 }; levelNodes[0][l0].count++;
+        if (!levelNodes[1][l1]) levelNodes[1][l1] = { count: 0 }; levelNodes[1][l1].count++;
+        if (!levelNodes[2][l2]) levelNodes[2][l2] = { count: 0 }; levelNodes[2][l2].count++;
+        if (!levelNodes[6][l6]) levelNodes[6][l6] = { count: 0 }; levelNodes[6][l6].count++;
+
+        // Edges for levels 0→1, 1→2
+        var key01 = l0 + '→' + l1;
+        if (!edges[0][key01]) edges[0][key01] = { from: l0, to: l1, count: 0 }; edges[0][key01].count++;
+        var key12 = l1 + '→' + l2;
+        if (!edges[1][key12]) edges[1][key12] = { from: l1, to: l2, count: 0 }; edges[1][key12].count++;
+
+        // Split + values for levels 3,4,5
+        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
+        for (var ti = 0; ti < triplets.length; ti++) {
+          var l3 = triplets[ti].l3, l4 = triplets[ti].l4, l5 = triplets[ti].l5;
+          if (!levelNodes[3][l3]) levelNodes[3][l3] = { count: 0 }; levelNodes[3][l3].count++;
+          if (!levelNodes[4][l4]) levelNodes[4][l4] = { count: 0 }; levelNodes[4][l4].count++;
+          if (!levelNodes[5][l5]) levelNodes[5][l5] = { count: 0 }; levelNodes[5][l5].count++;
+
+          var key23 = l2 + '→' + l3;
+          if (!edges[2][key23]) edges[2][key23] = { from: l2, to: l3, count: 0 }; edges[2][key23].count++;
+          var key34 = l3 + '→' + l4;
+          if (!edges[3][key34]) edges[3][key34] = { from: l3, to: l4, count: 0 }; edges[3][key34].count++;
+          var key45 = l4 + '→' + l5;
+          if (!edges[4][key45]) edges[4][key45] = { from: l4, to: l5, count: 0 }; edges[4][key45].count++;
+          var key56 = l5 + '→' + l6;
+          if (!edges[5][key56]) edges[5][key56] = { from: l5, to: l6, count: 0 }; edges[5][key56].count++;
         }
       }
 
