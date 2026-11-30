@@ -1007,6 +1007,22 @@
       display: none;
     }
 
+    /* ── Memo mode styles ── */
+    .memo-textarea {
+      border: none;
+      border-top: none;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      background: #fafbfc;
+      overflow-y: auto;
+      scrollbar-width: none;
+      text-align: justify;
+      line-height: 1.75;
+    }
+    .memo-textarea::-webkit-scrollbar { display: none; }
+
     @page {
       size: letter;
       margin: 20mm;
@@ -1376,6 +1392,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
             <span class="result-label" style="flex:none; padding:3px 12px; background:#e8f4e8; border-radius:16px; font-size:13px; font-weight:600; color:#2e6b3a; white-space:nowrap;"></span>
+            <button id="memoToggleBtn" class="btn" onclick="toggleMemoMode()" style="font-size:13px; padding:0 12px; height:31px; min-width:76px; background:#6c5ce7; border-color:#5a4bd1; color:#fff; font-weight:600;">Memo</button>
             <button class="btn btn-warning" onclick="printPage()" style="font-size:13px; padding:0 12px; height:31px;">Print</button>
             <button id="headerToggleBtn" onclick="toggleHeader()" style="flex:none; width:42px; height:31px; border:1px solid #ccc; border-radius:4px; background:#f0f2f5; cursor:pointer; font-size:14px; font-weight:700; color:#666; display:flex; align-items:center; justify-content:center; padding:0; transition:background 0.2s;" title="헤더 축소">▲</button>
           </div>
@@ -1401,6 +1418,9 @@
     <div class="panel-resizer" id="panelResizer"></div>
 
     <div class="form-panel">
+
+      <!-- ── Analysis Mode (기본 모드) ── -->
+      <div id="analysisContent">
 
       <!-- 의미 칩이 상단 col-labels로 이동됨, 히든 필드로 값 유지 -->
       <input type="hidden" id="topNoteField" />
@@ -1574,6 +1594,31 @@
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      </div><!-- /analysisContent -->
+
+      <!-- ── Memo Mode ── -->
+      <div id="memoContent" style="display:none; flex:1; min-height:0; flex-direction:column;">
+        <!-- Memo Tabs -->
+        <div style="display:flex; border-bottom:2px solid #e0e0e0; background:#fafafa; flex-shrink:0;">
+          <button class="memo-tab memo-tab-active" id="memoTab0" onclick="switchMemoTab(0)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#ffe0b2; color:#e65100; border-bottom:3px solid #e65100;">교육(학)적?</button>
+          <button class="memo-tab" id="memoTab1" onclick="switchMemoTab(1)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#fce4ec; color:#c62828; border-bottom:3px solid transparent;">대상 영역?</button>
+          <button class="memo-tab" id="memoTab2" onclick="switchMemoTab(2)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#bbdefb; color:#1565c0; border-bottom:3px solid transparent;">참조 분야?</button>
+          <button class="memo-tab" id="memoTab3" onclick="switchMemoTab(3)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#c8e6c9; color:#2e7d32; border-bottom:3px solid transparent;">기대 결과 혹은 기능?</button>
+        </div>
+        <!-- Memo Textareas (stacked, one visible at a time) -->
+        <div style="flex:1; position:relative; overflow:hidden;">
+          <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="position:absolute; top:0; left:0; width:100%; height:100%; display:block; background:#fff;" placeholder="교육(학)적? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
+          <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="대상 영역? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
+          <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="참조 분야? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
+          <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="기대 결과 혹은 기능? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
+        </div>
+        <!-- Memo Print + Memo Save buttons -->
+        <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:8px 12px; border-top:1px solid #e0e0e0; background:#fafafa; flex-shrink:0;">
+          <button class="btn btn-warning" onclick="printMemo()" style="font-size:13px; padding:4px 16px;">Memo Print</button>
+          <button class="btn btn-success" onclick="saveMemo()" style="font-size:13px; padding:4px 20px;">Memo Save</button>
         </div>
       </div>
 
@@ -3521,6 +3566,9 @@
         ph.textContent = '상단의 Load 버튼을 클릭하면 해당 연구물의 PDF 문서가 보입니다.';
         panel.appendChild(ph);
       }
+      // 메모 모드 데이터 로드
+      if (isMemoMode) loadMemoData();
+
       // 데이터 로드 후 섹션 빈/채움 상태 갱신
       updateSectionEmptyStates();
     }
@@ -4246,6 +4294,125 @@
       var div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
+    }
+
+    // ── Memo Mode ──
+    var isMemoMode = false;
+    var currentMemoTab = 0;
+    var memoTabColors = [
+      { bg: '#fff3e0', active: '#ffe0b2', color: '#e65100' },  // confusing
+      { bg: '#fef0f3', active: '#fce4ec', color: '#c62828' },  // institutional
+      { bg: '#e3f2fd', active: '#bbdefb', color: '#1565c0' },  // referencing
+      { bg: '#e8f5e9', active: '#c8e6c9', color: '#2e7d32' }   // functioning
+    ];
+    var memoColIndices = [35, 36, 37, 38]; // 1-based: AI=35, AJ=36, AK=37, AL=38
+    var memoCacheKeys = ['col_memo_confusing', 'col_memo_institutional', 'col_memo_referencing', 'col_memo_functioning'];
+    var memoTabLabels = ['교육(학)적?', '대상 영역?', '참조 분야?', '기대 결과 혹은 기능?'];
+
+    function toggleMemoMode() {
+      isMemoMode = !isMemoMode;
+      var btn = document.getElementById('memoToggleBtn');
+      var analysisDiv = document.getElementById('analysisContent');
+      var memoDiv = document.getElementById('memoContent');
+      if (isMemoMode) {
+        btn.textContent = 'Analysis';
+        analysisDiv.style.display = 'none';
+        memoDiv.style.display = 'flex';
+        loadMemoData();
+      } else {
+        btn.textContent = 'Memo';
+        analysisDiv.style.display = '';
+        memoDiv.style.display = 'none';
+      }
+    }
+
+    function loadMemoData() {
+      var d = allRowsCache[dataIndex];
+      if (!d) return;
+      document.getElementById('memoTextarea0').value = d.col_memo_confusing || '';
+      document.getElementById('memoTextarea1').value = d.col_memo_institutional || '';
+      document.getElementById('memoTextarea2').value = d.col_memo_referencing || '';
+      document.getElementById('memoTextarea3').value = d.col_memo_functioning || '';
+    }
+
+    function switchMemoTab(idx) {
+      currentMemoTab = idx;
+      for (var i = 0; i < 4; i++) {
+        var tabBtn = document.getElementById('memoTab' + i);
+        var ta = document.getElementById('memoTextarea' + i);
+        if (i === idx) {
+          tabBtn.style.background = memoTabColors[i].active;
+          tabBtn.style.color = memoTabColors[i].color;
+          tabBtn.style.borderBottom = '3px solid ' + memoTabColors[i].color;
+          ta.style.display = 'block';
+        } else {
+          tabBtn.style.background = memoTabColors[i].active;
+          tabBtn.style.color = memoTabColors[i].color;
+          tabBtn.style.borderBottom = '3px solid transparent';
+          ta.style.display = 'none';
+        }
+      }
+    }
+
+    function saveMemo() {
+      if (!currentRow) { alert('저장할 행이 없습니다.'); return; }
+      var saveBtn = document.querySelector('#memoContent .btn-success');
+      saveBtn.disabled = true;
+      saveBtn.textContent = '저장 중...';
+      var d = allRowsCache[dataIndex];
+      var promises = [];
+      for (var i = 0; i < 4; i++) {
+        var val = document.getElementById('memoTextarea' + i).value;
+        // Update local cache
+        if (d) d[memoCacheKeys[i]] = val;
+        promises.push(
+          fetch(GAS_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'saveField', row: currentRow, col: memoColIndices[i], value: val })
+          })
+        );
+      }
+      Promise.all(promises).then(function() {
+        saveBtn.textContent = '저장 완료!';
+        saveBtn.style.background = '#27ae60';
+        setTimeout(function() {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Memo Save';
+          saveBtn.style.background = '';
+        }, 1200);
+      }).catch(function(err) {
+        alert('메모 저장 중 오류: ' + err.message);
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Memo Save';
+      });
+    }
+
+    function printMemo() {
+      var d = allRowsCache[dataIndex];
+      if (!d) { window.print(); return; }
+
+      // Build memo print content using the existing print-header-area
+      var apaHtml = formatAPA(d.colH || '', d.colB || '');
+      document.getElementById('printTitleLine').textContent = '';
+      document.getElementById('printApa').innerHTML = apaHtml;
+
+      var reasonsHtml = '';
+      var memoValues = [
+        document.getElementById('memoTextarea0').value,
+        document.getElementById('memoTextarea1').value,
+        document.getElementById('memoTextarea2').value,
+        document.getElementById('memoTextarea3').value
+      ];
+
+      for (var i = 0; i < 4; i++) {
+        reasonsHtml += '<div class="print-reason-block">';
+        reasonsHtml += '<div class="print-reason-title">* ' + escapeHtml(memoTabLabels[i]) + '</div>';
+        reasonsHtml += '<div class="print-reason-text">' + escapeHtml(memoValues[i] || '') + '</div>';
+        reasonsHtml += '</div>';
+      }
+
+      document.getElementById('printReasons').innerHTML = reasonsHtml;
+      window.print();
     }
 
     // ── 로그아웃 ──
