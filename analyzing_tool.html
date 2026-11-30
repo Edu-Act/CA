@@ -730,7 +730,7 @@
     .dropup-wrapper { position: relative; display: inline-block; }
     .dropup-trigger {
       display: inline-flex; align-items: center; justify-content: space-between;
-      width: 140px; min-width: 140px; padding: 5px 10px; font-size: 13px;
+      width: auto; min-width: 140px; max-width: 320px; padding: 5px 10px; font-size: 13px;
       background: #fff; border: 1.5px solid #d0d0d0; border-radius: 8px;
       cursor: pointer; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       user-select: none; height: 32px; box-sizing: border-box;
@@ -738,7 +738,7 @@
     .dropup-trigger::after { content: '▲'; font-size: 9px; color: #999; margin-left: 6px; flex-shrink: 0; }
     .dropup-trigger.placeholder { color: #999; }
     .dropup-list {
-      display: none; position: absolute; bottom: 100%; left: 0; width: 180px;
+      display: none; position: absolute; bottom: 100%; left: 0; min-width: 180px; width: auto;
       max-height: 180px; overflow-y: auto; background: #fff; border: 1px solid #d0d0d0;
       border-radius: 8px; box-shadow: 0 -4px 16px rgba(0,0,0,0.12); z-index: 200;
       margin-bottom: 4px; padding: 4px 0;
@@ -1353,8 +1353,7 @@
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
             <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(AI)</button>
-            <button class="btn action-btn-h" onclick="showSankeyModal()" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">@</button>
-            <button class="btn btn-warning action-btn-h" onclick="printPage()">Print</button>
+            <button class="btn action-btn-h" onclick="openVizModal('spectrum')" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Plot</button>
             <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
           </div>
         </div>
@@ -1377,6 +1376,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
             <span class="result-label" style="flex:none; padding:3px 12px; background:#e8f4e8; border-radius:16px; font-size:13px; font-weight:600; color:#2e6b3a; white-space:nowrap;"></span>
+            <button class="btn btn-warning" onclick="printPage()" style="font-size:13px; padding:0 12px; height:31px;">Print</button>
             <button id="headerToggleBtn" onclick="toggleHeader()" style="flex:none; width:42px; height:31px; border:1px solid #ccc; border-radius:4px; background:#f0f2f5; cursor:pointer; font-size:14px; font-weight:700; color:#666; display:flex; align-items:center; justify-content:center; padding:0; transition:background 0.2s;" title="헤더 축소">▲</button>
           </div>
         </div>
@@ -1395,7 +1395,7 @@
         <button onclick="searchInPdf()" title="검색"><i class="ti ti-arrow-right" style="font-size:13px;"></i></button>
         <button onclick="closePdfSearch()" title="닫기"><i class="ti ti-x" style="font-size:13px;"></i></button>
       </div>
-      <span class="pdf-placeholder" id="pdfPlaceholder">상단의 Load 버튼을 클릭하면 해당 연구물의 PDF가 보여집니다.</span>
+      <span class="pdf-placeholder" id="pdfPlaceholder">상단의 Load 버튼을 클릭하면 해당 연구물의 PDF 문서가 보입니다.</span>
     </div>
 
     <div class="panel-resizer" id="panelResizer"></div>
@@ -1581,15 +1581,31 @@
   </div>
 
   <!-- Sankey Flow Diagram Modal -->
-  <div class="sankey-modal-overlay" id="sankeyModalOverlay" onclick="if(event.target===this)closeSankeyModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:9998; justify-content:center; align-items:center;">
-    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; max-height:100vh; display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
-      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0;">
-        <span style="font-size:16px; font-weight:700; color:#333;">"교육적" 어휘 개념의 Spectrum</span>
-        <button onclick="closeSankeyModal()" style="background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
+  <!-- Unified Visualization Modal (Spectrum / T1 / T2) -->
+  <div id="vizModalOverlay" onclick="if(event.target===this)closeVizModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:9998; justify-content:center; align-items:center;">
+    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; height:calc(100vh - 120px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
+      <div style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative;">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <button id="vizTabSpectrum" class="viz-tab viz-tab-active" onclick="switchVizTab('spectrum')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">Spectrum</button>
+          <button id="vizTabT1" class="viz-tab" onclick="switchVizTab('t1')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Tree</button>
+          <button id="vizTabT2" class="viz-tab" onclick="switchVizTab('t2')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Network</button>
+        </div>
+        <button onclick="closeVizModal()" style="position:absolute; right:20px; background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
       </div>
-      <div id="sankeyContent" style="flex:1; overflow:auto; padding:20px; display:flex; justify-content:center; align-items:flex-start;">
+      <!-- Spectrum (Sankey) Tab -->
+      <div id="vizPanelSpectrum" style="flex:1; overflow:auto; padding:20px; display:flex; justify-content:center; align-items:flex-start;">
         <div id="sankeyEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
         <svg id="sankeySvg" style="display:none;"></svg>
+      </div>
+      <!-- T1 (Tree) Tab -->
+      <div id="vizPanelT1" style="flex:1; overflow:auto; padding:20px; display:none; justify-content:center; align-items:flex-start;">
+        <div id="treeEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+        <svg id="treeSvg" style="display:none;"></svg>
+      </div>
+      <!-- T2 (Network Tree) Tab -->
+      <div id="vizPanelT2" style="flex:1; overflow:auto; padding:20px; display:none; justify-content:center; align-items:flex-start;">
+        <div id="tree2Empty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+        <svg id="tree2Svg" style="display:none;"></svg>
       </div>
     </div>
   </div>
@@ -2418,12 +2434,43 @@
     }
 
     // ── 드롭다운에 값 설정 (옵션이 없으면 추가) ──
+    function autoResizeSelect(sel) {
+      if (!sel) return;
+      var text = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+      var span = document.createElement('span');
+      span.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:12px;font-weight:500;letter-spacing:-0.2px;font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;padding:0 34px 0 10px;';
+      span.textContent = text;
+      document.body.appendChild(span);
+      var w = span.offsetWidth;
+      document.body.removeChild(span);
+      var fullW = Math.max(110, w + 8);
+      // For funcDropdown: set full width, then after layout check if + button overlaps AI button
+      if (sel.id === 'funcDropdown') {
+        sel.style.width = fullW + 'px';
+        requestAnimationFrame(function() {
+          var addBtn = document.querySelector('#funcDropdownGroup .add-btn');
+          var aiBtn = document.querySelector('#sectionFunctioning .btn-ai-section');
+          if (addBtn && aiBtn) {
+            var addRight = addBtn.getBoundingClientRect().right;
+            var aiLeft = aiBtn.getBoundingClientRect().left;
+            if (addRight > aiLeft - 6) {
+              var shrink = addRight - aiLeft + 12;
+              var newW = Math.max(110, fullW - shrink);
+              sel.style.width = newW + 'px';
+            }
+          }
+        });
+        return;
+      }
+      sel.style.width = fullW + 'px';
+    }
+
     function setDropdownValue(selectId, val) {
       var sel = document.getElementById(selectId);
-      if (!val) { sel.selectedIndex = 0; syncDropupTrigger(selectId); return; }
+      if (!val) { sel.selectedIndex = 0; syncDropupTrigger(selectId); autoResizeSelect(sel); return; }
       for (var i = 0; i < sel.options.length; i++) {
         if (sel.options[i].value === val || sel.options[i].textContent === val) {
-          sel.selectedIndex = i; syncDropupTrigger(selectId); return;
+          sel.selectedIndex = i; syncDropupTrigger(selectId); autoResizeSelect(sel); return;
         }
       }
       var opt = document.createElement('option');
@@ -2431,6 +2478,7 @@
       sel.appendChild(opt);
       sel.value = val;
       syncDropupTrigger(selectId);
+      autoResizeSelect(sel);
     }
 
     function syncDropupTrigger(selectId) {
@@ -2447,6 +2495,14 @@
         trigger.textContent = type === 'refCat1' ? '하위 영역 선택' : '참조 이론 선택';
         trigger.classList.add('placeholder');
       }
+      // auto-fit trigger width
+      var span = document.createElement('span');
+      span.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:13px;padding:0 10px;';
+      span.textContent = trigger.textContent;
+      document.body.appendChild(span);
+      var w = span.offsetWidth + 30; // 30px for arrow + padding
+      document.body.removeChild(span);
+      trigger.style.minWidth = Math.max(140, w) + 'px';
     }
 
     // ── 팝오버 (Section 3, 4 에서 항목 추가) ──
@@ -2612,7 +2668,9 @@
     }
 
     function onRefDropdownChange() {
-      var parentVal = document.getElementById('refDropdown').value;
+      var sel = document.getElementById('refDropdown');
+      autoResizeSelect(sel);
+      var parentVal = sel.value;
       populateRefCat1Filtered(parentVal);
       syncDropupTrigger('refCat1Dropdown');
       // cat1이 바뀌면 cat2도 초기화
@@ -3460,7 +3518,7 @@
         var ph = document.createElement('span');
         ph.className = 'pdf-placeholder';
         ph.id = 'pdfPlaceholder';
-        ph.textContent = '상단의 Load 버튼을 클릭하면 해당 연구물의 PDF가 보여집니다.';
+        ph.textContent = '상단의 Load 버튼을 클릭하면 해당 연구물의 PDF 문서가 보입니다.';
         panel.appendChild(ph);
       }
       // 데이터 로드 후 섹션 빈/채움 상태 갱신
@@ -4805,14 +4863,48 @@
     });
 
     // ── Sankey Flow Diagram ──
-    function showSankeyModal() {
-      var overlay = document.getElementById('sankeyModalOverlay');
+    // ── Unified Viz Modal ──
+    var _vizBuilt = { spectrum: false, t1: false, t2: false };
+    function openVizModal(tab) {
+      var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
-      setTimeout(function() { buildSankey(); }, 100);
+      _vizBuilt = { spectrum: false, t1: false, t2: false };
+      switchVizTab(tab || 'spectrum');
     }
-    function closeSankeyModal() {
-      document.getElementById('sankeyModalOverlay').style.display = 'none';
+    function closeVizModal() {
+      document.getElementById('vizModalOverlay').style.display = 'none';
     }
+    function switchVizTab(tab) {
+      var tabs = ['spectrum', 't1', 't2'];
+      var tabColors = { spectrum: '#3498db', t1: '#27ae60', t2: '#e67e22' };
+      var panelIds = { spectrum: 'vizPanelSpectrum', t1: 'vizPanelT1', t2: 'vizPanelT2' };
+      var tabBtnIds = { spectrum: 'vizTabSpectrum', t1: 'vizTabT1', t2: 'vizTabT2' };
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var panel = document.getElementById(panelIds[t]);
+        var btn = document.getElementById(tabBtnIds[t]);
+        if (t === tab) {
+          panel.style.display = 'flex';
+          btn.style.background = tabColors[t];
+          btn.style.color = '#fff';
+        } else {
+          panel.style.display = 'none';
+          btn.style.background = '#e9ecef';
+          btn.style.color = '#555';
+        }
+      }
+      // Build on first visit
+      if (!_vizBuilt[tab]) {
+        _vizBuilt[tab] = true;
+        setTimeout(function() {
+          if (tab === 'spectrum') buildSankey();
+          else if (tab === 't1') buildTree();
+          else if (tab === 't2') buildTree2();
+        }, 100);
+      }
+    }
+    function showSankeyModal() { openVizModal('spectrum'); }
+    function closeSankeyModal() { closeVizModal(); }
 
     function buildSankey() {
       if (!allRowsCache || allRowsCache.length === 0) {
@@ -4856,8 +4948,9 @@
 
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var l0 = '"교육적"?';
-        var l1 = String(r.colL || '').trim() || '(미분류)';
+        var l0 = '교육적?';
+        var rawL1 = String(r.colL || '').trim() || '(미분류)';
+        var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
         var l2 = String(r.colN || '').trim() || '(미분류)';
         var l3 = String(r.colP || '').trim() || '(미분류)';
         var l4 = String(r.col_ref_cat1 || '').trim() || '(없음)';
@@ -4880,7 +4973,7 @@
         var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
       }
 
-      // Convert nodes to sorted arrays
+      // Convert nodes to sorted arrays — sort by count desc initially
       var levelArrays = [];
       for (var li = 0; li < levels.length; li++) {
         var arr = [];
@@ -4889,6 +4982,73 @@
         }
         arr.sort(function(a, b) { return b.count - a.count; });
         levelArrays.push(arr);
+      }
+
+      // Re-order nodes at each level (L1+) to minimize edge crossings
+      // For each node in level L, compute weighted average position of connected parents in L-1
+      // Then sort by that average (barycenter heuristic), breaking ties by count desc
+      for (var li = 1; li < levelArrays.length; li++) {
+        var prevNodes = levelArrays[li - 1];
+        var prevPosMap = {};
+        for (var pi = 0; pi < prevNodes.length; pi++) prevPosMap[prevNodes[pi].label] = pi;
+
+        var curNodes = levelArrays[li];
+        var flowIdx = li - 1;
+        for (var ci = 0; ci < curNodes.length; ci++) {
+          var weightedSum = 0, totalW = 0;
+          for (var fk in flows[flowIdx]) {
+            var parts = fk.split('→');
+            if (parts[1] === curNodes[ci].label) {
+              var w = flows[flowIdx][fk];
+              var parentPos = prevPosMap[parts[0]];
+              if (parentPos !== undefined) {
+                weightedSum += parentPos * w;
+                totalW += w;
+              }
+            }
+          }
+          curNodes[ci]._bary = totalW > 0 ? weightedSum / totalW : 9999;
+        }
+        curNodes.sort(function(a, b) {
+          if (Math.abs(a._bary - b._bary) > 0.001) return a._bary - b._bary;
+          return b.count - a.count;
+        });
+      }
+
+      // Custom order for 제도와의 관계 (level 2)
+      var instOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄': 3 };
+      levelArrays[2].sort(function(a, b) {
+        var oa = instOrder[a.label] !== undefined ? instOrder[a.label] : 99;
+        var ob = instOrder[b.label] !== undefined ? instOrder[b.label] : 99;
+        return oa - ob;
+      });
+
+      // Re-run barycenter for levels 3+ after custom level 2 order
+      for (var li = 3; li < levelArrays.length; li++) {
+        var prevNodes = levelArrays[li - 1];
+        var prevPosMap = {};
+        for (var pi = 0; pi < prevNodes.length; pi++) prevPosMap[prevNodes[pi].label] = pi;
+        var curNodes = levelArrays[li];
+        var flowIdx = li - 1;
+        for (var ci = 0; ci < curNodes.length; ci++) {
+          var weightedSum = 0, totalW = 0;
+          for (var fk in flows[flowIdx]) {
+            var parts = fk.split('→');
+            if (parts[1] === curNodes[ci].label) {
+              var w = flows[flowIdx][fk];
+              var parentPos = prevPosMap[parts[0]];
+              if (parentPos !== undefined) {
+                weightedSum += parentPos * w;
+                totalW += w;
+              }
+            }
+          }
+          curNodes[ci]._bary = totalW > 0 ? weightedSum / totalW : 9999;
+        }
+        curNodes.sort(function(a, b) {
+          if (Math.abs(a._bary - b._bary) > 0.001) return a._bary - b._bary;
+          return b.count - a.count;
+        });
       }
 
       // SVG dimensions
@@ -4903,8 +5063,8 @@
       var drawW = svgW - leftMargin - rightMargin;
       var levelSpacing = drawW / (levelArrays.length - 1);
       var minNodeH = 20;
-      var maxTotalH = Math.max(400, totalNodes * 50);
-      var svgH = maxTotalH + 80;
+      var maxTotalH = Math.max(520, totalNodes * 65);
+      var svgH = maxTotalH + 100;
       var topMargin = 60; // extra room for group header
 
       // Calculate node heights and positions
@@ -5127,7 +5287,7 @@
           if (li === 0) {
             // L0: vertical white text inside the wider bar, with count at bottom
             var barCx = n.x + thisW / 2;
-            var chars = '"교육적"?';
+            var chars = '교육적?';
             var charArr = chars.split('');
             var charH = 16;
             var totalTextH = charArr.length * charH + 20; // +20 for count
@@ -5229,6 +5389,7 @@
             lbl.setAttribute('font-size', '11');
             lbl.setAttribute('fill', '#333');
             lbl.setAttribute('pointer-events', 'none');
+            if (li === 1) lbl.setAttribute('font-weight', '700');
             var displayLabel = n.label;
             if (displayLabel.length > 12) displayLabel = displayLabel.substring(0, 11) + '…';
             lbl.textContent = displayLabel;
@@ -5256,6 +5417,623 @@
     }
     function hideSankeyTooltip() {
       var tt = document.getElementById('sankeyTooltip');
+      if (tt) tt.style.display = 'none';
+    }
+
+    // ── Tree Modal ──
+    function showTreeModal() { openVizModal('t1'); }
+    function closeTreeModal() { closeVizModal(); }
+
+    function buildTree() {
+      if (!allRowsCache || allRowsCache.length === 0) {
+        document.getElementById('treeEmpty').textContent = '데이터가 없습니다. 먼저 데이터를 불러와주세요.';
+        return;
+      }
+      var rows = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (r.colL && String(r.colL).trim()) rows.push(r);
+      }
+      if (rows.length === 0) {
+        document.getElementById('treeEmpty').textContent = '분석된 데이터가 없습니다.';
+        document.getElementById('treeEmpty').style.display = '';
+        document.getElementById('treeSvg').style.display = 'none';
+        return;
+      }
+
+      // Build hierarchical tree — each unique path gets its own branch
+      var root = { name: '교육적?', count: rows.length, children: {} };
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var rawL1 = String(r.colL || '').trim() || '(미분류)';
+        var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
+        var l2 = String(r.colN || '').trim() || '(미분류)';
+        var l3 = String(r.colP || '').trim() || '(미분류)';
+        var l4 = String(r.col_ref_cat1 || '').trim() || '(없음)';
+        var l5 = String(r.col_ref_cat2 || '').trim() || '(없음)';
+        var l6 = String(r.colR || '').trim() || '(미분류)';
+
+        if (!root.children[l1]) root.children[l1] = { name: l1, count: 0, children: {} };
+        root.children[l1].count++;
+        var n1 = root.children[l1];
+
+        if (!n1.children[l2]) n1.children[l2] = { name: l2, count: 0, children: {} };
+        n1.children[l2].count++;
+        var n2 = n1.children[l2];
+
+        if (!n2.children[l3]) n2.children[l3] = { name: l3, count: 0, children: {} };
+        n2.children[l3].count++;
+        var n3 = n2.children[l3];
+
+        if (!n3.children[l4]) n3.children[l4] = { name: l4, count: 0, children: {} };
+        n3.children[l4].count++;
+        var n4 = n3.children[l4];
+
+        if (!n4.children[l5]) n4.children[l5] = { name: l5, count: 0, children: {} };
+        n4.children[l5].count++;
+        var n5 = n4.children[l5];
+
+        if (!n5.children[l6]) n5.children[l6] = { name: l6, count: 0, children: {} };
+        n5.children[l6].count++;
+      }
+
+      // Convert children objects to sorted arrays (count desc)
+      function toArray(node) {
+        var arr = [];
+        var keys = Object.keys(node.children);
+        keys.sort(function(a, b) { return (node.children[b].count - node.children[a].count); });
+        for (var i = 0; i < keys.length; i++) {
+          var child = node.children[keys[i]];
+          child.childArr = toArray(child);
+          arr.push(child);
+        }
+        return arr;
+      }
+      root.childArr = toArray(root);
+
+      // Level labels & colors
+      var levelLabels = ['출발', '혼동 여부', '제도와의 관계', '연접학문', '분야', '이론', '결과/기능'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+
+      // Top-to-bottom layout
+      function countLeaves(node) {
+        if (!node.childArr || node.childArr.length === 0) return 1;
+        var total = 0;
+        for (var i = 0; i < node.childArr.length; i++) total += countLeaves(node.childArr[i]);
+        return total;
+      }
+
+      var totalLeaves = countLeaves(root);
+      var colW = 140;  // horizontal space per leaf column
+      var levelH = 90; // vertical space between levels
+      var svgPadTop = 50;
+      var svgPadLeft = 20;
+      var nodeR = 6;
+      var svgW = svgPadLeft + totalLeaves * colW + 40;
+      var svgH = svgPadTop + 7 * levelH + 60;
+
+      // Assign x positions: each leaf gets a column, parents center over children
+      function layoutNode(node, depth, xStart) {
+        var y = svgPadTop + depth * levelH;
+        node._depth = depth;
+        if (!node.childArr || node.childArr.length === 0) {
+          node._x = xStart + colW / 2;
+          node._y = y;
+          return xStart + colW;
+        }
+        var curX = xStart;
+        for (var i = 0; i < node.childArr.length; i++) {
+          curX = layoutNode(node.childArr[i], depth + 1, curX);
+        }
+        // Parent centers over its children
+        var firstChild = node.childArr[0];
+        var lastChild = node.childArr[node.childArr.length - 1];
+        node._x = (firstChild._x + lastChild._x) / 2;
+        node._y = y;
+        return curX;
+      }
+      layoutNode(root, 0, svgPadLeft);
+
+      // Draw SVG
+      var svg = document.getElementById('treeSvg');
+      svg.innerHTML = '';
+      svg.setAttribute('width', svgW);
+      svg.setAttribute('height', svgH);
+      svg.setAttribute('viewBox', '0 0 ' + svgW + ' ' + svgH);
+      svg.style.display = '';
+      document.getElementById('treeEmpty').style.display = 'none';
+
+      var NS = 'http://www.w3.org/2000/svg';
+
+      // Draw horizontal level bands with labels
+      for (var li = 0; li < levelLabels.length; li++) {
+        var ly = svgPadTop + li * levelH;
+        // horizontal guide line
+        var gl = document.createElementNS(NS, 'line');
+        gl.setAttribute('x1', 0);
+        gl.setAttribute('y1', ly);
+        gl.setAttribute('x2', svgW);
+        gl.setAttribute('y2', ly);
+        gl.setAttribute('stroke', levelColors[li]);
+        gl.setAttribute('stroke-opacity', '0.1');
+        gl.setAttribute('stroke-width', '1');
+        svg.appendChild(gl);
+        // Level label on left
+        var lt = document.createElementNS(NS, 'text');
+        lt.setAttribute('x', 4);
+        lt.setAttribute('y', ly - 6);
+        lt.setAttribute('font-size', '10');
+        lt.setAttribute('font-weight', '700');
+        lt.setAttribute('fill', levelColors[li]);
+        lt.setAttribute('opacity', '0.7');
+        lt.textContent = levelLabels[li];
+        svg.appendChild(lt);
+      }
+
+      // Draw tree recursively (top-to-bottom)
+      function drawNode(node, depth) {
+        var color = levelColors[depth] || '#999';
+        var nx = node._x;
+        var ny = node._y;
+
+        // Draw connector lines to children (vertical then horizontal)
+        if (node.childArr && node.childArr.length > 0) {
+          for (var i = 0; i < node.childArr.length; i++) {
+            var child = node.childArr[i];
+            var path = document.createElementNS(NS, 'path');
+            var sx = nx;
+            var sy = ny + nodeR + 2;
+            var ex = child._x;
+            var ey = child._y - nodeR - 2;
+            var midY = sy + (ey - sy) * 0.45;
+            path.setAttribute('d', 'M' + sx + ',' + sy + ' C' + sx + ',' + midY + ' ' + ex + ',' + (midY + (ey - sy) * 0.1) + ' ' + ex + ',' + ey);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', color);
+            path.setAttribute('stroke-width', Math.max(1, Math.min(4, child.count * 0.7)));
+            path.setAttribute('stroke-opacity', '0.45');
+            svg.appendChild(path);
+          }
+        }
+
+        // Draw node circle
+        var r = Math.max(5, Math.min(12, 4 + node.count * 0.5));
+        var circle = document.createElementNS(NS, 'circle');
+        circle.setAttribute('cx', nx);
+        circle.setAttribute('cy', ny);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', color);
+        circle.setAttribute('stroke', '#fff');
+        circle.setAttribute('stroke-width', '2');
+        svg.appendChild(circle);
+
+        // Count inside circle (if fits)
+        if (r >= 7) {
+          var cntT = document.createElementNS(NS, 'text');
+          cntT.setAttribute('x', nx);
+          cntT.setAttribute('y', ny + 1);
+          cntT.setAttribute('text-anchor', 'middle');
+          cntT.setAttribute('dominant-baseline', 'middle');
+          cntT.setAttribute('font-size', Math.min(10, r * 1.1) + '');
+          cntT.setAttribute('font-weight', '700');
+          cntT.setAttribute('fill', '#fff');
+          cntT.setAttribute('pointer-events', 'none');
+          cntT.textContent = node.count;
+          svg.appendChild(cntT);
+        }
+
+        // Label text below circle
+        var label = node.name;
+        if (label.length > 14) label = label.substring(0, 13) + '…';
+        var txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', nx);
+        txt.setAttribute('y', ny + r + 14);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '11');
+        txt.setAttribute('fill', '#333');
+        txt.textContent = label;
+        svg.appendChild(txt);
+
+        // Count label below name (for small circles where count didn't fit inside)
+        if (r < 7) {
+          var cntBelow = document.createElementNS(NS, 'text');
+          cntBelow.setAttribute('x', nx);
+          cntBelow.setAttribute('y', ny + r + 26);
+          cntBelow.setAttribute('text-anchor', 'middle');
+          cntBelow.setAttribute('font-size', '10');
+          cntBelow.setAttribute('fill', '#888');
+          cntBelow.textContent = '(' + node.count + ')';
+          svg.appendChild(cntBelow);
+        }
+
+        // Tooltip on hover
+        var hoverRect = document.createElementNS(NS, 'rect');
+        hoverRect.setAttribute('x', nx - 50);
+        hoverRect.setAttribute('y', ny - r - 4);
+        hoverRect.setAttribute('width', 100);
+        hoverRect.setAttribute('height', r * 2 + 30);
+        hoverRect.setAttribute('fill', 'transparent');
+        hoverRect.setAttribute('cursor', 'pointer');
+        hoverRect.setAttribute('data-tip', node.name + ' (' + node.count + '건)');
+        hoverRect.addEventListener('mousemove', function(e) {
+          showTreeTooltip(e, this.getAttribute('data-tip'));
+        });
+        hoverRect.addEventListener('mouseleave', function() { hideTreeTooltip(); });
+        svg.appendChild(hoverRect);
+
+        // Draw children
+        if (node.childArr) {
+          for (var i = 0; i < node.childArr.length; i++) {
+            drawNode(node.childArr[i], depth + 1);
+          }
+        }
+      }
+
+      drawNode(root, 0);
+
+      // Add tooltip element
+      if (!document.getElementById('treeTooltip')) {
+        var tt = document.createElement('div');
+        tt.id = 'treeTooltip';
+        tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.8); color:#fff; padding:6px 12px; border-radius:6px; font-size:12px; pointer-events:none; z-index:99999; white-space:nowrap;';
+        document.body.appendChild(tt);
+      }
+    }
+
+    function showTreeTooltip(e, text) {
+      var tt = document.getElementById('treeTooltip');
+      if (!tt) return;
+      tt.textContent = text;
+      tt.style.display = '';
+      tt.style.left = (e.clientX + 12) + 'px';
+      tt.style.top = (e.clientY - 10) + 'px';
+    }
+    function hideTreeTooltip() {
+      var tt = document.getElementById('treeTooltip');
+      if (tt) tt.style.display = 'none';
+    }
+
+    // ── T2: Merged-node Network Tree ──
+    function showTree2Modal() { openVizModal('t2'); }
+    function closeTree2Modal() { closeVizModal(); }
+
+    function buildTree2() {
+      if (!allRowsCache || allRowsCache.length === 0) {
+        document.getElementById('tree2Empty').textContent = '데이터가 없습니다. 먼저 데이터를 불러와주세요.';
+        return;
+      }
+      var rows = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (r.colL && String(r.colL).trim()) rows.push(r);
+      }
+      if (rows.length === 0) {
+        document.getElementById('tree2Empty').textContent = '분석된 데이터가 없습니다.';
+        document.getElementById('tree2Empty').style.display = '';
+        document.getElementById('tree2Svg').style.display = 'none';
+        return;
+      }
+
+      // Level labels & colors
+      var levelLabels = ['출발', '혼동 여부', '제도와의 관계', '연접학문', '분야', '이론', '결과/기능'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+
+      // Step 1: Collect unique nodes per level and edges between consecutive levels
+      var levelNodes = []; // levelNodes[i] = { name: { count, edges_from: {}, edges_to: {} } }
+      for (var li = 0; li < 7; li++) levelNodes.push({});
+
+      // Root node
+      levelNodes[0]['교육적?'] = { count: rows.length };
+
+      // Extract all data values per level per row
+      function getVal(r, level) {
+        switch(level) {
+          case 0: return '교육적?';
+          case 1:
+            var rawL1 = String(r.colL || '').trim() || '(미분류)';
+            return rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
+          case 2: return String(r.colN || '').trim() || '(미분류)';
+          case 3: return String(r.colP || '').trim() || '(미분류)';
+          case 4: return String(r.col_ref_cat1 || '').trim() || '(없음)';
+          case 5: return String(r.col_ref_cat2 || '').trim() || '(없음)';
+          case 6: return String(r.colR || '').trim() || '(미분류)';
+          default: return '';
+        }
+      }
+
+      // Collect nodes and edges
+      // edges[level] = { "fromName→toName": count }
+      var edges = [];
+      for (var li = 0; li < 6; li++) edges.push({});
+
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        for (var li = 0; li < 7; li++) {
+          var val = getVal(r, li);
+          if (!levelNodes[li][val]) levelNodes[li][val] = { count: 0 };
+          levelNodes[li][val].count++;
+        }
+        // edges between consecutive levels
+        for (var li = 0; li < 6; li++) {
+          var from = getVal(r, li);
+          var to = getVal(r, li + 1);
+          var key = from + '→' + to;
+          if (!edges[li][key]) edges[li][key] = { from: from, to: to, count: 0 };
+          edges[li][key].count++;
+        }
+      }
+
+      // Step 2: Convert to sorted arrays per level (count desc)
+      var levelArr = [];
+      for (var li = 0; li < 7; li++) {
+        var arr = [];
+        var keys = Object.keys(levelNodes[li]);
+        keys.sort(function(a, b) { return levelNodes[li][b].count - levelNodes[li][a].count; });
+        for (var k = 0; k < keys.length; k++) {
+          arr.push({ name: keys[k], count: levelNodes[li][keys[k]].count });
+        }
+        // Apply custom order for level 2 (제도와의 관계)
+        if (li === 2) {
+          var customOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄': 3 };
+          arr.sort(function(a, b) {
+            var oa = customOrder.hasOwnProperty(a.name) ? customOrder[a.name] : 999;
+            var ob = customOrder.hasOwnProperty(b.name) ? customOrder[b.name] : 999;
+            if (oa !== ob) return oa - ob;
+            return b.count - a.count;
+          });
+        }
+        levelArr.push(arr);
+      }
+
+      // Barycenter reordering for levels 1, 3, 4, 5, 6 to minimize crossings
+      function barycenterSort(levelIdx) {
+        if (levelIdx <= 0 || levelIdx >= 7) return;
+        var prevArr = levelArr[levelIdx - 1];
+        var curArr = levelArr[levelIdx];
+        // Build position lookup for previous level
+        var prevPos = {};
+        for (var p = 0; p < prevArr.length; p++) prevPos[prevArr[p].name] = p;
+        // For each node at curArr, compute weighted average position of its parents
+        var edgeList = edges[levelIdx - 1];
+        var eKeys = Object.keys(edgeList);
+        for (var c = 0; c < curArr.length; c++) {
+          var node = curArr[c];
+          var sumPos = 0, sumWeight = 0;
+          for (var e = 0; e < eKeys.length; e++) {
+            var edge = edgeList[eKeys[e]];
+            if (edge.to === node.name && prevPos.hasOwnProperty(edge.from)) {
+              sumPos += prevPos[edge.from] * edge.count;
+              sumWeight += edge.count;
+            }
+          }
+          node._bary = sumWeight > 0 ? sumPos / sumWeight : 999;
+        }
+        curArr.sort(function(a, b) {
+          if (Math.abs(a._bary - b._bary) > 0.001) return a._bary - b._bary;
+          return b.count - a.count;
+        });
+      }
+
+      // Apply barycenter for levels 1, then skip 2 (custom order), then 3-6
+      barycenterSort(1);
+      for (var li = 3; li < 7; li++) barycenterSort(li);
+
+      // Step 3: Layout — top-to-bottom, nodes positioned per level
+      var levelH = 90;
+      var svgPadTop = 50;
+      var svgPadLeft = 40;
+      var nodeSpacing = 130;
+
+      // Determine max nodes per level for width
+      var maxNodesPerLevel = 0;
+      for (var li = 0; li < 7; li++) {
+        if (levelArr[li].length > maxNodesPerLevel) maxNodesPerLevel = levelArr[li].length;
+      }
+      var svgW = svgPadLeft * 2 + Math.max(maxNodesPerLevel, 1) * nodeSpacing + 40;
+      var svgH = svgPadTop + 7 * levelH + 60;
+
+      // Position nodes: each level centered horizontally
+      var nodePos = []; // nodePos[level][name] = { x, y }
+      for (var li = 0; li < 7; li++) {
+        nodePos.push({});
+        var arr = levelArr[li];
+        var totalW = arr.length * nodeSpacing;
+        var startX = (svgW - totalW) / 2 + nodeSpacing / 2;
+        for (var n = 0; n < arr.length; n++) {
+          nodePos[li][arr[n].name] = {
+            x: startX + n * nodeSpacing,
+            y: svgPadTop + li * levelH
+          };
+        }
+      }
+
+      // Step 4: Draw SVG
+      var svg = document.getElementById('tree2Svg');
+      svg.innerHTML = '';
+      svg.setAttribute('width', svgW);
+      svg.setAttribute('height', svgH);
+      svg.setAttribute('viewBox', '0 0 ' + svgW + ' ' + svgH);
+      svg.style.display = '';
+      document.getElementById('tree2Empty').style.display = 'none';
+
+      var NS = 'http://www.w3.org/2000/svg';
+
+      // Defs for arrow markers
+      var defs = document.createElementNS(NS, 'defs');
+      svg.appendChild(defs);
+
+      // Level guide lines & labels
+      for (var li = 0; li < levelLabels.length; li++) {
+        var ly = svgPadTop + li * levelH;
+        var gl = document.createElementNS(NS, 'line');
+        gl.setAttribute('x1', 0); gl.setAttribute('y1', ly);
+        gl.setAttribute('x2', svgW); gl.setAttribute('y2', ly);
+        gl.setAttribute('stroke', levelColors[li]);
+        gl.setAttribute('stroke-opacity', '0.1');
+        gl.setAttribute('stroke-width', '1');
+        svg.appendChild(gl);
+        var lt = document.createElementNS(NS, 'text');
+        lt.setAttribute('x', 4); lt.setAttribute('y', ly - 6);
+        lt.setAttribute('font-size', '10');
+        lt.setAttribute('font-weight', '700');
+        lt.setAttribute('fill', levelColors[li]);
+        lt.setAttribute('opacity', '0.7');
+        lt.textContent = levelLabels[li];
+        svg.appendChild(lt);
+      }
+
+      // Draw edges (bezier curves with varying width by count)
+      for (var li = 0; li < 6; li++) {
+        var eKeys = Object.keys(edges[li]);
+        var color = levelColors[li];
+        for (var e = 0; e < eKeys.length; e++) {
+          var edge = edges[li][eKeys[e]];
+          var fromPos = nodePos[li][edge.from];
+          var toPos = nodePos[li + 1][edge.to];
+          if (!fromPos || !toPos) continue;
+
+          var fromR = Math.max(5, Math.min(14, 4 + levelNodes[li][edge.from].count * 0.5));
+          var toR = Math.max(5, Math.min(14, 4 + levelNodes[li + 1][edge.to].count * 0.5));
+          var sx = fromPos.x, sy = fromPos.y + fromR + 2;
+          var ex = toPos.x, ey = toPos.y - toR - 2;
+          var midY = sy + (ey - sy) * 0.45;
+          var sw = Math.max(1, Math.min(5, edge.count * 0.6));
+          var opacity = Math.min(0.7, 0.25 + edge.count * 0.06);
+
+          var path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M' + sx + ',' + sy + ' C' + sx + ',' + midY + ' ' + ex + ',' + (midY + (ey - sy) * 0.1) + ' ' + ex + ',' + ey);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', color);
+          path.setAttribute('stroke-width', sw);
+          path.setAttribute('stroke-opacity', opacity);
+          // Tooltip data
+          path.setAttribute('data-tip', edge.from + ' → ' + edge.to + ' (' + edge.count + '건)');
+          path.setAttribute('cursor', 'pointer');
+          path.addEventListener('mousemove', function(ev) {
+            showTree2Tooltip(ev, this.getAttribute('data-tip'));
+          });
+          path.addEventListener('mouseleave', function() { hideTree2Tooltip(); });
+          svg.appendChild(path);
+        }
+      }
+
+      // Draw nodes
+      for (var li = 0; li < 7; li++) {
+        var arr = levelArr[li];
+        for (var n = 0; n < arr.length; n++) {
+          var node = arr[n];
+          var pos = nodePos[li][node.name];
+          var color = levelColors[li];
+          var r = Math.max(5, Math.min(14, 4 + node.count * 0.5));
+
+          // Node circle
+          var circle = document.createElementNS(NS, 'circle');
+          circle.setAttribute('cx', pos.x);
+          circle.setAttribute('cy', pos.y);
+          circle.setAttribute('r', r);
+          circle.setAttribute('fill', color);
+          circle.setAttribute('stroke', '#fff');
+          circle.setAttribute('stroke-width', '2');
+          svg.appendChild(circle);
+
+          // Count inside circle
+          if (r >= 7) {
+            var cntT = document.createElementNS(NS, 'text');
+            cntT.setAttribute('x', pos.x);
+            cntT.setAttribute('y', pos.y + 1);
+            cntT.setAttribute('text-anchor', 'middle');
+            cntT.setAttribute('dominant-baseline', 'middle');
+            cntT.setAttribute('font-size', Math.min(10, r * 1.1) + '');
+            cntT.setAttribute('font-weight', '700');
+            cntT.setAttribute('fill', '#fff');
+            cntT.setAttribute('pointer-events', 'none');
+            cntT.textContent = node.count;
+            svg.appendChild(cntT);
+          }
+
+          // Label below node
+          var label = node.name;
+          if (label.length > 14) label = label.substring(0, 13) + '…';
+          var txt = document.createElementNS(NS, 'text');
+          txt.setAttribute('x', pos.x);
+          txt.setAttribute('y', pos.y + r + 14);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '11');
+          txt.setAttribute('fill', '#333');
+          // Bold for level 1 labels (교육적, 교육(학)적)
+          if (li === 1) txt.setAttribute('font-weight', '700');
+          txt.textContent = label;
+          svg.appendChild(txt);
+
+          // Count below label for small circles
+          if (r < 7) {
+            var cntBelow = document.createElementNS(NS, 'text');
+            cntBelow.setAttribute('x', pos.x);
+            cntBelow.setAttribute('y', pos.y + r + 26);
+            cntBelow.setAttribute('text-anchor', 'middle');
+            cntBelow.setAttribute('font-size', '10');
+            cntBelow.setAttribute('fill', '#888');
+            cntBelow.textContent = '(' + node.count + ')';
+            svg.appendChild(cntBelow);
+          }
+
+          // Hover area
+          var hoverRect = document.createElementNS(NS, 'rect');
+          hoverRect.setAttribute('x', pos.x - 50);
+          hoverRect.setAttribute('y', pos.y - r - 4);
+          hoverRect.setAttribute('width', 100);
+          hoverRect.setAttribute('height', r * 2 + 30);
+          hoverRect.setAttribute('fill', 'transparent');
+          hoverRect.setAttribute('cursor', 'pointer');
+          // Collect incoming/outgoing edges for tooltip
+          var tipLines = [node.name + ' (' + node.count + '건)'];
+          // Incoming edges
+          if (li > 0) {
+            var inEdges = edges[li - 1];
+            var inKeys = Object.keys(inEdges);
+            for (var ie = 0; ie < inKeys.length; ie++) {
+              if (inEdges[inKeys[ie]].to === node.name) {
+                tipLines.push('← ' + inEdges[inKeys[ie]].from + ' (' + inEdges[inKeys[ie]].count + ')');
+              }
+            }
+          }
+          // Outgoing edges
+          if (li < 6) {
+            var outEdges = edges[li];
+            var outKeys = Object.keys(outEdges);
+            for (var oe = 0; oe < outKeys.length; oe++) {
+              if (outEdges[outKeys[oe]].from === node.name) {
+                tipLines.push('→ ' + outEdges[outKeys[oe]].to + ' (' + outEdges[outKeys[oe]].count + ')');
+              }
+            }
+          }
+          hoverRect.setAttribute('data-tip', tipLines.join('\n'));
+          hoverRect.addEventListener('mousemove', function(ev) {
+            showTree2Tooltip(ev, this.getAttribute('data-tip'));
+          });
+          hoverRect.addEventListener('mouseleave', function() { hideTree2Tooltip(); });
+          svg.appendChild(hoverRect);
+        }
+      }
+
+      // Tooltip element
+      if (!document.getElementById('tree2Tooltip')) {
+        var tt = document.createElement('div');
+        tt.id = 'tree2Tooltip';
+        tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.85); color:#fff; padding:8px 14px; border-radius:6px; font-size:12px; pointer-events:none; z-index:99999; white-space:pre-line; max-width:300px; line-height:1.5;';
+        document.body.appendChild(tt);
+      }
+    }
+
+    function showTree2Tooltip(e, text) {
+      var tt = document.getElementById('tree2Tooltip');
+      if (!tt) return;
+      tt.textContent = text;
+      tt.style.display = '';
+      tt.style.left = (e.clientX + 12) + 'px';
+      tt.style.top = (e.clientY - 10) + 'px';
+    }
+    function hideTree2Tooltip() {
+      var tt = document.getElementById('tree2Tooltip');
       if (tt) tt.style.display = 'none';
     }
 
