@@ -3115,7 +3115,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 21, value: meaningVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 23, value: meaningVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -4038,7 +4038,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 21, value: newVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 23, value: newVal })
         }).then(function(r) { return r.json(); }).then(function(res) {
           if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
         }).catch(function() {
