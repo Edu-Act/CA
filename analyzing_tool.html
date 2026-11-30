@@ -703,6 +703,53 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.12); padding: 14px 16px; min-width: 220px;
     }
     .add-popover.show { display: block; }
+    #addPopoverRefCat1, #addPopoverRefCat2 {
+      top: auto; bottom: 100%; left: 0; transform: none; margin-bottom: 6px; margin-left: 0;
+    }
+    #addPopoverRefCat1 .existing-items-hint,
+    #addPopoverRefCat2 .existing-items-hint {
+      display: none; position: absolute; left: calc(100% + 8px); top: 0;
+      background: #fff; border: 1px solid #d0d0d0; border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 200;
+      min-width: 140px; max-height: 180px; overflow-y: auto; padding: 4px 0;
+    }
+    #addPopoverRefCat1 .existing-items-hint::before,
+    #addPopoverRefCat2 .existing-items-hint::before {
+      content: ''; position: absolute; left: -6px; top: 14px;
+      border: 6px solid transparent; border-right-color: #d0d0d0; border-left: none;
+    }
+    #addPopoverRefCat1 .existing-items-hint.show,
+    #addPopoverRefCat2 .existing-items-hint.show {
+      display: block;
+    }
+    .existing-items-hint .hint-item {
+      padding: 5px 12px; font-size: 12px; color: #555; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    /* refCat dropup custom select */
+    .dropup-wrapper { position: relative; display: inline-block; }
+    .dropup-trigger {
+      display: inline-flex; align-items: center; justify-content: space-between;
+      width: 140px; min-width: 140px; padding: 5px 10px; font-size: 13px;
+      background: #fff; border: 1.5px solid #d0d0d0; border-radius: 8px;
+      cursor: pointer; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      user-select: none; height: 32px; box-sizing: border-box;
+    }
+    .dropup-trigger::after { content: '▲'; font-size: 9px; color: #999; margin-left: 6px; flex-shrink: 0; }
+    .dropup-trigger.placeholder { color: #999; }
+    .dropup-list {
+      display: none; position: absolute; bottom: 100%; left: 0; width: 180px;
+      max-height: 180px; overflow-y: auto; background: #fff; border: 1px solid #d0d0d0;
+      border-radius: 8px; box-shadow: 0 -4px 16px rgba(0,0,0,0.12); z-index: 200;
+      margin-bottom: 4px; padding: 4px 0;
+    }
+    .dropup-list.open { display: block; }
+    .dropup-item {
+      padding: 7px 12px; font-size: 13px; cursor: pointer; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; min-height: 18px; line-height: 18px;
+    }
+    .dropup-item:hover { background: #e8f0fe; }
+    .dropup-item.selected { background: #d2e3fc; font-weight: 600; }
     .add-popover p { font-size: 12px; color: #888; margin-bottom: 8px; font-weight: 500; }
     .add-popover input { width: 100%; font-size: 13px; padding: 7px 10px; border: 1.5px solid #ddd; border-radius: 8px; margin-bottom: 10px; transition: border-color 0.2s; }
     .add-popover input:focus { outline: none; border-color: #4a7cdf; }
@@ -1306,6 +1353,7 @@
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
             <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(AI)</button>
+            <button class="btn action-btn-h" onclick="showSankeyModal()" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">@</button>
             <button class="btn btn-warning action-btn-h" onclick="printPage()">Print</button>
             <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
           </div>
@@ -1322,10 +1370,10 @@
       </div>
       <div class="top-right" style="flex: 1; min-width: 0;">
         <div class="col-labels" style="width: 100%; gap: 0; display:flex; align-items:center; min-width:0;">
-          <div style="display:flex; align-items:center; gap:0; min-width:0;">
+          <div id="meaningChipWrapper" style="display:flex; align-items:center; gap:0; min-width:0; flex:1; overflow:hidden;">
             <span id="colEqualSign" style="font-size:17px; font-weight:400; color:#666; flex-shrink:0; margin:0 4px;">=</span>
-            <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700; border-radius:20px; padding:4px 14px; white-space:nowrap; min-width:40px;" onclick="startEditColJ()">??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i></span>
-            <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; background:#fff8ef;" />
+            <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700; border-radius:20px; padding:4px 14px; white-space:nowrap; min-width:40px; overflow:hidden; text-overflow:ellipsis;" onclick="startEditColJ()">??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i></span>
+            <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; background:#fff8ef;" />
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
             <span class="result-label" style="flex:none; padding:3px 12px; background:#e8f4e8; border-radius:16px; font-size:13px; font-weight:600; color:#2e6b3a; white-space:nowrap;"></span>
@@ -1459,31 +1507,39 @@
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
           <div id="refCatRow" style="display:none; margin-top:6px; align-items:center; gap:6px;">
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0;">
-              <select id="refCat1Dropdown" style="width:140px; min-width:140px;" onchange="onRefCat1Change();"><option value="" disabled selected>하위 영역 선택</option></select>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat1');">+
-                <div class="add-popover" id="addPopoverRefCat1">
-                  <p>새로운 하위 영역 입력</p>
-                  <input type="text" id="addPopInputRefCat1" placeholder="하위 영역을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
-                  <div class="popover-buttons">
-                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat1');">취소</button>
-                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat1');">추가</button>
-                  </div>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative;">
+              <div class="add-popover" id="addPopoverRefCat1">
+                <p>새로운 하위 영역 입력</p>
+                <input type="text" id="addPopInputRefCat1" placeholder="하위 영역을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" onfocus="showExistingItemsHint('refCat1');" onblur="setTimeout(function(){hideExistingItemsHint('refCat1');},200);" />
+                <div class="popover-buttons">
+                  <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat1');">취소</button>
+                  <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat1');">추가</button>
                 </div>
-              </span>
+                <div class="existing-items-hint" id="existingHintRefCat1"></div>
+              </div>
+              <select id="refCat1Dropdown" style="display:none;" onchange="onRefCat1Change();"><option value="" disabled selected>하위 영역 선택</option></select>
+              <div class="dropup-wrapper">
+                <div class="dropup-trigger placeholder" id="refCat1Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('refCat1');">하위 영역 선택</div>
+                <div class="dropup-list" id="refCat1List"></div>
+              </div>
+              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat1');">+</span>
             </span>
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:56px;">
-              <select id="refCat2Dropdown" style="width:140px; min-width:140px;"><option value="" disabled selected>참조 이론 선택</option></select>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat2');">+
-                <div class="add-popover" id="addPopoverRefCat2">
-                  <p>새로운 참조 이론 입력</p>
-                  <input type="text" id="addPopInputRefCat2" placeholder="참조 이론을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
-                  <div class="popover-buttons">
-                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat2');">취소</button>
-                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat2');">추가</button>
-                  </div>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:34px; position:relative;">
+              <div class="add-popover" id="addPopoverRefCat2">
+                <p>새로운 참조 이론 입력</p>
+                <input type="text" id="addPopInputRefCat2" placeholder="참조 이론을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" onfocus="showExistingItemsHint('refCat2');" onblur="setTimeout(function(){hideExistingItemsHint('refCat2');},200);" />
+                <div class="popover-buttons">
+                  <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat2');">취소</button>
+                  <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat2');">추가</button>
                 </div>
-              </span>
+                <div class="existing-items-hint" id="existingHintRefCat2"></div>
+              </div>
+              <select id="refCat2Dropdown" style="display:none;"><option value="" disabled selected>참조 이론 선택</option></select>
+              <div class="dropup-wrapper">
+                <div class="dropup-trigger placeholder" id="refCat2Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('refCat2');">참조 이론 선택</div>
+                <div class="dropup-list" id="refCat2List"></div>
+              </div>
+              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat2');">+</span>
             </span>
           </div>
         </div>
@@ -1524,6 +1580,20 @@
     </div>
   </div>
 
+  <!-- Sankey Flow Diagram Modal -->
+  <div class="sankey-modal-overlay" id="sankeyModalOverlay" onclick="if(event.target===this)closeSankeyModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:9998; justify-content:center; align-items:center;">
+    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; max-height:100vh; display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0;">
+        <span style="font-size:16px; font-weight:700; color:#333;">"교육적" 어휘 개념의 Spectrum</span>
+        <button onclick="closeSankeyModal()" style="background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
+      </div>
+      <div id="sankeyContent" style="flex:1; overflow:auto; padding:20px; display:flex; justify-content:center; align-items:flex-start;">
+        <div id="sankeyEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+        <svg id="sankeySvg" style="display:none;"></svg>
+      </div>
+    </div>
+  </div>
+
   <!-- AI 분석 결과 모달 -->
   <div class="ai-modal-overlay" id="aiModalOverlay">
     <div class="ai-modal-box" id="aiModalBox" onclick="event.stopPropagation();">
@@ -1532,12 +1602,12 @@
         <div id="aiModalField1Row">
           <div style="font-size:14px; color:#555; font-weight:700; margin-bottom:6px;" id="aiModalField1Label">필드 1</div>
           <div id="aiModalField1Wrapper" style="display:flex; gap:6px; margin-bottom:12px;">
-            <div class="ai-modal-value ai-judgment" id="aiModalField1" style="min-height:24px; white-space:pre-wrap; font-size:15px; flex:1;">-</div>
+            <div class="ai-modal-value ai-judgment" id="aiModalField1" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; flex:1;">-</div>
             <div id="aiModalExtra1" style="display:none; flex:1; min-width:0;">
-              <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" style="min-height:24px; white-space:pre-wrap; font-size:15px; color:#666;">-</div>
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666;">-</div>
             </div>
             <div id="aiModalExtra2" style="display:none; flex:1; min-width:0;">
-              <div class="ai-modal-value ai-judgment" id="aiModalExtraField2" style="min-height:24px; white-space:pre-wrap; font-size:15px; color:#666;">-</div>
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField2" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666;">-</div>
             </div>
           </div>
         </div>
@@ -2350,16 +2420,33 @@
     // ── 드롭다운에 값 설정 (옵션이 없으면 추가) ──
     function setDropdownValue(selectId, val) {
       var sel = document.getElementById(selectId);
-      if (!val) { sel.selectedIndex = 0; return; }
+      if (!val) { sel.selectedIndex = 0; syncDropupTrigger(selectId); return; }
       for (var i = 0; i < sel.options.length; i++) {
         if (sel.options[i].value === val || sel.options[i].textContent === val) {
-          sel.selectedIndex = i; return;
+          sel.selectedIndex = i; syncDropupTrigger(selectId); return;
         }
       }
       var opt = document.createElement('option');
       opt.value = val; opt.textContent = val;
       sel.appendChild(opt);
       sel.value = val;
+      syncDropupTrigger(selectId);
+    }
+
+    function syncDropupTrigger(selectId) {
+      var typeMap = { refCat1Dropdown: 'refCat1', refCat2Dropdown: 'refCat2' };
+      var type = typeMap[selectId];
+      if (!type) return;
+      var sel = document.getElementById(selectId);
+      var trigger = document.getElementById(type + 'Trigger');
+      if (!trigger) return;
+      if (sel.value && sel.selectedIndex >= 0 && !sel.options[sel.selectedIndex].disabled) {
+        trigger.textContent = sel.options[sel.selectedIndex].textContent;
+        trigger.classList.remove('placeholder');
+      } else {
+        trigger.textContent = type === 'refCat1' ? '하위 영역 선택' : '참조 이론 선택';
+        trigger.classList.add('placeholder');
+      }
     }
 
     // ── 팝오버 (Section 3, 4 에서 항목 추가) ──
@@ -2389,6 +2476,30 @@
         if (type === 'func') pop = document.getElementById('addPopoverFunc');
       }
       if (pop) pop.classList.remove('show');
+      hideExistingItemsHint(type);
+    }
+
+    function showExistingItemsHint(type) {
+      var hintEl = document.getElementById('existingHint' + type.charAt(0).toUpperCase() + type.slice(1));
+      if (!hintEl) return;
+      var selectId = (type === 'refCat1') ? 'refCat1Dropdown' : 'refCat2Dropdown';
+      var sel = document.getElementById(selectId);
+      if (!sel) return;
+      var html = '';
+      for (var i = 0; i < sel.options.length; i++) {
+        var v = sel.options[i].value;
+        if (v && !sel.options[i].disabled) {
+          html += '<div class="hint-item">' + v + '</div>';
+        }
+      }
+      if (!html) { hintEl.classList.remove('show'); return; }
+      hintEl.innerHTML = html;
+      hintEl.classList.add('show');
+    }
+
+    function hideExistingItemsHint(type) {
+      var hintEl = document.getElementById('existingHint' + type.charAt(0).toUpperCase() + type.slice(1));
+      if (hintEl) hintEl.classList.remove('show');
     }
 
     function confirmAddPopover(type) {
@@ -2400,6 +2511,8 @@
       for (var i = 0; i < sel.options.length; i++) {
         if (sel.options[i].value === val) {
           sel.value = val;
+          syncDropupTrigger(info.select);
+          if (type === 'refCat1') sel.dispatchEvent(new Event('change'));
           hideAddPopover(type);
           return;
         }
@@ -2408,6 +2521,11 @@
       opt.value = val; opt.textContent = val;
       sel.appendChild(opt);
       sel.value = val;
+      syncDropupTrigger(info.select);
+      // refCat1 변경 시 cat2도 갱신
+      if (type === 'refCat1') {
+        sel.dispatchEvent(new Event('change'));
+      }
       hideAddPopover(type);
     }
 
@@ -2463,6 +2581,7 @@
         sel.appendChild(opt);
       }
       if (currentVal) setDropdownValue('refCat1Dropdown', currentVal);
+      syncDropupTrigger('refCat1Dropdown');
     }
 
     function populateRefCat2Filtered(cat1Val) {
@@ -2489,19 +2608,90 @@
         sel.appendChild(opt);
       }
       if (currentVal) setDropdownValue('refCat2Dropdown', currentVal);
+      syncDropupTrigger('refCat2Dropdown');
     }
 
     function onRefDropdownChange() {
       var parentVal = document.getElementById('refDropdown').value;
       populateRefCat1Filtered(parentVal);
+      syncDropupTrigger('refCat1Dropdown');
       // cat1이 바뀌면 cat2도 초기화
       document.getElementById('refCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
+      syncDropupTrigger('refCat2Dropdown');
     }
 
     function onRefCat1Change() {
       var cat1Val = document.getElementById('refCat1Dropdown').value;
       populateRefCat2Filtered(cat1Val);
     }
+
+    // ── Dropup (위로 열리는 커스텀 드롭다운) ──
+    function syncDropupFromSelect(type) {
+      var sel = document.getElementById(type + 'Dropdown');
+      var list = document.getElementById(type + 'List');
+      var trigger = document.getElementById(type + 'Trigger');
+      if (!sel || !list || !trigger) return;
+      list.innerHTML = '';
+      var itemCount = 0;
+      for (var i = 0; i < sel.options.length; i++) {
+        var opt = sel.options[i];
+        if (opt.disabled || !opt.value) continue;
+        itemCount++;
+        var item = document.createElement('div');
+        item.className = 'dropup-item' + (sel.value === opt.value ? ' selected' : '');
+        item.textContent = opt.textContent;
+        item.dataset.value = opt.value;
+        item.addEventListener('click', (function(val, text, t) {
+          return function(e) {
+            e.stopPropagation(); e.preventDefault();
+            var s = document.getElementById(t + 'Dropdown');
+            s.value = val;
+            var tr = document.getElementById(t + 'Trigger');
+            tr.textContent = text;
+            tr.classList.remove('placeholder');
+            document.getElementById(t + 'List').classList.remove('open');
+            s.dispatchEvent(new Event('change'));
+          };
+        })(opt.value, opt.textContent, type));
+        list.appendChild(item);
+      }
+      if (itemCount === 0) {
+        var empty = document.createElement('div');
+        empty.style.cssText = 'padding:8px 12px; font-size:12px; color:#999; text-align:center; white-space:nowrap;';
+        empty.textContent = type === 'refCat1' ? '참조 분과를 먼저 선택하세요' : '하위 영역을 먼저 선택하세요';
+        list.appendChild(empty);
+      }
+      // sync trigger text
+      if (sel.value && sel.selectedIndex >= 0 && !sel.options[sel.selectedIndex].disabled) {
+        trigger.textContent = sel.options[sel.selectedIndex].textContent;
+        trigger.classList.remove('placeholder');
+      } else {
+        var defaultText = type === 'refCat1' ? '하위 영역 선택' : '참조 이론 선택';
+        trigger.textContent = defaultText;
+        trigger.classList.add('placeholder');
+      }
+    }
+
+    function toggleDropup(type) {
+      var list = document.getElementById(type + 'List');
+      var otherType = type === 'refCat1' ? 'refCat2' : 'refCat1';
+      var otherList = document.getElementById(otherType + 'List');
+      if (otherList) otherList.classList.remove('open');
+      syncDropupFromSelect(type);
+      if (list.classList.contains('open')) {
+        list.classList.remove('open');
+      } else {
+        list.classList.add('open');
+      }
+    }
+
+    // 외부 클릭 시 dropup 닫기
+    document.addEventListener('mousedown', function(e) {
+      if (!e.target.closest('.dropup-wrapper')) {
+        var lists = document.querySelectorAll('.dropup-list');
+        lists.forEach(function(l) { l.classList.remove('open'); });
+      }
+    });
 
     // ── 저장 확인 모달 ──
     var pendingSaveType = null;
@@ -3186,6 +3376,8 @@
       // refCat1/refCat2는 계층적 필터링으로 아래에서 별도 처리
       document.getElementById('refCat1Dropdown').innerHTML = '<option value="" disabled selected>하위 영역 선택</option>';
       document.getElementById('refCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
+      syncDropupTrigger('refCat1Dropdown');
+      syncDropupTrigger('refCat2Dropdown');
       populateDropdownFromCache('funcDropdown', 'colR', '결과 혹은 기능 선택', true);
 
       // ── 저장된 데이터가 있으면 라디오/드롭다운 복원 + 체크 표시 ──
@@ -3698,10 +3890,17 @@
       isEditingColJ = true;
       var span = document.getElementById('colJChip');
       var input = document.getElementById('colJChipInput');
+      var wrapper = document.getElementById('meaningChipWrapper');
       var rawVal = document.getElementById('topNoteField').value || '';
       input.value = rawVal;
+      // wrapper overflow 해제하여 input이 잘리지 않도록
+      if (wrapper) wrapper.style.overflow = 'visible';
       span.style.display = 'none';
       input.style.display = '';
+      // 텍스트 길이에 맞춰 input 너비 자동 조정
+      input.style.width = '0';
+      var scrollW = input.scrollWidth;
+      input.style.width = Math.max(80, scrollW + 10) + 'px';
       input.focus();
       input.select();
     }
@@ -3712,6 +3911,8 @@
       var newVal = input.value.trim();
       input.style.display = 'none';
       span.style.display = '';
+      var wrapper = document.getElementById('meaningChipWrapper');
+      if (wrapper) wrapper.style.overflow = 'hidden';
       isEditingColJ = false;
       if (newVal) {
         span.innerHTML = escapeHtml(newVal) + ' <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
@@ -4602,6 +4803,462 @@
       });
 
     });
+
+    // ── Sankey Flow Diagram ──
+    function showSankeyModal() {
+      var overlay = document.getElementById('sankeyModalOverlay');
+      overlay.style.display = 'flex';
+      setTimeout(function() { buildSankey(); }, 100);
+    }
+    function closeSankeyModal() {
+      document.getElementById('sankeyModalOverlay').style.display = 'none';
+    }
+
+    function buildSankey() {
+      if (!allRowsCache || allRowsCache.length === 0) {
+        document.getElementById('sankeyEmpty').textContent = '데이터가 없습니다. 먼저 데이터를 불러와주세요.';
+        return;
+      }
+
+      // Collect only rows that have analysis data (at least colL filled)
+      var rows = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (r.colL && String(r.colL).trim()) rows.push(r);
+      }
+      if (rows.length === 0) {
+        document.getElementById('sankeyEmpty').textContent = '분석된 데이터가 없습니다.';
+        document.getElementById('sankeyEmpty').style.display = '';
+        document.getElementById('sankeySvg').style.display = 'none';
+        return;
+      }
+
+      // Build flow data: 7 levels
+      // L0: "교육적"? (root)
+      // L1: colL (혼동 여부)
+      // L2: colN (제도와의 관계)
+      // L3: colP (참조 영역 → 연접학문)
+      // L4: col_ref_cat1 (참조 영역 → 분야)
+      // L5: col_ref_cat2 (참조 영역 → 이론)
+      // L6: colR (결과/기능)
+
+      var levels = [
+        { name: '출발', nodes: {} },
+        { name: '혼동 여부', nodes: {} },
+        { name: '제도와의 관계', nodes: {} },
+        { name: '연접학문', nodes: {} },
+        { name: '분야', nodes: {} },
+        { name: '이론', nodes: {} },
+        { name: '결과/기능', nodes: {} }
+      ];
+
+      var flows = [{}, {}, {}, {}, {}, {}];
+
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var l0 = '"교육적"?';
+        var l1 = String(r.colL || '').trim() || '(미분류)';
+        var l2 = String(r.colN || '').trim() || '(미분류)';
+        var l3 = String(r.colP || '').trim() || '(미분류)';
+        var l4 = String(r.col_ref_cat1 || '').trim() || '(없음)';
+        var l5 = String(r.col_ref_cat2 || '').trim() || '(없음)';
+        var l6 = String(r.colR || '').trim() || '(미분류)';
+
+        levels[0].nodes[l0] = (levels[0].nodes[l0] || 0) + 1;
+        levels[1].nodes[l1] = (levels[1].nodes[l1] || 0) + 1;
+        levels[2].nodes[l2] = (levels[2].nodes[l2] || 0) + 1;
+        levels[3].nodes[l3] = (levels[3].nodes[l3] || 0) + 1;
+        levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
+        levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
+        levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
+
+        var key01 = l0 + '→' + l1; flows[0][key01] = (flows[0][key01] || 0) + 1;
+        var key12 = l1 + '→' + l2; flows[1][key12] = (flows[1][key12] || 0) + 1;
+        var key23 = l2 + '→' + l3; flows[2][key23] = (flows[2][key23] || 0) + 1;
+        var key34 = l3 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;
+        var key45 = l4 + '→' + l5; flows[4][key45] = (flows[4][key45] || 0) + 1;
+        var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
+      }
+
+      // Convert nodes to sorted arrays
+      var levelArrays = [];
+      for (var li = 0; li < levels.length; li++) {
+        var arr = [];
+        for (var k in levels[li].nodes) {
+          arr.push({ label: k, count: levels[li].nodes[k] });
+        }
+        arr.sort(function(a, b) { return b.count - a.count; });
+        levelArrays.push(arr);
+      }
+
+      // SVG dimensions
+      var totalNodes = 0;
+      for (var li = 0; li < levelArrays.length; li++) totalNodes = Math.max(totalNodes, levelArrays[li].length);
+      var l0NodeW = 36; // wider bar for L0 (vertical text inside)
+      var nodeW = 18;
+      var nodePadding = 8;
+      var leftMargin = 20;
+      var rightMargin = 160; // extra space for 결과/기능 labels (2-line)
+      var svgW = 1560;
+      var drawW = svgW - leftMargin - rightMargin;
+      var levelSpacing = drawW / (levelArrays.length - 1);
+      var minNodeH = 20;
+      var maxTotalH = Math.max(400, totalNodes * 50);
+      var svgH = maxTotalH + 80;
+      var topMargin = 60; // extra room for group header
+
+      // Calculate node heights and positions
+      var nodePositions = [];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+
+      // Calculate node bar width based on count digits
+      function countBarWidth(count) {
+        var digits = String(count).length;
+        return Math.max(24, digits * 10 + 14);
+      }
+
+      for (var li = 0; li < levelArrays.length; li++) {
+        var nodes = levelArrays[li];
+        var totalCount = 0;
+        for (var ni = 0; ni < nodes.length; ni++) totalCount += nodes[ni].count;
+        var availH = maxTotalH - (nodes.length - 1) * nodePadding;
+        var positions = [];
+        var curY = topMargin;
+        for (var ni = 0; ni < nodes.length; ni++) {
+          var h = Math.max(minNodeH, (nodes[ni].count / totalCount) * availH);
+          var thisNodeW;
+          if (li === 0) {
+            thisNodeW = l0NodeW;
+          } else {
+            thisNodeW = countBarWidth(nodes[ni].count);
+          }
+          positions.push({
+            label: nodes[ni].label,
+            count: nodes[ni].count,
+            x: leftMargin + li * levelSpacing,
+            y: curY,
+            h: h,
+            w: thisNodeW,
+            color: levelColors[li % levelColors.length]
+          });
+          curY += h + nodePadding;
+        }
+        if (curY > svgH - 20) svgH = curY + 30;
+        nodePositions.push(positions);
+      }
+
+      // Build SVG
+      var svg = document.getElementById('sankeySvg');
+      svg.setAttribute('width', svgW);
+      svg.setAttribute('height', svgH);
+      svg.setAttribute('viewBox', '0 0 ' + svgW + ' ' + svgH);
+      svg.innerHTML = '';
+      svg.style.display = '';
+      document.getElementById('sankeyEmpty').style.display = 'none';
+
+      var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      svg.appendChild(defs);
+
+      // Level headers — with "참조 영역" group bracket for L3/L4/L5
+      var headerLabels = ['', '혼동 여부', '제도와의 관계', '연접학문', '분야', '이론', '결과/기능'];
+      for (var li = 0; li < levelArrays.length; li++) {
+        if (li === 0) continue; // L0 has text inside bar, no header
+        var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', leftMargin + li * levelSpacing + nodeW / 2);
+        txt.setAttribute('y', topMargin - 10);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '11');
+        txt.setAttribute('font-weight', '600');
+        txt.setAttribute('fill', '#555');
+        txt.textContent = headerLabels[li];
+        svg.appendChild(txt);
+      }
+
+      // Draw "참조 영역" group bracket above L3, L4, L5
+      var grpX1 = leftMargin + 3 * levelSpacing - 10;
+      var grpX2 = leftMargin + 5 * levelSpacing + nodeW + 10;
+      var grpY = topMargin - 38;
+      // Bracket line
+      var bracket = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      bracket.setAttribute('d', 'M ' + grpX1 + ' ' + (grpY + 12) + ' L ' + grpX1 + ' ' + grpY + ' L ' + grpX2 + ' ' + grpY + ' L ' + grpX2 + ' ' + (grpY + 12));
+      bracket.setAttribute('stroke', '#888');
+      bracket.setAttribute('stroke-width', '1.5');
+      bracket.setAttribute('fill', 'none');
+      svg.appendChild(bracket);
+      // Group label
+      var grpLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      grpLabel.setAttribute('x', (grpX1 + grpX2) / 2);
+      grpLabel.setAttribute('y', grpY - 4);
+      grpLabel.setAttribute('text-anchor', 'middle');
+      grpLabel.setAttribute('font-size', '12');
+      grpLabel.setAttribute('font-weight', '700');
+      grpLabel.setAttribute('fill', '#333');
+      grpLabel.textContent = '참조 영역';
+      svg.appendChild(grpLabel);
+
+      // Helper
+      function findNode(levelIdx, label) {
+        var pos = nodePositions[levelIdx];
+        for (var i = 0; i < pos.length; i++) {
+          if (pos[i].label === label) return pos[i];
+        }
+        return null;
+      }
+
+      // Track used space on each side of each node for stacking flows
+      var nodeOutUsed = {};
+      var nodeInUsed = {};
+      function getKey(li, ni) { return li + '-' + ni; }
+      for (var li = 0; li < nodePositions.length; li++) {
+        for (var ni = 0; ni < nodePositions[li].length; ni++) {
+          nodeOutUsed[getKey(li, ni)] = 0;
+          nodeInUsed[getKey(li, ni)] = 0;
+        }
+      }
+
+      // Draw flows
+      for (var fi = 0; fi < flows.length; fi++) {
+        var flowMap = flows[fi];
+        var flowArr = [];
+        for (var k in flowMap) {
+          var parts = k.split('→');
+          flowArr.push({ from: parts[0], to: parts[1], count: flowMap[k] });
+        }
+        flowArr.sort(function(a, b) { return b.count - a.count; });
+
+        for (var fj = 0; fj < flowArr.length; fj++) {
+          var flow = flowArr[fj];
+          var fromNode = findNode(fi, flow.from);
+          var toNode = findNode(fi + 1, flow.to);
+          if (!fromNode || !toNode) continue;
+
+          var fromIdx = nodePositions[fi].indexOf(fromNode);
+          var toIdx = nodePositions[fi + 1].indexOf(toNode);
+
+          var flowH = Math.max(2, (flow.count / fromNode.count) * fromNode.h);
+          var flowHTo = Math.max(2, (flow.count / toNode.count) * toNode.h);
+
+          var outUsed = nodeOutUsed[getKey(fi, fromIdx)] || 0;
+          var inUsed = nodeInUsed[getKey(fi + 1, toIdx)] || 0;
+
+          var fromW = fromNode.w || nodeW;
+          var x0 = fromNode.x + fromW;
+          var y0 = fromNode.y + outUsed;
+          var x1 = toNode.x;
+          var y1 = toNode.y + inUsed;
+
+          nodeOutUsed[getKey(fi, fromIdx)] = outUsed + flowH;
+          nodeInUsed[getKey(fi + 1, toIdx)] = inUsed + flowHTo;
+
+          var gradId = 'flowGrad_' + fi + '_' + fj;
+          var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+          grad.setAttribute('id', gradId);
+          grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+          grad.setAttribute('x1', x0); grad.setAttribute('y1', '0');
+          grad.setAttribute('x2', x1); grad.setAttribute('y2', '0');
+          var stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+          stop1.setAttribute('offset', '0%');
+          stop1.setAttribute('stop-color', fromNode.color);
+          stop1.setAttribute('stop-opacity', '0.4');
+          var stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+          stop2.setAttribute('offset', '100%');
+          stop2.setAttribute('stop-color', toNode.color);
+          stop2.setAttribute('stop-opacity', '0.4');
+          grad.appendChild(stop1);
+          grad.appendChild(stop2);
+          defs.appendChild(grad);
+
+          var cx = (x0 + x1) / 2;
+          var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          var d = 'M ' + x0 + ' ' + y0 +
+                  ' C ' + cx + ' ' + y0 + ', ' + cx + ' ' + y1 + ', ' + x1 + ' ' + y1 +
+                  ' L ' + x1 + ' ' + (y1 + flowHTo) +
+                  ' C ' + cx + ' ' + (y1 + flowHTo) + ', ' + cx + ' ' + (y0 + flowH) + ', ' + x0 + ' ' + (y0 + flowH) +
+                  ' Z';
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'url(#' + gradId + ')');
+          path.setAttribute('stroke', 'none');
+          path.style.cursor = 'pointer';
+
+          (function(p, fl) {
+            p.addEventListener('mouseenter', function(e) {
+              p.setAttribute('fill-opacity', '0.8');
+              showSankeyTooltip(e, fl.from + ' → ' + fl.to + ': ' + fl.count + '건');
+            });
+            p.addEventListener('mouseleave', function() {
+              p.setAttribute('fill-opacity', '1');
+              hideSankeyTooltip();
+            });
+          })(path, flow);
+
+          svg.appendChild(path);
+        }
+      }
+
+      // Draw nodes
+      for (var li = 0; li < nodePositions.length; li++) {
+        for (var ni = 0; ni < nodePositions[li].length; ni++) {
+          var n = nodePositions[li][ni];
+          var thisW = n.w || nodeW;
+          var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', n.x);
+          rect.setAttribute('y', n.y);
+          rect.setAttribute('width', thisW);
+          rect.setAttribute('height', n.h);
+          rect.setAttribute('fill', n.color);
+          rect.setAttribute('rx', '3');
+          rect.setAttribute('ry', '3');
+          rect.style.cursor = 'pointer';
+
+          (function(r, nd) {
+            r.addEventListener('mouseenter', function(e) {
+              r.setAttribute('fill-opacity', '0.8');
+              showSankeyTooltip(e, nd.label + ': ' + nd.count + '건');
+            });
+            r.addEventListener('mouseleave', function() {
+              r.setAttribute('fill-opacity', '1');
+              hideSankeyTooltip();
+            });
+          })(rect, n);
+
+          svg.appendChild(rect);
+
+          // Node label
+          if (li === 0) {
+            // L0: vertical white text inside the wider bar, with count at bottom
+            var barCx = n.x + thisW / 2;
+            var chars = '"교육적"?';
+            var charArr = chars.split('');
+            var charH = 16;
+            var totalTextH = charArr.length * charH + 20; // +20 for count
+            var startY = n.y + (n.h - totalTextH) / 2 + charH;
+            for (var ci = 0; ci < charArr.length; ci++) {
+              var ct = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              ct.setAttribute('x', barCx);
+              ct.setAttribute('y', startY + ci * charH);
+              ct.setAttribute('text-anchor', 'middle');
+              ct.setAttribute('font-size', '13');
+              ct.setAttribute('font-weight', '700');
+              ct.setAttribute('fill', '#fff');
+              ct.setAttribute('pointer-events', 'none');
+              ct.textContent = charArr[ci];
+              svg.appendChild(ct);
+            }
+            // Count below the text
+            var countTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            countTxt.setAttribute('x', barCx);
+            countTxt.setAttribute('y', startY + charArr.length * charH + 4);
+            countTxt.setAttribute('text-anchor', 'middle');
+            countTxt.setAttribute('font-size', '14');
+            countTxt.setAttribute('font-weight', '700');
+            countTxt.setAttribute('fill', '#fff');
+            countTxt.setAttribute('pointer-events', 'none');
+            countTxt.textContent = '(' + n.count + ')';
+            svg.appendChild(countTxt);
+          }
+          // Count inside bar (for non-L0 nodes)
+          if (li !== 0) {
+            var cntTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            cntTxt.setAttribute('x', n.x + thisW / 2);
+            cntTxt.setAttribute('y', n.y + n.h / 2 + 4);
+            cntTxt.setAttribute('text-anchor', 'middle');
+            cntTxt.setAttribute('font-size', '14');
+            cntTxt.setAttribute('font-weight', '700');
+            cntTxt.setAttribute('fill', '#fff');
+            cntTxt.setAttribute('pointer-events', 'none');
+            cntTxt.textContent = n.count;
+            svg.appendChild(cntTxt);
+          }
+
+          if (li === 0) {
+            // L0 label already drawn inside the bar above
+          } else if (li === levelArrays.length - 1) {
+            // Last level (결과/기능): show full label in up to 2 lines, right side
+            var lblX = n.x + thisW + 6;
+            var fullLabel = n.label;
+            if (fullLabel.length <= 12) {
+              var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              lbl.setAttribute('x', lblX);
+              lbl.setAttribute('y', n.y + n.h / 2 + 4);
+              lbl.setAttribute('text-anchor', 'start');
+              lbl.setAttribute('font-size', '11');
+              lbl.setAttribute('fill', '#333');
+              lbl.setAttribute('pointer-events', 'none');
+              lbl.textContent = fullLabel;
+              svg.appendChild(lbl);
+            } else {
+              // Split into 2 lines
+              var half = Math.ceil(fullLabel.length / 2);
+              // Try to split at a space near the middle
+              var splitIdx = half;
+              for (var si = half; si >= half - 4 && si >= 0; si--) {
+                if (fullLabel[si] === ' ' || fullLabel[si] === '/' || fullLabel[si] === ',') { splitIdx = si + 1; break; }
+              }
+              if (splitIdx === half) {
+                for (var si = half; si <= half + 4 && si < fullLabel.length; si++) {
+                  if (fullLabel[si] === ' ' || fullLabel[si] === '/' || fullLabel[si] === ',') { splitIdx = si + 1; break; }
+                }
+              }
+              var line1 = fullLabel.substring(0, splitIdx).trim();
+              var line2 = fullLabel.substring(splitIdx).trim();
+              var lbl1 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              lbl1.setAttribute('x', lblX);
+              lbl1.setAttribute('y', n.y + n.h / 2 - 3);
+              lbl1.setAttribute('text-anchor', 'start');
+              lbl1.setAttribute('font-size', '11');
+              lbl1.setAttribute('fill', '#333');
+              lbl1.setAttribute('pointer-events', 'none');
+              lbl1.textContent = line1;
+              svg.appendChild(lbl1);
+              var lbl2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              lbl2.setAttribute('x', lblX);
+              lbl2.setAttribute('y', n.y + n.h / 2 + 11);
+              lbl2.setAttribute('text-anchor', 'start');
+              lbl2.setAttribute('font-size', '11');
+              lbl2.setAttribute('fill', '#333');
+              lbl2.setAttribute('pointer-events', 'none');
+              lbl2.textContent = line2;
+              svg.appendChild(lbl2);
+            }
+          } else {
+            // Middle levels: label to the left
+            var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            lbl.setAttribute('x', n.x - 4);
+            lbl.setAttribute('y', n.y + n.h / 2 + 4);
+            lbl.setAttribute('text-anchor', 'end');
+            lbl.setAttribute('font-size', '11');
+            lbl.setAttribute('fill', '#333');
+            lbl.setAttribute('pointer-events', 'none');
+            var displayLabel = n.label;
+            if (displayLabel.length > 12) displayLabel = displayLabel.substring(0, 11) + '…';
+            lbl.textContent = displayLabel;
+            svg.appendChild(lbl);
+          }
+        }
+      }
+
+      // Add tooltip element
+      if (!document.getElementById('sankeyTooltip')) {
+        var tt = document.createElement('div');
+        tt.id = 'sankeyTooltip';
+        tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.8); color:#fff; padding:6px 12px; border-radius:6px; font-size:12px; pointer-events:none; z-index:99999; white-space:nowrap;';
+        document.body.appendChild(tt);
+      }
+    }
+
+    function showSankeyTooltip(e, text) {
+      var tt = document.getElementById('sankeyTooltip');
+      if (!tt) return;
+      tt.textContent = text;
+      tt.style.display = '';
+      tt.style.left = (e.clientX + 12) + 'px';
+      tt.style.top = (e.clientY - 10) + 'px';
+    }
+    function hideSankeyTooltip() {
+      var tt = document.getElementById('sankeyTooltip');
+      if (tt) tt.style.display = 'none';
+    }
+
   </script>
   <script>
     // ── 패널 리사이저 드래그 (DOM 로드 후 즉시 실행) ──
