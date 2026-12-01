@@ -44,12 +44,12 @@
 </div>
 
 <script>
-  var params = new URLSearchParams(window.location.search);
-  var section = params.get('section') || '';
-  var memo = params.get('memo') || '';
-
-  document.title = 'Note - ' + section;
-  document.getElementById('noteTextarea').value = memo;
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'noteMemo') {
+      document.getElementById('noteTextarea').value = e.data.memo || '';
+      document.title = 'Note - ' + (e.data.section || '');
+    }
+  });
 </script>
 </body>
 </html>

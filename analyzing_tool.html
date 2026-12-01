@@ -4482,8 +4482,24 @@
       var w = 700, h = 550;
       var left = (screen.width - w) / 2;
       var top = (screen.height - h) / 2;
-      var popup = window.open('note.html?section=' + encodeURIComponent(section) + '&memo=' + encodeURIComponent(memoVal), 'notePopup_' + section, 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
-      if (popup) popup.focus();
+      var popup = window.open('note.html', 'notePopup_' + section, 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+      if (popup) {
+        popup.focus();
+        var sendData = function() {
+          popup.postMessage({ type: 'noteMemo', section: section, memo: memoVal }, '*');
+        };
+        var retryCount = 0;
+        var iv = setInterval(function() {
+          retryCount++;
+          if (retryCount > 30) { clearInterval(iv); return; }
+          try {
+            if (popup.document && popup.document.readyState === 'complete') {
+              sendData();
+              clearInterval(iv);
+            }
+          } catch(e) {}
+        }, 100);
+      }
     }
 
     // ── 로그아웃 ──
