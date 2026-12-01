@@ -1463,7 +1463,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">AI</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">AI</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1480,7 +1480,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('confusing');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1515,7 +1515,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('institutional');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1547,7 +1547,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('referencing');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1651,7 +1651,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openNotePopup('functioning');">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1661,25 +1661,30 @@
       </div><!-- /analysisContent -->
 
       <!-- ── Memo Mode ── -->
-      <div id="memoContent" style="display:none; flex:1; min-height:0; flex-direction:column;">
-        <!-- Memo Tabs -->
-        <div style="display:flex; border-bottom:2px solid #e0e0e0; background:#fafafa; flex-shrink:0;">
-          <button class="memo-tab memo-tab-active" id="memoTab0" onclick="switchMemoTab(0)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#ffe0b2; color:#e65100; border-bottom:3px solid #e65100;">교육(학)적?</button>
-          <button class="memo-tab" id="memoTab1" onclick="switchMemoTab(1)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#fce4ec; color:#c62828; border-bottom:3px solid transparent;">대상 영역?</button>
-          <button class="memo-tab" id="memoTab2" onclick="switchMemoTab(2)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#bbdefb; color:#1565c0; border-bottom:3px solid transparent;">참조 분야?</button>
-          <button class="memo-tab" id="memoTab3" onclick="switchMemoTab(3)" style="flex:1; padding:10px 0; font-size:13px; font-weight:700; border:none; cursor:pointer; background:#c8e6c9; color:#2e7d32; border-bottom:3px solid transparent;">기대 결과 혹은 기능?</button>
-        </div>
-        <!-- Memo Textareas (stacked, one visible at a time) -->
-        <div style="flex:1; position:relative; overflow:hidden;">
-          <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="position:absolute; top:0; left:0; width:100%; height:100%; display:block; background:#fff;" placeholder="교육(학)적? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
-          <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="대상 영역? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
-          <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="참조 분야? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
-          <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="position:absolute; top:0; left:0; width:100%; height:100%; display:none; background:#fff;" placeholder="기대 결과 혹은 기능? 에 대한 메모를 입력하세요..." spellcheck="false"></textarea>
-        </div>
-        <!-- Memo Print + Memo Save buttons -->
-        <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:8px 12px; border-top:1px solid #e0e0e0; background:#fafafa; flex-shrink:0;">
+      <div id="memoContent" style="display:none; flex:1; min-height:0; flex-direction:column; overflow-y:auto;">
+        <!-- Memo Print + Memo Save buttons (top) -->
+        <div style="display:flex; align-items:center; justify-content:flex-end; gap:8px; padding:8px 12px; border-bottom:1px solid #e0e0e0; background:#fafafa; flex-shrink:0;">
           <button class="btn btn-warning" onclick="printMemo()" style="font-size:13px; padding:4px 16px;">Memo Print</button>
           <button class="btn btn-success" onclick="saveMemo()" style="font-size:13px; padding:4px 20px;">Memo Save</button>
+        </div>
+        <!-- 4 memo rows: vertical label + textarea -->
+        <div style="display:flex; flex:1; flex-direction:column; gap:0; min-height:0;">
+          <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#ffe0b2; color:#e65100; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">교육학적?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="교육학적? 에 대한 메모..." spellcheck="false"></textarea>
+          </div>
+          <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">대상 영역?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="대상 영역? 에 대한 메모..." spellcheck="false"></textarea>
+          </div>
+          <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#bbdefb; color:#1565c0; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">참조 분야?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="참조 분야? 에 대한 메모..." spellcheck="false"></textarea>
+          </div>
+          <div class="memo-row" style="flex:1; display:flex; min-height:80px;">
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#c8e6c9; color:#2e7d32; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">기대 기능?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="기대 결과 혹은 기능? 에 대한 메모..." spellcheck="false"></textarea>
+          </div>
         </div>
       </div>
 
@@ -4402,7 +4407,7 @@
 
     function openDriveFolder() { var w=Math.round(1080*1.2),h=600; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://drive.google.com/drive/folders/1lDlUiQ4TiCB_UJkVyHONjOyKK4LR0DMS', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
     function openSheet() { window.open('https://docs.google.com/spreadsheets/d/1cjLPZ13HsKBWOrLOrK3znGBHoAYUaO3HlSHmtLpAIPY/edit?gid=839042060#gid=839042060', '_blank'); }
-    function openSheetAI() { var w=Math.round(1080*1.2),h=600; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://docs.google.com/spreadsheets/d/1q-4cSNmPKqZVpBBjmx4TcYd-W3PmAHJVOBqD8i1iv8o/edit?gid=0#gid=0', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
+    function openSheetAI() { var w=Math.round(1080*1.2),h=690; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://docs.google.com/spreadsheets/d/1q-4cSNmPKqZVpBBjmx4TcYd-W3PmAHJVOBqD8i1iv8o/edit?gid=0#gid=0', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
     function printPage() {
       var d = allRowsCache[dataIndex];
       if (d) {
@@ -4487,7 +4492,7 @@
     ];
     var memoColIndices = [35, 36, 37, 38]; // 1-based: AI=35, AJ=36, AK=37, AL=38
     var memoCacheKeys = ['col_memo_confusing', 'col_memo_institutional', 'col_memo_referencing', 'col_memo_functioning'];
-    var memoTabLabels = ['교육(학)적?', '대상 영역?', '참조 분야?', '기대 결과 혹은 기능?'];
+    var memoTabLabels = ['교육학적?', '대상 영역?', '참조 분야?', '기대 결과 혹은 기능?'];
 
     function toggleMemoMode() {
       isMemoMode = !isMemoMode;
@@ -4595,41 +4600,61 @@
       window.print();
     }
 
-    // ── N 버튼: note.html 팝업 ──
-    var noteMemoKeys = {
-      'confusing': 'col_memo_confusing',
-      'institutional': 'col_memo_institutional',
-      'referencing': 'col_memo_referencing',
-      'functioning': 'col_memo_functioning'
-    };
-    function openNotePopup(section) {
-      var memoKey = noteMemoKeys[section] || '';
-      var memoVal = '';
-      if (allRowsCache && allRowsCache[dataIndex] && memoKey) {
-        memoVal = String(allRowsCache[dataIndex][memoKey] || '');
-      }
-      var w = 700, h = 550;
+    // ── N 버튼: Memo 팝업 (note.html) ──
+    var memoPopupRef = null;
+    function openMemoPopup() {
+      var d = allRowsCache && allRowsCache[dataIndex];
+      var m0 = d ? String(d.col_memo_confusing || '') : '';
+      var m1 = d ? String(d.col_memo_institutional || '') : '';
+      var m2 = d ? String(d.col_memo_referencing || '') : '';
+      var m3 = d ? String(d.col_memo_functioning || '') : '';
+      var apaRaw = d ? String(d.colH || '') : '';
+      var apaHtml = apaRaw ? formatAPA(apaRaw, d.colB || '') : apaRaw;
+      var w = 500, h = 690;
       var left = (screen.width - w) / 2;
       var top = (screen.height - h) / 2;
-      var popup = window.open('note.html', 'notePopup_' + section, 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
-      if (popup) {
-        popup.focus();
-        var sendData = function() {
-          popup.postMessage({ type: 'noteMemo', section: section, memo: memoVal }, '*');
-        };
+      memoPopupRef = window.open('note.html', 'memoPopup', 'width=' + w + ',height=' + h + ',left=' + left + ',top=' + top + ',resizable=yes,scrollbars=yes');
+      if (memoPopupRef) {
+        memoPopupRef.focus();
         var retryCount = 0;
         var iv = setInterval(function() {
           retryCount++;
           if (retryCount > 30) { clearInterval(iv); return; }
           try {
-            if (popup.document && popup.document.readyState === 'complete') {
-              sendData();
+            if (memoPopupRef.document && memoPopupRef.document.readyState === 'complete') {
+              memoPopupRef.postMessage({ type: 'memoData', m0: m0, m1: m1, m2: m2, m3: m3, apa: apaHtml }, '*');
               clearInterval(iv);
             }
           } catch(e) {}
         }, 100);
       }
     }
+    // Listen for save/print from memo popup
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'memoSaveFromPopup') {
+        // Update textareas in main page
+        document.getElementById('memoTextarea0').value = e.data.m0;
+        document.getElementById('memoTextarea1').value = e.data.m1;
+        document.getElementById('memoTextarea2').value = e.data.m2;
+        document.getElementById('memoTextarea3').value = e.data.m3;
+        // Call saveMemo
+        saveMemo();
+        // Notify popup
+        setTimeout(function() {
+          if (memoPopupRef && !memoPopupRef.closed) {
+            memoPopupRef.postMessage({ type: 'memoSaveResult', msg: '저장되었습니다.' }, '*');
+          }
+        }, 500);
+      }
+      if (e.data && e.data.type === 'memoPrintFromPopup') {
+        // Update textareas and print
+        document.getElementById('memoTextarea0').value = e.data.m0;
+        document.getElementById('memoTextarea1').value = e.data.m1;
+        document.getElementById('memoTextarea2').value = e.data.m2;
+        document.getElementById('memoTextarea3').value = e.data.m3;
+        printMemo();
+      }
+    });
 
     // ── 로그아웃 ──
     function confirmLogout() {

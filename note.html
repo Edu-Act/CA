@@ -3,53 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Note</title>
+<title>Memo</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     background: #f5f5f5;
     color: #333;
-    padding: 0;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    padding: 12px 14px 14px 14px;
   }
-  .content {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
-    overflow: hidden;
+  .apa-line {
+    font-size: 12px; color: #555; line-height: 1.5;
+    padding: 0 0 8px 0; text-align: left; word-break: break-word;
   }
-  .note-textarea {
-    flex: 1;
-    width: 100%;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 14px;
-    font-size: 14px;
-    line-height: 1.7;
-    resize: none;
-    outline: none;
-    background: #fff;
-    font-family: inherit;
-    overflow-y: scroll;
+  .btn-bar {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 10px; padding: 0 0 10px 0; flex-shrink: 0;
+  }
+  .btn { border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; padding: 9px 22px; }
+  .btn-warning { background: #ffc107; color: #333; }
+  .btn-warning:hover { background: #e0a800; }
+  .btn-success { background: #28a745; color: #fff; }
+  .btn-success:hover { background: #218838; }
+  .memo-rows { display: flex; flex: 1; flex-direction: column; min-height: 0; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+  .memo-row { flex: 1; display: flex; min-height: 60px; border-bottom: 1px solid #e0e0e0; }
+  .memo-row:last-child { border-bottom: none; }
+  .memo-vlabel {
+    writing-mode: vertical-rl; text-orientation: upright;
+    font-weight: 700; font-size: 13px; padding: 8px 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; letter-spacing: 2px; min-width: 32px;
+  }
+  .memo-ta {
+    flex: 1; border: none; border-radius: 0; background: #fff;
+    resize: none; padding: 10px; font-size: 13px; line-height: 1.6;
+    font-family: inherit; outline: none;
+  }
+  .memo-ta:focus { background: #fffde7; }
+  .save-toast {
+    display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 8px 24px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; z-index: 999;
   }
 </style>
 </head>
 <body>
-<div class="content">
-  <textarea class="note-textarea" id="noteTextarea" readonly spellcheck="false"></textarea>
+<div class="apa-line" id="apaLine"></div>
+<div class="btn-bar">
+  <button class="btn btn-warning" onclick="memoPrint()">Memo Print</button>
+  <button class="btn btn-success" onclick="memoSave()">Memo Save</button>
 </div>
+<div class="memo-rows">
+  <div class="memo-row">
+    <div class="memo-vlabel" style="background:#ffe0b2; color:#e65100;">교육학적?</div>
+    <textarea class="memo-ta" id="mt0" spellcheck="false"></textarea>
+  </div>
+  <div class="memo-row">
+    <div class="memo-vlabel" style="background:#fce4ec; color:#c62828;">대상 영역?</div>
+    <textarea class="memo-ta" id="mt1" spellcheck="false"></textarea>
+  </div>
+  <div class="memo-row">
+    <div class="memo-vlabel" style="background:#bbdefb; color:#1565c0;">참조 분야?</div>
+    <textarea class="memo-ta" id="mt2" spellcheck="false"></textarea>
+  </div>
+  <div class="memo-row">
+    <div class="memo-vlabel" style="background:#c8e6c9; color:#2e7d32;">기대 기능?</div>
+    <textarea class="memo-ta" id="mt3" spellcheck="false"></textarea>
+  </div>
+</div>
+<div class="save-toast" id="saveToast">저장되었습니다.</div>
 
 <script>
   window.addEventListener('message', function(e) {
-    if (e.data && e.data.type === 'noteMemo') {
-      document.getElementById('noteTextarea').value = e.data.memo || '';
-      document.title = 'Note - ' + (e.data.section || '');
+    if (e.data && e.data.type === 'memoData') {
+      document.getElementById('mt0').value = e.data.m0 || '';
+      document.getElementById('mt1').value = e.data.m1 || '';
+      document.getElementById('mt2').value = e.data.m2 || '';
+      document.getElementById('mt3').value = e.data.m3 || '';
+      if (e.data.apa) document.getElementById('apaLine').innerHTML = e.data.apa;
+    }
+    if (e.data && e.data.type === 'memoSaveResult') {
+      var toast = document.getElementById('saveToast');
+      toast.textContent = e.data.msg || '저장되었습니다.';
+      toast.style.display = '';
+      setTimeout(function() { toast.style.display = 'none'; }, 1500);
     }
   });
+
+  function memoSave() {
+    if (window.opener) {
+      window.opener.postMessage({
+        type: 'memoSaveFromPopup',
+        m0: document.getElementById('mt0').value,
+        m1: document.getElementById('mt1').value,
+        m2: document.getElementById('mt2').value,
+        m3: document.getElementById('mt3').value
+      }, '*');
+    }
+  }
+
+  function memoPrint() {
+    if (window.opener) {
+      window.opener.postMessage({
+        type: 'memoPrintFromPopup',
+        m0: document.getElementById('mt0').value,
+        m1: document.getElementById('mt1').value,
+        m2: document.getElementById('mt2').value,
+        m3: document.getElementById('mt3').value
+      }, '*');
+    }
+  }
 </script>
 </body>
 </html>
