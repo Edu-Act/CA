@@ -1837,6 +1837,8 @@
       document.getElementById('aiModalTitle').textContent = map.title;
 
       // 필드 라벨 설정
+      // overview에서는 field1(교육의 의미) 숨김
+      document.getElementById('aiModalField1Row').style.display = map.overviewOnly ? 'none' : '';
       document.getElementById('aiModalField1Label').textContent = map.field1Label;
       document.getElementById('aiModalField2Label').textContent = map.field2Label;
 
