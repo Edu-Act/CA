@@ -1508,7 +1508,8 @@
                   <select id="instNoneDropdown">
                     <option value="" disabled selected>선택</option>
                     <option value="제도 배제">제도 배제</option>
-                    <option value="제도 포괄">제도 포괄</option>
+                    <option value="제도 포괄(학교태 대상)">제도 포괄(학교태 대상)</option>
+                    <option value="제도 포괄(일반 대상)">제도 포괄(일반 대상)</option>
                   </select>
                 </span>
               </label>
@@ -2000,7 +2001,7 @@
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
             if (typeof onInstitutionalChange === 'function') onInstitutionalChange('basis');
             setDropdownValue('instBasisDropdown', val);
-          } else if (val === '제도 배제' || val === '제도 포괄') {
+          } else if (val === '제도 배제' || val.indexOf('제도 포괄') === 0) {
             var rb = document.getElementById('radioInstNone');
             rb.checked = true; rb.dataset.wasChecked = 'true';
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
@@ -3684,7 +3685,7 @@
           document.getElementById('instBasisDropdownGroup').style.display = '';
           document.getElementById('instNoneDropdownGroup').style.display = 'none';
           setDropdownValue('instBasisDropdown', colNVal);
-        } else if (colNVal === '제도 배제' || colNVal === '제도 포괄') {
+        } else if (colNVal === '제도 배제' || colNVal.indexOf('제도 포괄') === 0) {
           document.getElementById('radioInstNone').checked = true; document.getElementById('radioInstNone').dataset.wasChecked = 'true';
           document.getElementById('instNoneDropdownGroup').style.display = '';
           document.getElementById('instBasisDropdownGroup').style.display = 'none';
@@ -5519,7 +5520,7 @@
       }
 
       // Custom order for 제도와의 관계 (level 2)
-      var instOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄': 3 };
+      var instOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄(학교태 대상)': 3, '제도 포괄(일반 대상)': 4 };
       levelArrays[2].sort(function(a, b) {
         var oa = instOrder[a.label] !== undefined ? instOrder[a.label] : 99;
         var ob = instOrder[b.label] !== undefined ? instOrder[b.label] : 99;
@@ -6340,7 +6341,7 @@
         }
         // Apply custom order for level 2 (제도와의 관계)
         if (li === 2) {
-          var customOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄': 3 };
+          var customOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄(학교태 대상)': 3, '제도 포괄(일반 대상)': 4 };
           arr.sort(function(a, b) {
             var oa = customOrder.hasOwnProperty(a.name) ? customOrder[a.name] : 999;
             var ob = customOrder.hasOwnProperty(b.name) ? customOrder[b.name] : 999;
