@@ -173,6 +173,18 @@
       transition: background 0.2s;
     }
     .btn-note-section:hover { background: #fff0b3; }
+    .viz-zoom-controls {
+      position: absolute; top: 10px; right: 14px; z-index: 10;
+      display: flex; gap: 4px; background: rgba(255,255,255,0.9);
+      border-radius: 6px; padding: 3px; box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+    }
+    .viz-zoom-controls button {
+      width: 30px; height: 30px; border: 1px solid #ccc; border-radius: 4px;
+      background: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; color: #333;
+      transition: background 0.15s;
+    }
+    .viz-zoom-controls button:hover { background: #e8f0fe; }
     .btn-close-section {
       background: transparent;
       color: #555;
@@ -1687,19 +1699,46 @@
         <button onclick="closeVizModal()" style="position:absolute; right:20px; background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
       </div>
       <!-- Spectrum (Sankey) Tab -->
-      <div id="vizPanelSpectrum" style="flex:1; overflow:auto; padding:20px; display:flex; justify-content:center; align-items:flex-start;">
-        <div id="sankeyEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-        <svg id="sankeySvg" style="display:none;"></svg>
+      <div id="vizPanelSpectrum" style="flex:1; overflow:hidden; padding:0; display:flex; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlSpectrum">
+          <button onclick="vizZoom('spectrum', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('spectrum', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('spectrum')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerSpectrum" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapSpectrum" style="transform-origin:0 0; display:inline-block;">
+            <div id="sankeyEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="sankeySvg" style="display:none;"></svg>
+          </div>
+        </div>
       </div>
       <!-- T1 (Tree) Tab -->
-      <div id="vizPanelT1" style="flex:1; overflow:auto; padding:20px; display:none; justify-content:center; align-items:flex-start;">
-        <div id="treeEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-        <svg id="treeSvg" style="display:none;"></svg>
+      <div id="vizPanelT1" style="flex:1; overflow:hidden; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlT1">
+          <button onclick="vizZoom('t1', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('t1', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('t1')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerT1" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapT1" style="transform-origin:0 0; display:inline-block;">
+            <div id="treeEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="treeSvg" style="display:none;"></svg>
+          </div>
+        </div>
       </div>
       <!-- T2 (Network Tree) Tab -->
-      <div id="vizPanelT2" style="flex:1; overflow:auto; padding:20px; display:none; justify-content:center; align-items:flex-start;">
-        <div id="tree2Empty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-        <svg id="tree2Svg" style="display:none;"></svg>
+      <div id="vizPanelT2" style="flex:1; overflow:hidden; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlT2">
+          <button onclick="vizZoom('t2', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('t2', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('t2')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerT2" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapT2" style="transform-origin:0 0; display:inline-block;">
+            <div id="tree2Empty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="tree2Svg" style="display:none;"></svg>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -3442,6 +3481,23 @@
     var CACHE_VERSION = 'v7_keywordCol'; // G열 keyword 추가, 열 이동 G~AC → H~AD
     let allRowsCache = []; // [{row, colA, colB, colG, colH, colI, colJ, colK, ...}, ...]
     let dataIndex = 0;     // 현재 표시 중인 캐시 인덱스
+
+    // 처음 로드 시 마지막 Analyzed!! 다음의 첫 Ready for Analysis 항목으로 이동
+    function findFirstReadyIndex() {
+      var lastAnalyzedIdx = -1;
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var status = String(allRowsCache[i].colK || '').trim().toLowerCase();
+        if (status.indexOf('analyzed') !== -1) lastAnalyzedIdx = i;
+      }
+      // lastAnalyzedIdx 다음부터 Process... 인 항목 찾기
+      for (var j = lastAnalyzedIdx + 1; j < allRowsCache.length; j++) {
+        var st = String(allRowsCache[j].colK || '').trim().toLowerCase();
+        if (st.indexOf('process') !== -1) return j;
+      }
+      // 없으면 lastAnalyzedIdx+1 (다음 미분석 항목)
+      if (lastAnalyzedIdx + 1 < allRowsCache.length) return lastAnalyzedIdx + 1;
+      return 0;
+    }
     let dataLoaded = false;
 
     // 세자리 숫자 패딩 (예: 1 → "001", 12 → "012", 123 → "123")
@@ -3720,7 +3776,7 @@
             if (rows && rows.length > 0) {
               allRowsCache = rows;
               dataLoaded = true;
-              dataIndex = 0;
+              dataIndex = findFirstReadyIndex();
               displayCurrentRow();
               return;
             }
@@ -3748,7 +3804,7 @@
           if (result.success) {
             allRowsCache = result.rows;
             dataLoaded = true;
-            dataIndex = 0;
+            dataIndex = findFirstReadyIndex();
             // 캐시 갱신 (버전 포함)
             try {
               sessionStorage.setItem('allRowsCache', JSON.stringify(result.rows));
@@ -5233,6 +5289,63 @@
     function showSankeyModal() { openVizModal('spectrum'); }
     function closeSankeyModal() { closeVizModal(); }
 
+    // ── Zoom/Pan for viz panels ──
+    var vizZoomState = {
+      spectrum: { scale: 1, panX: 0, panY: 0 },
+      t1: { scale: 1, panX: 0, panY: 0 },
+      t2: { scale: 1, panX: 0, panY: 0 }
+    };
+    function vizApplyTransform(tab) {
+      var s = vizZoomState[tab];
+      var wrap = document.getElementById('vizWrap' + {spectrum:'Spectrum',t1:'T1',t2:'T2'}[tab]);
+      if (wrap) wrap.style.transform = 'translate(' + s.panX + 'px,' + s.panY + 'px) scale(' + s.scale + ')';
+    }
+    function vizZoom(tab, delta) {
+      var s = vizZoomState[tab];
+      s.scale = Math.max(0.3, Math.min(5, s.scale + delta));
+      vizApplyTransform(tab);
+    }
+    function vizZoomReset(tab) {
+      vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 };
+      vizApplyTransform(tab);
+    }
+    // Pan by drag
+    (function() {
+      var panels = ['Spectrum', 'T1', 'T2'];
+      var tabKeys = ['spectrum', 't1', 't2'];
+      for (var pi = 0; pi < panels.length; pi++) {
+        (function(panelName, tabKey) {
+          var container = document.getElementById('vizPanContainer' + panelName);
+          if (!container) return;
+          var dragging = false, startX, startY, startPanX, startPanY;
+          container.addEventListener('mousedown', function(e) {
+            if (e.button !== 0) return;
+            dragging = true;
+            startX = e.clientX; startY = e.clientY;
+            startPanX = vizZoomState[tabKey].panX;
+            startPanY = vizZoomState[tabKey].panY;
+            container.style.cursor = 'grabbing';
+            e.preventDefault();
+          });
+          window.addEventListener('mousemove', function(e) {
+            if (!dragging) return;
+            vizZoomState[tabKey].panX = startPanX + (e.clientX - startX);
+            vizZoomState[tabKey].panY = startPanY + (e.clientY - startY);
+            vizApplyTransform(tabKey);
+          });
+          window.addEventListener('mouseup', function() {
+            if (dragging) { dragging = false; container.style.cursor = 'grab'; }
+          });
+          // Mouse wheel zoom
+          container.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            var delta = e.deltaY < 0 ? 0.15 : -0.15;
+            vizZoom(tabKey, delta);
+          }, { passive: false });
+        })(panels[pi], tabKeys[pi]);
+      }
+    })();
+
     // ── Helper: split + values and build positional triplets ──
     function splitPlusTriplets(colPVal, cat1Val, cat2Val) {
       var parts3 = String(colPVal || '').trim().split('+').map(function(s){ return s.trim(); }).filter(Boolean);
@@ -6260,13 +6373,35 @@
       for (var li = 0; li < 7; li++) {
         nodePos.push({});
         var arr = levelArr[li];
-        var totalW = arr.length * nodeSpacing;
-        var startX = (svgW - totalW) / 2 + nodeSpacing / 2;
-        for (var n = 0; n < arr.length; n++) {
-          nodePos[li][arr[n].name] = {
-            x: startX + n * nodeSpacing,
-            y: svgPadTop + li * levelH
-          };
+
+        if (li === 6 && levelArr[5].length > 0 && arr.length > 0) {
+          // 결과/기능 (level 6): 이론 (level 5)의 첫↔마지막 노드 x 범위에 균등 배치
+          var theoryArr = levelArr[5];
+          var theoryTotalW = theoryArr.length * nodeSpacing;
+          var theoryStartX = (svgW - theoryTotalW) / 2 + nodeSpacing / 2;
+          var firstTheoryX = theoryStartX;
+          var lastTheoryX = theoryStartX + (theoryArr.length - 1) * nodeSpacing;
+
+          if (arr.length === 1) {
+            nodePos[li][arr[0].name] = { x: (firstTheoryX + lastTheoryX) / 2, y: svgPadTop + li * levelH };
+          } else {
+            var funcSpacing = (lastTheoryX - firstTheoryX) / (arr.length - 1);
+            for (var n = 0; n < arr.length; n++) {
+              nodePos[li][arr[n].name] = {
+                x: firstTheoryX + n * funcSpacing,
+                y: svgPadTop + li * levelH
+              };
+            }
+          }
+        } else {
+          var totalW = arr.length * nodeSpacing;
+          var startX = (svgW - totalW) / 2 + nodeSpacing / 2;
+          for (var n = 0; n < arr.length; n++) {
+            nodePos[li][arr[n].name] = {
+              x: startX + n * nodeSpacing,
+              y: svgPadTop + li * levelH
+            };
+          }
         }
       }
 
@@ -6320,8 +6455,8 @@
           var sx = fromPos.x, sy = fromPos.y + fromR + 2;
           var ex = toPos.x, ey = toPos.y - toR - 2;
           var midY = sy + (ey - sy) * 0.45;
-          var sw = Math.max(1, Math.min(5, edge.count * 0.6));
-          var opacity = Math.min(0.7, 0.25 + edge.count * 0.06);
+          var sw = Math.max(1.5, Math.min(6, edge.count * 0.8));
+          var opacity = Math.min(0.85, 0.4 + edge.count * 0.08);
 
           var path = document.createElementNS(NS, 'path');
           path.setAttribute('d', 'M' + sx + ',' + sy + ' C' + sx + ',' + midY + ' ' + ex + ',' + (midY + (ey - sy) * 0.1) + ' ' + ex + ',' + ey);
