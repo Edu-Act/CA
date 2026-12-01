@@ -4454,10 +4454,13 @@
           reasonsHtml += '</div>';
         }
 
-        // Section 3: 참조 영역
+        // Section 3: 참조 영역 (Q열 - R열 - S열)
         if (d.colP && String(d.colP).trim()) {
+          var refParts = [escapeHtml(d.colP)];
+          if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) refParts.push(escapeHtml(d.col_ref_cat1));
+          if (d.col_ref_cat2 && String(d.col_ref_cat2).trim()) refParts.push(escapeHtml(d.col_ref_cat2));
           reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + escapeHtml(d.colP) + '</div>';
+          reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + refParts.join(' - ') + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colQ || '') + '</div>';
           reasonsHtml += '</div>';
         }
