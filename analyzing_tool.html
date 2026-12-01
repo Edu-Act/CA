@@ -2479,13 +2479,13 @@
 
     function unsavedWarningDiscardAndGo() {
       document.getElementById('unsavedWarningOverlay').classList.remove('active');
-      var dirtySec = getAnySectionDirty();
-      if (dirtySec) {
-        // 스냅샷 복원
-        var tid = getTextareaId(dirtySec);
-        if (tid && savedSnapshots[dirtySec] !== undefined) {
-          document.getElementById(tid).value = savedSnapshots[dirtySec];
-        }
+      // Clear all dirty states by updating snapshots to current values
+      var sections = ['overview', 'confusing', 'institutional', 'referencing', 'functioning'];
+      for (var si = 0; si < sections.length; si++) {
+        var sec = sections[si];
+        var tid = getTextareaId(sec);
+        if (tid) savedSnapshots[sec] = document.getElementById(tid).value;
+        savedRadioSnapshots[sec] = getCurrentRadioValue(sec);
       }
       var cb = pendingUnsavedAction;
       pendingUnsavedAction = null;
