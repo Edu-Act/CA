@@ -4173,12 +4173,16 @@
         tr.style.cursor = 'pointer';
         tr.setAttribute('data-idx', item.idx);
         tr.setAttribute('data-pos', f);
-        if (f % 2 === 1) tr.style.background = '#f7f8fa';
+        var isProcess = String(item.row.colK || '').trim().toLowerCase().indexOf('process') !== -1;
+        var defaultBg = isProcess ? '#fff3cd' : (f % 2 === 1 ? '#f7f8fa' : '');
+        tr.style.background = defaultBg;
+        if (isProcess) { tr.style.fontWeight = '600'; }
         tr.onclick = function() {
           confirmSearchNav(parseInt(this.getAttribute('data-idx')));
         };
         tr.onmouseenter = function(){ this.style.background='#e8f0fe'; };
-        tr.onmouseleave = function(){ this.style.background = parseInt(this.getAttribute('data-pos')) % 2 === 1 ? '#f7f8fa' : ''; };
+        tr.onmouseleave = function(){ this.style.background = this.getAttribute('data-process') === '1' ? '#fff3cd' : (parseInt(this.getAttribute('data-pos')) % 2 === 1 ? '#f7f8fa' : ''); };
+        tr.setAttribute('data-process', isProcess ? '1' : '0');
         for (var c = 0; c < smSearchCols.length; c++) {
           var col = smSearchCols[c];
           var td = document.createElement('td');
@@ -6456,7 +6460,7 @@
               <th class="sm-th" style="width:281px;" data-col="colF">논문명 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:151px;" data-col="colG">분류 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               <th class="sm-th" style="width:120px;" data-col="col_keyword">키워드 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-              <th class="sm-th" style="width:147px;" data-col="colK">결과 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+              <th class="sm-th" style="width:147px;" data-col="colK">상태 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
             </tr>
           </thead>
           <tbody id="searchModalBody"></tbody>
