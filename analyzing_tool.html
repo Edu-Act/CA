@@ -445,7 +445,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      overflow-y: auto;
+      overflow: hidden;
       padding-right: 4px;
       container-type: inline-size;
       container-name: formPanel;
@@ -557,15 +557,28 @@
     }
 
     /* ── Expandable Section ── */
+    #analysisContent {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .expand-section {
       border: 1px solid #ddd;
       border-radius: 8px;
       overflow: visible;
       transition: box-shadow 0.2s;
+      flex-shrink: 0;
     }
 
     .expand-section.active {
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
 
     .expand-section.disabled-section .expand-body {
@@ -630,15 +643,22 @@
     }
 
     .expand-body {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.35s ease;
+      display: none;
       border-radius: 0 0 8px 8px;
     }
 
     .expand-section.active .expand-body {
-      max-height: 2000px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
       overflow: visible;
+    }
+
+    .expand-section.active .expand-body .textarea-tall {
+      flex: 1;
+      min-height: 80px;
+      height: auto !important;
     }
 
     /* ── Section Colors ── */
@@ -646,14 +666,17 @@
     .section-noevidence .expand-header { background: #f5f5f5; }
     .section-noevidence.active .expand-header { background: #eee; }
 
-    .section-categories .expand-header { background: #fef0f3; }
-    .section-categories.active .expand-header { background: #fce4ec; }
+    /* ── 4. Institutional (개념 有/無) — 연분홍 ── */
+    .section-categories .expand-header { background: #fce4ec; }
+    .section-categories.active .expand-header { background: #f8c8d8; }
 
-    .section-sufficient .expand-header { background: #e3f2fd; }
-    .section-sufficient.active .expand-header { background: #bbdefb; }
+    /* ── 5. Referencing (참조) — 연초록 ── */
+    .section-sufficient .expand-header { background: #e8f5e9; }
+    .section-sufficient.active .expand-header { background: #c8e6c9; }
 
-    .section-functioning .expand-header { background: #e8f5e9; }
-    .section-functioning.active .expand-header { background: #c8e6c9; }
+    /* ── 6. Functioning (결과/기능) — 연청록 ── */
+    .section-functioning .expand-header { background: #e0f2f1; }
+    .section-functioning.active .expand-header { background: #b2dfdb; }
 
 
 
@@ -842,7 +865,7 @@
       background: #fff;
     }
 
-    .textarea-tall { height: 452px; max-height: none; }
+    .textarea-tall { height: 200px; max-height: none; }
 
     /* ── Category Dropdowns ── */
     .cat-row {
@@ -1164,11 +1187,15 @@
       background: #ddd !important;
     }
 
-    /* ── Overview section ── */
+    /* ── 1. Overview section — 연보라 ── */
     .section-overview .expand-header { background: #f0eaff; }
     .section-overview.active .expand-header { background: #e0d4f5; }
 
-    /* ── First section (confusing) new color to differentiate from empty ── */
+    /* ── 2. Eduword section — 연파랑 ── */
+    .section-eduword .expand-header { background: #e3f0fb; }
+    .section-eduword.active .expand-header { background: #cce3f7; }
+
+    /* ── 3. Confusing section — 연주황 ── */
     .section-noevidence:not(.section-empty) .expand-header { background: #fff3e0; }
     .section-noevidence:not(.section-empty).active .expand-header { background: #ffe0b2; }
 
@@ -1471,7 +1498,7 @@
       </div>
 
       <!-- ⓪-1 제시된 "교육적 00" (O열) -->
-      <div class="expand-section section-overview" id="sectionEduWord">
+      <div class="expand-section section-eduword" id="sectionEduWord">
         <div class="expand-header" onclick="toggleSectionExpand('eduword')">
           <div class="header-content">
             <div class="header-check-items">
@@ -1506,22 +1533,38 @@
         </div>
       </div>
 
-      <!-- ② [교육적] 개념 有 / 無 (P열, Q열) -->
-      <div class="expand-section section-categories" id="sectionInstitutional">
-        <div class="expand-header" onclick="toggleSectionExpand('institutional')">
+      <!-- ④ [교육적] 어휘에 내포된 기능 (U열, V열) -->
+      <div class="expand-section section-functioning" id="sectionFunctioning">
+        <div class="expand-header" onclick="toggleSectionExpand('functioning')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstBasis" value="[교육적] 개념 有" onclick="expandSection('institutional');" /> [교육적] 개념 有</label>
-              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstNone" value="[교육적] 개념 無" onclick="expandSection('institutional');" /> [교육적] 개념 無</label>
-              <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
+                [교육적] 어휘에 내포된 기능
+                <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
+                  → <select id="funcDropdown"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
+                  <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('func');">+
+                    <div class="add-popover" id="addPopoverFunc">
+                      <p>새로운 결과/기능 항목 입력</p>
+                      <input type="text" id="addPopInputFunc" placeholder="항목명을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
+                      <div class="popover-buttons">
+                        <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('func');">취소</button>
+                        <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('func');">추가</button>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </label>
+              <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
+          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
+
 
       <!-- ③ 상식 참조 / 학적 지식 참조 (P열, Q열) -->
       <div class="expand-section section-sufficient" id="sectionReferencing">
@@ -1627,35 +1670,20 @@
         </div>
       </div>
 
-      <!-- ④ 기대 결과 혹은 기능 (U열, V열) -->
-      <div class="expand-section section-functioning" id="sectionFunctioning">
-        <div class="expand-header" onclick="toggleSectionExpand('functioning')">
+      <!-- ② [교육적] 개념 有 / 無 (P열, Q열) -->
+      <div class="expand-section section-categories" id="sectionInstitutional">
+        <div class="expand-header" onclick="toggleSectionExpand('institutional')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation(); ">
-                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
-                기대 결과 혹은 기능
-                <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
-                  → <select id="funcDropdown"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
-                  <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('func');">+
-                    <div class="add-popover" id="addPopoverFunc">
-                      <p>새로운 결과/기능 항목 입력</p>
-                      <input type="text" id="addPopInputFunc" placeholder="항목명을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
-                      <div class="popover-buttons">
-                        <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('func');">취소</button>
-                        <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('func');">추가</button>
-                      </div>
-                    </div>
-                  </span>
-                </span>
-              </label>
-              <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstBasis" value="[교육적] 개념 有" onclick="expandSection('institutional');" /> [교육적] 개념 有</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstNone" value="[교육적] 개념 無" onclick="expandSection('institutional');" /> [교육적] 개념 無</label>
+              <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
+          <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1675,16 +1703,16 @@
             <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="교육학적? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
-            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">개념?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" spellcheck="false"></textarea>
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#c8e6c9; color:#2e7d32; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">내포 기능?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="내포 기능? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#bbdefb; color:#1565c0; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">참조 분야?</div>
             <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="참조 분야? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px;">
-            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#c8e6c9; color:#2e7d32; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">기대 기능?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" spellcheck="false"></textarea>
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">개념?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="개념? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
         </div>
       </div>
@@ -1824,7 +1852,7 @@
       confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Z열)',       field2Label: '판정 사유 (AA열)',    title: '① 교육적≠교육학적 / 교육적≈교육학적 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
       institutional: { field1Col: 'col_ca_possibility_ai', field2Col: 'colW', field1Label: "[교육적] 개념 추론 가능성 (AC열)", field2Label: "[교육적]의 개념 (AD열)", title: "② [교육적] 개념 有/無 (AI)", radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
       referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AE열)',      field2Label: '판정 사유 (AH열)',    title: '③ 상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AF열)', extraLabel2: '참조 이론 (AG열)' },
-      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AI열)',      field2Label: '판정 사유 (AJ열)',    title: '④ 기대 결과 혹은 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
+      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AI열)',      field2Label: '판정 사유 (AJ열)',    title: '④ [교육적] 어휘에 내포된 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
     };
     var currentAiSection = null;
 
@@ -2255,7 +2283,7 @@
       return null;
     }
 
-    var allSections = ['overview','eduword','confusing','institutional','referencing','functioning'];
+    var allSections = ['overview','eduword','confusing','functioning','referencing','institutional'];
 
     // 현재 열려있는 섹션 찾기
     function getActiveSection() {
@@ -2323,8 +2351,8 @@
       if (btn) btn.disabled = false;
       takeSnapshot(section);
       updateSectionEmptyStates();
-      // 텍스트박스 높이를 PDF viewer 경계에 맞춰 조절
-      setTimeout(function() { adjustTextareaHeight(section); }, 400);
+      // 텍스트박스 높이를 PDF viewer 경계에 맞춰 즉시 조절
+      requestAnimationFrame(function() { adjustTextareaHeight(section); });
     }
 
     function adjustMeaningChipWidth() {
@@ -2348,41 +2376,7 @@
     }
 
     function adjustTextareaHeight(section) {
-      var pdfPanel = document.getElementById('pdfPanel');
-      var formPanel = document.querySelector('.form-panel');
-      if (!pdfPanel || !formPanel) return;
-
-      var sectionEl = getSectionEl(section);
-      if (!sectionEl) return;
-      var textarea = sectionEl.querySelector('.textarea-tall');
-      if (!textarea) return;
-
-      // form-panel 스크롤을 맨 위로 리셋
-      formPanel.scrollTop = 0;
-
-      // 1) 텍스트박스를 0으로 줄여서 "텍스트박스 없는" 레이아웃 측정
-      textarea.style.height = '0px';
-
-      // form-panel의 전체 높이 (= PDF panel과 동일)
-      var formPanelRect = formPanel.getBoundingClientRect();
-      var formPanelBottom = formPanelRect.bottom;
-
-      if (section === 'functioning') {
-        // 기대 결과 혹은 기능: 텍스트박스 아래 경계 = form-panel 아래 경계
-        var taRect = textarea.getBoundingClientRect();
-        var availableH = formPanelBottom - taRect.top;
-        textarea.style.height = Math.max(80, availableH) + 'px';
-      } else {
-        // overview~referencing: 기대 결과 혹은 기능 섹션 아래 경계 = form-panel 아래 경계
-        var funcSection = document.getElementById('sectionFunctioning');
-        if (!funcSection) return;
-        var funcBottom = funcSection.getBoundingClientRect().bottom;
-        var spaceToFill = formPanelBottom - funcBottom;
-        textarea.style.height = Math.max(80, spaceToFill) + 'px';
-      }
-
-      // 스크롤이 생기지 않도록 form-panel 스크롤 리셋
-      formPanel.scrollTop = 0;
+      // CSS flex 기반으로 자동 처리됨 — 호출 호환성을 위해 유지
     }
 
     // 창 크기 변경 시 텍스트박스 높이 재조정
@@ -2484,12 +2478,21 @@
       var cb = pendingUnsavedAction;
       pendingUnsavedAction = null;
       if (dirtySec) {
-        saveSection(dirtySec);
-        setTimeout(function() { if (cb) cb(); }, 300);
+        // 확인 모달 없이 직접 저장 실행
+        pendingSaveType = dirtySec;
+        showConfirmSaveLoading();
+        var modal = document.getElementById('confirmSaveModal');
+        var modalBox = modal.querySelector('.modal-box');
+        positionModalOnFormPanel(modal, modalBox);
+        modal.classList.add('show');
+        // doSave 내부에서 완료 시 showConfirmSaveDone 호출 → 그 후 콜백 실행
+        _unsavedSaveCallback = cb;
+        doSave(dirtySec);
       } else {
         if (cb) cb();
       }
     }
+    var _unsavedSaveCallback = null;
 
     function unsavedWarningDiscardAndGo() {
       document.getElementById('unsavedWarningOverlay').classList.remove('active');
@@ -3024,6 +3027,16 @@
       document.getElementById('confirmSaveMsg').textContent = msg;
       document.getElementById('confirmSaveMsg').style.display = '';
       document.getElementById('confirmSaveDone').style.display = '';
+      // "저장 후 진행" 콜백이 있으면 자동 실행 후 모달 닫기
+      if (_unsavedSaveCallback) {
+        var cb = _unsavedSaveCallback;
+        _unsavedSaveCallback = null;
+        setTimeout(function() {
+          closeConfirmSaveModal();
+          cb();
+        }, 500);
+        return;
+      }
     }
 
     function proceedSave() {
@@ -3534,6 +3547,9 @@
       if (!dataLoaded || allRowsCache.length === 0) return;
       if (dataIndex < 0) dataIndex = 0;
       if (dataIndex >= allRowsCache.length) dataIndex = allRowsCache.length - 1;
+
+      // 행 전환 시 열린 섹션 모두 닫기
+      allSections.forEach(function(s) { collapseSection(s); });
 
       var d = allRowsCache[dataIndex];
       currentRow = d.row;
@@ -4456,6 +4472,15 @@
           reasonsHtml += '</div>';
         }
 
+        // Section eduword: 제시된 교육적 00 (연구의 개요 다음)
+        if (d.colN && String(d.colN).trim()) {
+          var eduTitle = (d.colG && String(d.colG).trim()) ? '제시된 "' + escapeHtml(d.colG) + '"' : '제시된 "교육적 00"';
+          reasonsHtml += '<div class="print-reason-block">';
+          reasonsHtml += '<div class="print-reason-title">* ' + eduTitle + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colN) + '</div>';
+          reasonsHtml += '</div>';
+        }
+
         // Section 1: 교육≠교육학 / 교육=교육학
         if (d.colL && String(d.colL).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
@@ -4464,18 +4489,11 @@
           reasonsHtml += '</div>';
         }
 
-        // Section eduword: 제시된 교육적 00
-        if (d.colN && String(d.colN).trim()) {
+        // Section 2: 기대 결과/기능
+        if (d.colS && String(d.colS).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 제시된 교육적 00: ' + escapeHtml(d.colN) + '</div>';
-          reasonsHtml += '</div>';
-        }
-
-        // Section 2: 개념 有/無
-        if (d.colO && String(d.colO).trim()) {
-          reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
+          reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colS) + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason || '') + '</div>';
           reasonsHtml += '</div>';
         }
 
@@ -4490,11 +4508,11 @@
           reasonsHtml += '</div>';
         }
 
-        // Section 4: 기대 결과/기능
-        if (d.colS && String(d.colS).trim()) {
+        // Section 4: 개념 有/無
+        if (d.colO && String(d.colO).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colS) + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason || '') + '</div>';
+          reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
           reasonsHtml += '</div>';
         }
 
@@ -4518,9 +4536,9 @@
       { bg: '#e3f2fd', active: '#bbdefb', color: '#1565c0' },  // referencing
       { bg: '#e8f5e9', active: '#c8e6c9', color: '#2e7d32' }   // functioning
     ];
-    var memoColIndices = [37, 38, 39, 40]; // 1-based: AK=37, AL=38, AM=39, AN=40
-    var memoCacheKeys = ['col_memo_confusing', 'col_memo_institutional', 'col_memo_referencing', 'col_memo_functioning'];
-    var memoTabLabels = ['교육학적?', '개념?', '참조 분야?', '기대 기능?'];
+    var memoColIndices = [37, 40, 39, 38]; // 교육학적?=AK(37), 기대기능?=AN(40), 참조분야?=AM(39), 개념?=AL(38)
+    var memoCacheKeys = ['col_memo_confusing', 'col_memo_functioning', 'col_memo_referencing', 'col_memo_institutional'];
+    var memoTabLabels = ['교육학적?', '내포 기능?', '참조 분야?', '개념?'];
 
     function toggleMemoMode() {
       isMemoMode = !isMemoMode;
@@ -4543,9 +4561,9 @@
       var d = allRowsCache[dataIndex];
       if (!d) return;
       document.getElementById('memoTextarea0').value = d.col_memo_confusing || '';
-      document.getElementById('memoTextarea1').value = d.col_memo_institutional || '';
+      document.getElementById('memoTextarea1').value = d.col_memo_functioning || '';
       document.getElementById('memoTextarea2').value = d.col_memo_referencing || '';
-      document.getElementById('memoTextarea3').value = d.col_memo_functioning || '';
+      document.getElementById('memoTextarea3').value = d.col_memo_institutional || '';
     }
 
     function switchMemoTab(idx) {
@@ -4633,9 +4651,9 @@
     function openMemoPopup() {
       var d = allRowsCache && allRowsCache[dataIndex];
       var m0 = d ? String(d.col_memo_confusing || '') : '';
-      var m1 = d ? String(d.col_memo_institutional || '') : '';
+      var m1 = d ? String(d.col_memo_functioning || '') : '';
       var m2 = d ? String(d.col_memo_referencing || '') : '';
-      var m3 = d ? String(d.col_memo_functioning || '') : '';
+      var m3 = d ? String(d.col_memo_institutional || '') : '';
       var apaRaw = d ? String(d.colH || '') : '';
       var apaHtml = apaRaw ? formatAPA(apaRaw, d.colB || '') : apaRaw;
       var w = 500, h = 690;
@@ -5468,8 +5486,8 @@
       // Build flow data: 9 levels
       // L0: "교육적"? (root)
       // L1: H열(colG) = 교육 어휘 (category)
-      // L2: M열(colL) = 혼동 여부
-      // L3: P열(colO) = 개념 有/無
+      // L2: P열(colO) = 개념 有/無
+      // L3: M열(colL) = 혼동 여부
       // L4: R열 참조 구분 (상식/연접학문) ─┐
       // L5: S열 분야                       ├ 참조 영역
       // L6: T열 이론                       ─┘
@@ -5479,8 +5497,8 @@
       var levels = [
         { name: '출발', nodes: {} },
         { name: '교육 어휘', nodes: {} },
-        { name: '혼동 여부', nodes: {} },
         { name: '개념 有/無', nodes: {} },
+        { name: '혼동 여부', nodes: {} },
         { name: '참조 구분', nodes: {} },
         { name: '분야', nodes: {} },
         { name: '이론', nodes: {} },
@@ -5516,14 +5534,14 @@
 
         levels[0].nodes[l0] = (levels[0].nodes[l0] || 0) + 1;
         levels[1].nodes[l1] = (levels[1].nodes[l1] || 0) + 1;
-        levels[2].nodes[l2] = (levels[2].nodes[l2] || 0) + 1;
-        levels[3].nodes[l3] = (levels[3].nodes[l3] || 0) + 1;
+        levels[2].nodes[l3] = (levels[2].nodes[l3] || 0) + 1;  // 개념 有/無
+        levels[3].nodes[l2] = (levels[3].nodes[l2] || 0) + 1;  // 혼동 여부
         levels[7].nodes[l7] = (levels[7].nodes[l7] || 0) + 1;
         levels[8].nodes[l8] = (levels[8].nodes[l8] || 0) + 1;
 
         var key01 = l0 + '→' + l1; flows[0][key01] = (flows[0][key01] || 0) + 1;
-        var key12 = l1 + '→' + l2; flows[1][key12] = (flows[1][key12] || 0) + 1;
-        var key23 = l2 + '→' + l3; flows[2][key23] = (flows[2][key23] || 0) + 1;
+        var key12 = l1 + '→' + l3; flows[1][key12] = (flows[1][key12] || 0) + 1;  // 교육어휘→개념
+        var key23 = l3 + '→' + l2; flows[2][key23] = (flows[2][key23] || 0) + 1;  // 개념→혼동
 
         for (var ti = 0; ti < triplets.length; ti++) {
           var l4 = triplets[ti].l3; // R열 (참조 분과/상식)
@@ -5531,7 +5549,7 @@
           var l6 = triplets[ti].l5; // T열 (이론)
           levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
 
-          var key34 = l3 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;
+          var key34 = l2 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;  // 혼동→참조
 
           levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
           levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
@@ -5584,9 +5602,9 @@
         });
       }
 
-      // Custom order for 개념 有/無 (level 3)
+      // Custom order for 개념 有/無 (level 2)
       var instOrder = { "[교육적] 개념 有": 0, "[교육적] 개념 無": 1 };
-      levelArrays[3].sort(function(a, b) {
+      levelArrays[2].sort(function(a, b) {
         var oa = instOrder[a.label] !== undefined ? instOrder[a.label] : 99;
         var ob = instOrder[b.label] !== undefined ? instOrder[b.label] : 99;
         return oa - ob;
@@ -5645,7 +5663,7 @@
 
       // Calculate node heights and positions
       var nodePositions = [];
-      var levelColors = ['#5B8FF9', '#5AD8A6', '#FF9845', '#F6BD16', '#D4A76A', '#E86452', '#9270CA', '#6DC8EC', '#45B7D1'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#FF9845', '#D4A76A', '#E86452', '#9270CA', '#6DC8EC', '#45B7D1'];
 
       // Generate slightly varied colors for nodes within same level
       function variantColor(baseHex, index, total) {
@@ -5709,7 +5727,7 @@
       svg.appendChild(defs);
 
       // Level headers — with "참조 영역" group bracket for L4~L7
-      var headerLabels = ['', '교육 어휘', '혼동 여부', '개념 有/無', '참조 분과', '분야', '이론', "'교육적'?", "'교육적 00'?"];
+      var headerLabels = ['', '교육 어휘', '개념 有/無', '혼동 여부', '참조 분과', '분야', '이론', "'교육적'?", "'교육적 00'?"];
       for (var li = 0; li < levelArrays.length; li++) {
         if (li === 0) continue; // L0 has text inside bar, no header
         var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -6470,9 +6488,17 @@
 
       // Step 3: Layout — top-to-bottom, nodes positioned per level
       var levelH = 90;
+      var extraGap = Math.round(levelH * 0.25); // 이론↔결과 간 25% 추가 간격
       var svgPadTop = 50;
       var svgPadLeft = 40;
       var nodeSpacing = 130;
+
+      // 레벨별 y 위치 (level 7,8은 extraGap 추가)
+      function levelY(li) {
+        var y = svgPadTop + li * levelH;
+        if (li >= 7) y += extraGap;
+        return y;
+      }
 
       // Determine max nodes per level for width
       var maxNodesPerLevel = 0;
@@ -6480,7 +6506,7 @@
         if (levelArr[li].length > maxNodesPerLevel) maxNodesPerLevel = levelArr[li].length;
       }
       var svgW = svgPadLeft * 2 + Math.max(maxNodesPerLevel, 1) * nodeSpacing + 40;
-      var svgH = svgPadTop + 9 * levelH + 60;
+      var svgH = levelY(8) + levelH + 60;
 
       // Position nodes: each level centered horizontally
       var nodePos = []; // nodePos[level][name] = { x, y }
@@ -6488,22 +6514,48 @@
         nodePos.push({});
         var arr = levelArr[li];
 
-        if (li === 7 && levelArr[6].length > 0 && arr.length > 0) {
-          // 교육 어휘 (level 7): 이론 (level 6)의 첫↔마지막 노드 x 범위에 균등 배치
-          var theoryArr = levelArr[6];
-          var theoryTotalW = theoryArr.length * nodeSpacing;
-          var theoryStartX = (svgW - theoryTotalW) / 2 + nodeSpacing / 2;
-          var firstTheoryX = theoryStartX;
-          var lastTheoryX = theoryStartX + (theoryArr.length - 1) * nodeSpacing;
-
+        if (li === 7 && arr.length > 0) {
+          // 결과/기능 (level 7): SVG 전체 너비 활용, 최소 간격 보장
+          var funcPadLeft = svgPadLeft + 20;
+          var funcPadRight = 20;
+          var funcAvailW = svgW - funcPadLeft - funcPadRight;
+          var minFuncSpacing = 120; // 텍스트 겹침 방지 최소 간격
+          var needW = arr.length * minFuncSpacing;
+          if (needW > funcAvailW) {
+            // SVG 너비 확장
+            svgW = funcPadLeft + needW + funcPadRight;
+            funcAvailW = needW;
+          }
           if (arr.length === 1) {
-            nodePos[li][arr[0].name] = { x: (firstTheoryX + lastTheoryX) / 2, y: svgPadTop + li * levelH };
+            nodePos[li][arr[0].name] = { x: funcPadLeft + funcAvailW / 2, y: levelY(li) };
           } else {
-            var funcSpacing = (lastTheoryX - firstTheoryX) / (arr.length - 1);
+            var funcSpacing = funcAvailW / (arr.length - 1);
             for (var n = 0; n < arr.length; n++) {
               nodePos[li][arr[n].name] = {
-                x: firstTheoryX + n * funcSpacing,
-                y: svgPadTop + li * levelH
+                x: funcPadLeft + n * funcSpacing,
+                y: levelY(li)
+              };
+            }
+          }
+        } else if (li === 8 && arr.length > 0) {
+          // Meaning (level 8): SVG 전체 너비 활용
+          var meanPadLeft = svgPadLeft + 20;
+          var meanPadRight = 20;
+          var meanAvailW = svgW - meanPadLeft - meanPadRight;
+          var minMeanSpacing = 120;
+          var needMW = arr.length * minMeanSpacing;
+          if (needMW > meanAvailW) {
+            svgW = meanPadLeft + needMW + meanPadRight;
+            meanAvailW = needMW;
+          }
+          if (arr.length === 1) {
+            nodePos[li][arr[0].name] = { x: meanPadLeft + meanAvailW / 2, y: levelY(li) };
+          } else {
+            var meanSpacing = meanAvailW / (arr.length - 1);
+            for (var n = 0; n < arr.length; n++) {
+              nodePos[li][arr[n].name] = {
+                x: meanPadLeft + n * meanSpacing,
+                y: levelY(li)
               };
             }
           }
@@ -6513,7 +6565,7 @@
           for (var n = 0; n < arr.length; n++) {
             nodePos[li][arr[n].name] = {
               x: startX + n * nodeSpacing,
-              y: svgPadTop + li * levelH
+              y: levelY(li)
             };
           }
         }
@@ -6536,7 +6588,7 @@
 
       // Level guide lines & labels
       for (var li = 0; li < levelLabels.length; li++) {
-        var ly = svgPadTop + li * levelH;
+        var ly = levelY(li);
         var gl = document.createElementNS(NS, 'line');
         gl.setAttribute('x1', 0); gl.setAttribute('y1', ly);
         gl.setAttribute('x2', svgW); gl.setAttribute('y2', ly);
@@ -6544,14 +6596,6 @@
         gl.setAttribute('stroke-opacity', '0.1');
         gl.setAttribute('stroke-width', '1');
         svg.appendChild(gl);
-        var lt = document.createElementNS(NS, 'text');
-        lt.setAttribute('x', 4); lt.setAttribute('y', ly - 6);
-        lt.setAttribute('font-size', '10');
-        lt.setAttribute('font-weight', '700');
-        lt.setAttribute('fill', levelColors[li]);
-        lt.setAttribute('opacity', '0.7');
-        lt.textContent = levelLabels[li];
-        svg.appendChild(lt);
       }
 
       // Draw edges (bezier curves with varying width by count)
