@@ -1470,13 +1470,32 @@
         </div>
       </div>
 
-      <!-- ① 교육≠교육학 / 교육=교육학 (L열, M열) -->
+      <!-- ⓪-1 제시된 "교육적 00" (O열) -->
+      <div class="expand-section section-overview" id="sectionEduWord">
+        <div class="expand-header" onclick="toggleSectionExpand('eduword')">
+          <div class="header-content">
+            <div class="header-check-items">
+              <label id="eduwordLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer;">
+                <i class="ti ti-vocabulary" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
+                <span id="eduwordTitleText">제시된 "교육적 00"</span>
+              </label>
+              <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
+            </div>
+          </div>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('eduword');">AI</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+        </div>
+        <div class="expand-body">
+          <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <!-- ① 교육≠교육학 / 교육≈교육학 (M열, N열) -->
       <div class="expand-section section-noevidence" id="sectionConfusing">
         <div class="expand-header" onclick="toggleSectionExpand('confusing')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육≠교육학" onclick="expandSection('confusing');" /> 교육≠교육학</label>
-              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfEq" value="교육=교육학" onclick="expandSection('confusing');" /> 교육=교육학</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfNeq" value="교육적≠교육학적" onclick="expandSection('confusing');" /> 교육적≠교육학적</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="confusingRadio" id="radioConfEq" value="교육적≈교육학적" onclick="expandSection('confusing');" /> 교육적≈교육학적</label>
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
@@ -1487,32 +1506,13 @@
         </div>
       </div>
 
-      <!-- ② 제도 기반 / 제도 무관 (N열, O열) -->
+      <!-- ② [교육적] 개념 有 / 無 (P열, Q열) -->
       <div class="expand-section section-categories" id="sectionInstitutional">
         <div class="expand-header" onclick="toggleSectionExpand('institutional')">
           <div class="header-content">
             <div class="header-check-items">
-              <label onclick="event.stopPropagation(); ">
-                <input type="radio" name="institutionalRadio" id="radioInstBasis" value="제도 기반" onclick="onInstitutionalChange('basis'); expandSection('institutional');" /> 제도 기반
-                <span class="inline-dropdown-group" id="instBasisDropdownGroup" style="display:none;">
-                  <select id="instBasisDropdown" onclick="event.stopPropagation();">
-                    <option value="" disabled selected>선택</option>
-                    <option value="학교 사태">학교 사태</option>
-                    <option value="학교외 기관 사태">학교외 기관 사태</option>
-                  </select>
-                </span>
-              </label>
-              <label onclick="event.stopPropagation(); ">
-                <input type="radio" name="institutionalRadio" id="radioInstNone" value="제도 무관" onclick="onInstitutionalChange('none'); expandSection('institutional');" /> 제도 무관
-                <span class="inline-dropdown-group" id="instNoneDropdownGroup" style="display:none;">
-                  <select id="instNoneDropdown">
-                    <option value="" disabled selected>선택</option>
-                    <option value="제도 배제">제도 배제</option>
-                    <option value="제도 포괄(학교태 대상)">제도 포괄(학교태 대상)</option>
-                    <option value="제도 포괄(일반 대상)">제도 포괄(일반 대상)</option>
-                  </select>
-                </span>
-              </label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstBasis" value="[교육적] 개념 有" onclick="expandSection('institutional');" /> [교육적] 개념 有</label>
+              <label onclick="event.stopPropagation(); "><input type="radio" name="institutionalRadio" id="radioInstNone" value="[교육적] 개념 無" onclick="expandSection('institutional');" /> [교육적] 개념 無</label>
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
@@ -1675,8 +1675,8 @@
             <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="교육학적? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
-            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">대상 영역?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="대상 영역? 에 대한 메모..." spellcheck="false"></textarea>
+            <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">개념?</div>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#bbdefb; color:#1565c0; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">참조 분야?</div>
@@ -1684,7 +1684,7 @@
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#c8e6c9; color:#2e7d32; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">기대 기능?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="기대 결과 혹은 기능? 에 대한 메모..." spellcheck="false"></textarea>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" spellcheck="false"></textarea>
           </div>
         </div>
       </div>
@@ -1819,11 +1819,12 @@
 
     // ── AI 모달 표시/닫기/적용 ──
     var aiSectionMap = {
-      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (W열)', field2Label: '연구 개요 AI (X열)', title: '연구의 개요 (AI)', overviewOnly: true, textareaId: 'overviewTextField' },
-      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Y열)',       field2Label: '판정 사유 (Z열)',     title: '① 교육≠교육학 / 교육=교육학 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
-      institutional: { field1Col: 'colV',            field2Col: 'colW',            field1Label: '판정 (AA열)',      field2Label: '판정 사유 (AB열)',    title: '② 제도 기반 / 제도 무관 (AI)', radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
-      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AC열)',      field2Label: '판정 사유 (AF열)',    title: '③ 상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AD열)', extraLabel2: '참조 이론 (AE열)' },
-      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AG열)',      field2Label: '판정 사유 (AH열)',    title: '④ 기대 결과 혹은 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
+      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (X열)', field2Label: '연구 개요 AI (Y열)', title: '연구의 개요 (AI)', overviewOnly: true, textareaId: 'overviewTextField' },
+      eduword:       { field1Col: 'colN',            field2Col: 'col_result_ai', field1Label: '제시된 교육적 00 (O열)', field2Label: '교육적 00 AI (AB열)', title: '제시된 "교육적 00" (AI)', overviewOnly: true, textareaId: 'eduwordTextField' },
+      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Z열)',       field2Label: '판정 사유 (AA열)',    title: '① 교육적≠교육학적 / 교육적≈교육학적 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
+      institutional: { field1Col: 'col_ca_possibility_ai', field2Col: 'colW', field1Label: "[교육적] 개념 추론 가능성 (AC열)", field2Label: "[교육적]의 개념 (AD열)", title: "② [교육적] 개념 有/無 (AI)", radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
+      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AE열)',      field2Label: '판정 사유 (AH열)',    title: '③ 상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AF열)', extraLabel2: '참조 이론 (AG열)' },
+      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AI열)',      field2Label: '판정 사유 (AJ열)',    title: '④ 기대 결과 혹은 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
     };
     var currentAiSection = null;
 
@@ -1970,8 +1971,13 @@
       if (judgment.trim()) {
         var radios = document.querySelectorAll('input[name="' + map.radioName + '"]');
         var matched = false;
+        var jVal = judgment.trim();
+        // 교육=교육학 → 교육≈교육학 호환
+        if (jVal === '교육=교육학') jVal = '교육적≈교육학적';
+        if (jVal === '교육≈교육학') jVal = '교육적≈교육학적';
+        if (jVal === '교육≠교육학') jVal = '교육적≠교육학적';
         radios.forEach(function(r) {
-          if (r.value === judgment.trim()) {
+          if (r.value === jVal) {
             r.checked = true;
             r.dataset.wasChecked = 'true';
             matched = true;
@@ -1984,8 +1990,7 @@
         // side effects 직접 호출 (doExpandSection 없이)
         if (matched && selectedRadio) {
           if (currentAiSection === 'institutional') {
-            var v = (selectedRadio.value === '제도 기반') ? 'basis' : 'none';
-            if (typeof onInstitutionalChange === 'function') onInstitutionalChange(v);
+            // 개념 有/無 — 드롭다운 없으므로 추가 동작 불필요
           } else if (currentAiSection === 'referencing') {
             var v2 = (selectedRadio.value === '상식 참조') ? 'common' : 'academic';
             if (typeof onReferencingChange === 'function') onReferencingChange(v2);
@@ -1995,18 +2000,14 @@
         }
         if (!matched && currentAiSection === 'institutional') {
           var val = judgment.trim();
-          if (val === '학교 사태' || val === '학교외 기관 사태') {
+          if (val.indexOf('有') !== -1) {
             var rb = document.getElementById('radioInstBasis');
             rb.checked = true; rb.dataset.wasChecked = 'true';
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
-            if (typeof onInstitutionalChange === 'function') onInstitutionalChange('basis');
-            setDropdownValue('instBasisDropdown', val);
-          } else if (val === '제도 배제' || val.indexOf('제도 포괄') === 0) {
+          } else if (val.indexOf('無') !== -1) {
             var rb = document.getElementById('radioInstNone');
             rb.checked = true; rb.dataset.wasChecked = 'true';
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
-            if (typeof onInstitutionalChange === 'function') onInstitutionalChange('none');
-            setDropdownValue('instNoneDropdown', val);
           }
         }
         if (!matched && currentAiSection === 'referencing') {
@@ -2166,6 +2167,7 @@
     // ── 각 섹션의 저장된 상태 (독립 섹션) ──
     let savedSnapshots = {
       overview: '',
+      eduword: '',
       confusing: '',
       institutional: '',
       referencing: '',
@@ -2173,6 +2175,7 @@
     };
     let savedRadioSnapshots = {
       overview: '',
+      eduword: '',
       confusing: '',
       institutional: '',
       referencing: '',
@@ -2181,6 +2184,7 @@
 
     function getTextareaId(section) {
       if (section === 'overview') return 'overviewTextField';
+      if (section === 'eduword') return 'eduwordTextField';
       if (section === 'confusing') return 'confusingTextField';
       if (section === 'institutional') return 'institutionalTextField';
       if (section === 'referencing') return 'referencingTextField';
@@ -2190,6 +2194,7 @@
 
     function getRadioName(section) {
       if (section === 'overview') return null;
+      if (section === 'eduword') return null;
       if (section === 'confusing') return 'confusingRadio';
       if (section === 'institutional') return 'institutionalRadio';
       if (section === 'referencing') return 'referencingRadio';
@@ -2242,6 +2247,7 @@
 
     function getSectionEl(section) {
       if (section === 'overview') return document.getElementById('sectionOverview');
+      if (section === 'eduword') return document.getElementById('sectionEduWord');
       if (section === 'confusing') return document.getElementById('sectionConfusing');
       if (section === 'institutional') return document.getElementById('sectionInstitutional');
       if (section === 'referencing') return document.getElementById('sectionReferencing');
@@ -2249,7 +2255,7 @@
       return null;
     }
 
-    var allSections = ['overview','confusing','institutional','referencing','functioning'];
+    var allSections = ['overview','eduword','confusing','institutional','referencing','functioning'];
 
     // 현재 열려있는 섹션 찾기
     function getActiveSection() {
@@ -2488,7 +2494,7 @@
     function unsavedWarningDiscardAndGo() {
       document.getElementById('unsavedWarningOverlay').classList.remove('active');
       // Clear all dirty states by updating snapshots to current values
-      var sections = ['overview', 'confusing', 'institutional', 'referencing', 'functioning'];
+      var sections = ['overview', 'eduword', 'confusing', 'institutional', 'referencing', 'functioning'];
       for (var si = 0; si < sections.length; si++) {
         var sec = sections[si];
         var tid = getTextareaId(sec);
@@ -2543,17 +2549,7 @@
 
     // ── Section 2: 제도 기반/무관 → 드롭다운 표시 ──
     function onInstitutionalChange(type) {
-      var basisGroup = document.getElementById('instBasisDropdownGroup');
-      var noneGroup = document.getElementById('instNoneDropdownGroup');
-      if (type === 'basis') {
-        basisGroup.style.display = '';
-        noneGroup.style.display = 'none';
-        document.getElementById('instNoneDropdown').selectedIndex = 0;
-      } else {
-        basisGroup.style.display = 'none';
-        noneGroup.style.display = '';
-        document.getElementById('instBasisDropdown').selectedIndex = 0;
-      }
+      // 개념 有/無 — 드롭다운 없이 라디오만 사용
     }
 
     // ── Section 3: 상식/학적 → 드롭다운 표시 ──
@@ -2761,7 +2757,7 @@
       if (currentVal) setDropdownValue(selectId, currentVal);
     }
 
-    // ── refDropdown → refCat1 → refCat2 계층적 필터링 ──
+    // ── refDropdown(R열) → refCat1(S열) → refCat2(T열) 계층적 필터링 ──
     function populateRefCat1Filtered(parentVal) {
       var sel = document.getElementById('refCat1Dropdown');
       var currentVal = sel.value;
@@ -2769,16 +2765,16 @@
       if (parentVal && allRowsCache) {
         for (var i = 0; i < allRowsCache.length; i++) {
           var row = allRowsCache[i];
-          var rowColP = String(row.colP || '').trim();
-          var rowCat1 = String(row.col_ref_cat1 || '').trim();
-          if (!rowColP || !rowCat1) continue;
+          var rowRefTop = String(row.col_ref_cat1 || '').trim();
+          var rowCat1 = String(row.col_ref_cat2 || '').trim();
+          if (!rowRefTop || !rowCat1) continue;
 
-          // Split both colP and cat1 by +
-          var colPParts = rowColP.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
+          // Split both by +
+          var colPParts = rowRefTop.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
           var cat1Parts = rowCat1.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
 
           // Check if parentVal matches the whole colP value or any individual part
-          if (rowColP === parentVal) {
+          if (rowRefTop === parentVal) {
             // Exact match (including + compound): show all individual cat1 parts
             for (var p = 0; p < cat1Parts.length; p++) {
               if (cat1Parts[p]) vals[cat1Parts[p]] = true;
@@ -2816,11 +2812,11 @@
       if (cat1Val && allRowsCache) {
         for (var i = 0; i < allRowsCache.length; i++) {
           var row = allRowsCache[i];
-          var rowCat1 = String(row.col_ref_cat1 || '').trim();
-          var rowCat2 = String(row.col_ref_cat2 || '').trim();
+          var rowCat1 = String(row.col_ref_cat2 || '').trim();
+          var rowCat2 = String(row.colQ || '').trim();
           if (!rowCat1 || !rowCat2) continue;
 
-          // Split both cat1 and cat2 by +
+          // Split both cat1(S열) and cat2(T열) by +
           var cat1Parts = rowCat1.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
           var cat2Parts = rowCat2.split('+').map(function(s){ return s.trim(); }).filter(Boolean);
 
@@ -2954,14 +2950,12 @@
       // ── Validation (저장 확인 모달보다 먼저) ──
       if (type === 'confusing') {
         var selRadio = document.querySelector('input[name="confusingRadio"]:checked');
-        if (!selRadio) { showAlertModal('교육과 교육학과의 혼동 여부를 선택해주세요.'); return; }
+        if (!selRadio) { showAlertModal('교육적과 교육학적의 관계를 선택해주세요.'); return; }
         if (!document.getElementById('confusingTextField').value.trim()) { showAlertModal('텍스트 박스에 사유를 입력해주세요.'); return; }
       }
       if (type === 'institutional') {
         var mainRadio = document.querySelector('input[name="institutionalRadio"]:checked');
-        if (!mainRadio) { showAlertModal('제도와의 관계를 선택해주세요.'); return; }
-        if (mainRadio.value === '제도 기반' && !document.getElementById('instBasisDropdown').value) { showAlertModal('제도와의 관계를 선택해주세요.'); return; }
-        if (mainRadio.value === '제도 무관' && !document.getElementById('instNoneDropdown').value) { showAlertModal('제도와의 관계를 선택해주세요.'); return; }
+        if (!mainRadio) { showAlertModal("[교육적] 개념 有/無를 선택해주세요."); return; }
         if (!document.getElementById('institutionalTextField').value.trim()) { showAlertModal('텍스트 박스에 사유를 입력해주세요.'); return; }
       }
       if (type === 'referencing') {
@@ -3098,10 +3092,34 @@
         return;
       }
 
+      if (type === 'eduword') {
+        var textVal = document.getElementById('eduwordTextField').value.trim();
+        fetch(GAS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 15, value: textVal })
+        })
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res.success) {
+              if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colN = textVal;
+              setCheckVisible(document.getElementById('checkEduWord'), true);
+              updateResultLabel(res.colK);
+              persistCache();
+              takeSnapshot('eduword');
+              showConfirmSaveDone('저장되었습니다.');
+            } else {
+              showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
+            }
+          })
+          .catch(function(err) { showConfirmSaveDone('저장 중 오류가 발생했습니다.'); });
+        return;
+      }
+
       if (type === 'confusing') {
         // Validation
         var selRadio = document.querySelector('input[name="confusingRadio"]:checked');
-        if (!selRadio) { showConfirmSaveDone('교육과 교육학과의 혼동 여부를 선택해주세요.'); return; }
+        if (!selRadio) { showConfirmSaveDone('교육적과 교육학적의 관계를 선택해주세요.'); return; }
         var textVal = document.getElementById('confusingTextField').value.trim();
         if (!textVal) { showConfirmSaveDone('텍스트 박스에 사유를 입력해주세요.'); return; }
         var val1 = selRadio.value; // "교육≠교육학" or "교육=교육학"
@@ -3132,31 +3150,21 @@
 
       if (type === 'institutional') {
         var mainRadio = document.querySelector('input[name="institutionalRadio"]:checked');
-        if (!mainRadio) { showConfirmSaveDone('제도와의 관계를 선택해주세요.'); return; }
-        // 선택된 라디오에 따라 해당 드롭다운에서 값 가져오기
-        var val1;
-        if (mainRadio.value === '제도 기반') {
-          var dd = document.getElementById('instBasisDropdown');
-          if (!dd.value) { showConfirmSaveDone('제도와의 관계를 선택해주세요.'); return; }
-          val1 = dd.value;
-        } else {
-          var dd = document.getElementById('instNoneDropdown');
-          if (!dd.value) { showConfirmSaveDone('제도와의 관계를 선택해주세요.'); return; }
-          val1 = dd.value;
-        }
+        if (!mainRadio) { showConfirmSaveDone("[교육적] 개념 有/無를 선택해주세요."); return; }
+        var val1 = mainRadio.value;
         var textVal = document.getElementById('institutionalTextField').value.trim();
         if (!textVal) { showConfirmSaveDone('텍스트 박스에 사유를 입력해주세요.'); return; }
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 15, val1: val1, col2: 16, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 16, val1: val1, col2: 17, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
             if (res.success) {
               if (allRowsCache[dataIndex]) {
-                allRowsCache[dataIndex].colN = val1;
-                allRowsCache[dataIndex].colO = textVal;
+                allRowsCache[dataIndex].colO = val1;
+                allRowsCache[dataIndex].colP = textVal;
               }
               setCheckVisible(document.getElementById('checkInstitutional'), true);
               updateResultLabel(res.colK);
@@ -3187,16 +3195,16 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 17, val1: val1, col2: 20, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 18, val1: val1, col2: 21, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
             if (res.success) {
               if (allRowsCache[dataIndex]) {
-                allRowsCache[dataIndex].colP = val1;
-                allRowsCache[dataIndex].colQ = textVal;
+                allRowsCache[dataIndex].col_ref_cat1 = val1;
+                allRowsCache[dataIndex].colR = textVal;
               }
-              // cat1, cat2 추가 저장 (R열=18, S열=19)
+              // cat1(하위분야), cat2(이론) 추가 저장 (S열=19, T열=20)
               var refCat1Val = '';
               var refCat2Val = '';
               var isCommon = document.getElementById('radioRefCommon') && document.getElementById('radioRefCommon').checked;
@@ -3212,13 +3220,13 @@
                 if (refCat2El) refCat2Val = refCat2El.value || '';
               }
               if (allRowsCache[dataIndex]) {
-                allRowsCache[dataIndex].col_ref_cat1 = refCat1Val;
-                allRowsCache[dataIndex].col_ref_cat2 = refCat2Val;
+                allRowsCache[dataIndex].col_ref_cat2 = refCat1Val;
+                allRowsCache[dataIndex].colQ = refCat2Val;
               }
               fetch(GAS_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 18, val1: refCat1Val, col2: 19, val2: refCat2Val })
+                body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 19, val1: refCat1Val, col2: 20, val2: refCat2Val })
               });
               setCheckVisible(document.getElementById('checkReferencing'), true);
               updateResultLabel(res.colK);
@@ -3242,14 +3250,14 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 21, val1: val1, col2: 22, val2: textVal })
+          body: JSON.stringify({ action: 'savePair', row: currentRow, col1: 22, val1: val1, col2: 23, val2: textVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
             if (res.success) {
               if (allRowsCache[dataIndex]) {
-                allRowsCache[dataIndex].colR = val1;
-                allRowsCache[dataIndex].colS = textVal;
+                allRowsCache[dataIndex].colS = val1;
+                allRowsCache[dataIndex].col_func_reason = textVal;
               }
               setCheckVisible(document.getElementById('checkFunctioning'), true);
               updateResultLabel(res.colK);
@@ -3269,7 +3277,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 23, value: meaningVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 24, value: meaningVal })
         })
           .then(function(r) { return r.json(); })
           .then(function(res) {
@@ -3623,8 +3631,6 @@
       document.querySelectorAll('input[name="referencingRadio"]').forEach(function(r) { r.checked = false; });
       document.querySelectorAll('input[name="functioningRadio"]').forEach(function(r) { r.checked = false; });
       // 하위 그룹 숨기기
-      document.getElementById('instBasisDropdownGroup').style.display = 'none';
-      document.getElementById('instNoneDropdownGroup').style.display = 'none';
       document.getElementById('refDropdownGroup').style.display = 'none';
       document.getElementById('funcDropdownGroup').style.display = 'none';
       // 텍스트 필드 초기화
@@ -3633,20 +3639,20 @@
       document.getElementById('referencingTextField').value = '';
       document.getElementById('functioningTextField').value = '';
       // 드롭다운 초기화
-      document.getElementById('instBasisDropdown').selectedIndex = 0;
-      document.getElementById('instNoneDropdown').selectedIndex = 0;
+      document.getElementById('eduwordTextField').value = '';
       document.getElementById('refDropdown').selectedIndex = 0;
       document.getElementById('funcDropdown').selectedIndex = 0;
-      savedSnapshots = { overview: '', confusing: '', institutional: '', referencing: '', functioning: '' };
+      savedSnapshots = { overview: '', eduword: '', confusing: '', institutional: '', referencing: '', functioning: '' };
 
       // 체크 표시 초기화
+      setCheckVisible(document.getElementById('checkEduWord'), false);
       setCheckVisible(document.getElementById('checkConfusing'), false);
       setCheckVisible(document.getElementById('checkInstitutional'), false);
       setCheckVisible(document.getElementById('checkReferencing'), false);
       setCheckVisible(document.getElementById('checkFunctioning'), false);
 
       // 드롭다운 옵션 채우기
-      populateDropdownFromCache('refDropdown', 'colP', '참조 분과 선택', false);
+      populateDropdownFromCache('refDropdown', 'col_ref_cat1', '참조 분과 선택', false);
       // refCat1/refCat2는 계층적 필터링으로 아래에서 별도 처리
       document.getElementById('refCat1Dropdown').innerHTML = '<option value="" disabled selected>하위 영역 선택</option>';
       document.getElementById('refCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
@@ -3657,7 +3663,7 @@
       document.getElementById('commonCat2Dropdown').innerHTML = '<option value="" disabled>참조 이론 선택</option><option value="상식" selected>상식</option>';
       syncDropupTrigger('commonCat1Dropdown');
       syncDropupTrigger('commonCat2Dropdown');
-      populateDropdownFromCache('funcDropdown', 'colR', '결과 혹은 기능 선택', true);
+      populateDropdownFromCache('funcDropdown', 'colS', '결과 혹은 기능 선택', true);
 
       // ── 저장된 데이터가 있으면 라디오/드롭다운 복원 + 체크 표시 ──
       // 모든 라디오 wasChecked 초기화
@@ -3669,6 +3675,9 @@
       // Section 1: L열(confusing radio text), M열(textarea)
       if (d.colL && String(d.colL).trim()) {
         var colLVal = String(d.colL).trim();
+        // 이전 값 → 새 값 호환
+        if (colLVal === '교육=교육학' || colLVal === '교육≈교육학') colLVal = '교육적≈교육학적';
+        if (colLVal === '교육≠교육학') colLVal = '교육적≠교육학적';
         document.querySelectorAll('input[name="confusingRadio"]').forEach(function(r) {
           if (r.value === colLVal) { r.checked = true; r.dataset.wasChecked = 'true'; }
         });
@@ -3676,67 +3685,73 @@
         setCheckVisible(document.getElementById('checkConfusing'), true);
         savedSnapshots.confusing = d.colM || '';
       }
-      // Section 2: N열(institutional dropdown value), O열(textarea)
-      if (d.colN && String(d.colN).trim()) {
-        var colNVal = String(d.colN).trim();
-        // 드롭다운 값으로 어느 라디오인지 판별
-        if (colNVal === '학교 사태' || colNVal === '학교외 기관 사태') {
-          document.getElementById('radioInstBasis').checked = true; document.getElementById('radioInstBasis').dataset.wasChecked = 'true';
-          document.getElementById('instBasisDropdownGroup').style.display = '';
-          document.getElementById('instNoneDropdownGroup').style.display = 'none';
-          setDropdownValue('instBasisDropdown', colNVal);
-        } else if (colNVal === '제도 배제' || colNVal.indexOf('제도 포괄') === 0) {
-          document.getElementById('radioInstNone').checked = true; document.getElementById('radioInstNone').dataset.wasChecked = 'true';
-          document.getElementById('instNoneDropdownGroup').style.display = '';
-          document.getElementById('instBasisDropdownGroup').style.display = 'none';
-          setDropdownValue('instNoneDropdown', colNVal);
-        }
-        document.getElementById('institutionalTextField').value = d.colO || '';
-        setCheckVisible(document.getElementById('checkInstitutional'), true);
-        savedSnapshots.institutional = d.colO || '';
+      // Section eduword: O열, 제목은 H열(colG) category에서 동적 표시
+      var eduTitleEl = document.getElementById('eduwordTitleText');
+      if (eduTitleEl) {
+        var catVal = String(d.colG || '').trim();
+        eduTitleEl.textContent = catVal ? '제시된 "' + catVal + '"' : '제시된 "교육적 00"';
       }
-      // Section 3: P열(referencing), Q열(textarea)
-      if (d.colP && String(d.colP).trim()) {
-        var colPVal = String(d.colP).trim();
-        if (colPVal === '상식') {
+      if (d.colN && String(d.colN).trim()) {
+        document.getElementById('eduwordTextField').value = d.colN || '';
+        setCheckVisible(document.getElementById('checkEduWord'), true);
+        savedSnapshots.eduword = d.colN || '';
+      }
+      // Section 2: P열([교육적] 개념 有/無), Q열(textarea)
+      if (d.colO && String(d.colO).trim()) {
+        var colOVal = String(d.colO).trim();
+        // 이전 형식 호환
+        if (colOVal === "'교육적' 개념 有") colOVal = "[교육적] 개념 有";
+        if (colOVal === "'교육적' 개념 無") colOVal = "[교육적] 개념 無";
+        if (colOVal === "[교육적] 개념 有") {
+          document.getElementById('radioInstBasis').checked = true; document.getElementById('radioInstBasis').dataset.wasChecked = 'true';
+        } else if (colOVal === "[교육적] 개념 無") {
+          document.getElementById('radioInstNone').checked = true; document.getElementById('radioInstNone').dataset.wasChecked = 'true';
+        }
+        document.getElementById('institutionalTextField').value = d.colP || '';
+        setCheckVisible(document.getElementById('checkInstitutional'), true);
+        savedSnapshots.institutional = d.colP || '';
+      }
+      // Section 3: R열(referencing 상식/분과학문), U열(textarea)
+      if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
+        var refVal = String(d.col_ref_cat1).trim();
+        if (refVal === '상식') {
           document.getElementById('radioRefCommon').checked = true; document.getElementById('radioRefCommon').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = 'none';
           document.getElementById('refCatRow').style.display = 'none';
           document.getElementById('commonCatRow').style.display = 'flex';
-          // Restore commonCat1/2 values (default to 상식)
-          setDropdownValue('commonCat1Dropdown', d.col_ref_cat1 || '상식');
-          setDropdownValue('commonCat2Dropdown', d.col_ref_cat2 || '상식');
+          setDropdownValue('commonCat1Dropdown', d.col_ref_cat2 || '상식');
+          setDropdownValue('commonCat2Dropdown', d.colQ || '상식');
           syncDropupTrigger('commonCat1Dropdown');
           syncDropupTrigger('commonCat2Dropdown');
         } else {
           document.getElementById('radioRefAcademic').checked = true; document.getElementById('radioRefAcademic').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = '';
-          setDropdownValue('refDropdown', colPVal);
+          setDropdownValue('refDropdown', refVal);
           document.getElementById('commonCatRow').style.display = 'none';
         }
-        document.getElementById('referencingTextField').value = d.colQ || '';
+        document.getElementById('referencingTextField').value = d.colR || '';
         setCheckVisible(document.getElementById('checkReferencing'), true);
-        savedSnapshots.referencing = d.colQ || '';
-        // cat1/cat2 드롭다운 복원 (계층적 필터링)
-        if (colPVal !== '상식') {
+        savedSnapshots.referencing = d.colR || '';
+        // cat1(하위분야)/cat2(이론) 드롭다운 복원
+        if (refVal !== '상식') {
           document.getElementById('refCatRow').style.display = 'flex';
-          populateRefCat1Filtered(colPVal);
-          if (d.col_ref_cat1) {
-            setDropdownValue('refCat1Dropdown', d.col_ref_cat1);
-            populateRefCat2Filtered(d.col_ref_cat1);
+          populateRefCat1Filtered(refVal);
+          if (d.col_ref_cat2) {
+            setDropdownValue('refCat1Dropdown', d.col_ref_cat2);
+            populateRefCat2Filtered(d.col_ref_cat2);
           }
-          if (d.col_ref_cat2) setDropdownValue('refCat2Dropdown', d.col_ref_cat2);
+          if (d.colQ) setDropdownValue('refCat2Dropdown', d.colQ);
         }
       }
-      // Section 4: R열(functioning dropdown value), S열(textarea)
-      if (d.colR && String(d.colR).trim()) {
-        var colRVal = String(d.colR).trim();
+      // Section 4: V열(functioning dropdown), W열(textarea)
+      if (d.colS && String(d.colS).trim()) {
+        var colSVal = String(d.colS).trim();
         document.getElementById('radioFunc').checked = true; document.getElementById('radioFunc').dataset.wasChecked = 'true';
         document.getElementById('funcDropdownGroup').style.display = '';
-        setDropdownValue('funcDropdown', colRVal);
-        document.getElementById('functioningTextField').value = d.colS || '';
+        setDropdownValue('funcDropdown', colSVal);
+        document.getElementById('functioningTextField').value = d.col_func_reason || '';
         setCheckVisible(document.getElementById('checkFunctioning'), true);
-        savedSnapshots.functioning = d.colS || '';
+        savedSnapshots.functioning = d.col_func_reason || '';
       }
 
       // PDF placeholder 복원
@@ -4222,7 +4237,7 @@
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 23, value: newVal })
+          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 24, value: newVal })
         }).then(function(r) { return r.json(); }).then(function(res) {
           if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
         }).catch(function() {
@@ -4449,30 +4464,37 @@
           reasonsHtml += '</div>';
         }
 
-        // Section 2: 제도 관계
+        // Section eduword: 제시된 교육적 00
         if (d.colN && String(d.colN).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 제도 관계: ' + escapeHtml(d.colN) + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colO || '') + '</div>';
+          reasonsHtml += '<div class="print-reason-title">* 제시된 교육적 00: ' + escapeHtml(d.colN) + '</div>';
           reasonsHtml += '</div>';
         }
 
-        // Section 3: 참조 영역 (Q열 - R열 - S열)
-        if (d.colP && String(d.colP).trim()) {
-          var refParts = [escapeHtml(d.colP)];
-          if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) refParts.push(escapeHtml(d.col_ref_cat1));
+        // Section 2: 개념 有/無
+        if (d.colO && String(d.colO).trim()) {
+          reasonsHtml += '<div class="print-reason-block">';
+          reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
+          reasonsHtml += '</div>';
+        }
+
+        // Section 3: 참조 영역 (R열 - S열 - T열)
+        if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
+          var refParts = [escapeHtml(d.col_ref_cat1)];
           if (d.col_ref_cat2 && String(d.col_ref_cat2).trim()) refParts.push(escapeHtml(d.col_ref_cat2));
+          if (d.colQ && String(d.colQ).trim()) refParts.push(escapeHtml(d.colQ));
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + refParts.join(' - ') + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colQ || '') + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colR || '') + '</div>';
           reasonsHtml += '</div>';
         }
 
         // Section 4: 기대 결과/기능
-        if (d.colR && String(d.colR).trim()) {
+        if (d.colS && String(d.colS).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colR) + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colS || '') + '</div>';
+          reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colS) + '</div>';
+          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason || '') + '</div>';
           reasonsHtml += '</div>';
         }
 
@@ -4496,9 +4518,9 @@
       { bg: '#e3f2fd', active: '#bbdefb', color: '#1565c0' },  // referencing
       { bg: '#e8f5e9', active: '#c8e6c9', color: '#2e7d32' }   // functioning
     ];
-    var memoColIndices = [35, 36, 37, 38]; // 1-based: AI=35, AJ=36, AK=37, AL=38
+    var memoColIndices = [37, 38, 39, 40]; // 1-based: AK=37, AL=38, AM=39, AN=40
     var memoCacheKeys = ['col_memo_confusing', 'col_memo_institutional', 'col_memo_referencing', 'col_memo_functioning'];
-    var memoTabLabels = ['교육학적?', '대상 영역?', '참조 분야?', '기대 결과 혹은 기능?'];
+    var memoTabLabels = ['교육학적?', '개념?', '참조 분야?', '기대 기능?'];
 
     function toggleMemoMode() {
       isMemoMode = !isMemoMode;
@@ -5314,6 +5336,8 @@
           if (tab === 'spectrum') buildSankey();
           else if (tab === 't1') buildTree();
           else if (tab === 't2') buildTree2();
+          // Auto fit-to-view after build
+          setTimeout(function() { vizFitToView(tab); }, 50);
         }, 100);
       }
     }
@@ -5337,7 +5361,32 @@
       vizApplyTransform(tab);
     }
     function vizZoomReset(tab) {
-      vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 };
+      vizFitToView(tab);
+    }
+    function vizFitToView(tab) {
+      var panelName = {spectrum:'Spectrum',t1:'T1',t2:'T2'}[tab];
+      var container = document.getElementById('vizPanContainer' + panelName);
+      var wrap = document.getElementById('vizWrap' + panelName);
+      if (!container || !wrap) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return; }
+      var svg = wrap.querySelector('svg');
+      if (!svg) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return; }
+      var svgW = parseFloat(svg.getAttribute('width')) || svg.getBoundingClientRect().width;
+      var svgH = parseFloat(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
+      var containerW = container.clientWidth;
+      var containerH = container.clientHeight;
+      if (svgW <= 0 || svgH <= 0 || containerW <= 0 || containerH <= 0) {
+        vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return;
+      }
+      var scaleX = containerW / svgW;
+      var scaleY = containerH / svgH;
+      var fitScale = Math.min(scaleX, scaleY, 1); // 1 이하로만 축소, 확대는 하지 않음
+      fitScale = Math.max(0.1, fitScale); // 최소 0.1
+      // Center the SVG
+      var scaledW = svgW * fitScale;
+      var scaledH = svgH * fitScale;
+      var panX = (containerW - scaledW) / 2;
+      var panY = Math.max(0, (containerH - scaledH) / 2);
+      vizZoomState[tab] = { scale: fitScale, panX: panX, panY: panY };
       vizApplyTransform(tab);
     }
     // Pan by drag
@@ -5416,65 +5465,81 @@
         return;
       }
 
-      // Build flow data: 8 levels
+      // Build flow data: 9 levels
       // L0: "교육적"? (root)
-      // L1: colL (혼동 여부)
-      // L2: colN (제도와의 관계)
-      // L3: 상식/연접학문 구분 (상식이면 "상식", 아니면 "연접학문")
-      // L4: colP (연접학문 상세)
-      // L5: col_ref_cat1 (분야)
-      // L6: col_ref_cat2 (이론)
-      // L7: colR (결과/기능)
+      // L1: H열(colG) = 교육 어휘 (category)
+      // L2: M열(colL) = 혼동 여부
+      // L3: P열(colO) = 개념 有/無
+      // L4: R열 참조 구분 (상식/연접학문) ─┐
+      // L5: S열 분야                       ├ 참조 영역
+      // L6: T열 이론                       ─┘
+      // L7: V열(colS) = '교육적'?
+      // L8: X열(colJ) = '교육적 00'?
 
       var levels = [
         { name: '출발', nodes: {} },
+        { name: '교육 어휘', nodes: {} },
         { name: '혼동 여부', nodes: {} },
-        { name: '제도와의 관계', nodes: {} },
+        { name: '개념 有/無', nodes: {} },
         { name: '참조 구분', nodes: {} },
-        { name: '연접학문', nodes: {} },
         { name: '분야', nodes: {} },
         { name: '이론', nodes: {} },
-        { name: '결과/기능', nodes: {} }
+        { name: "'교육적'?", nodes: {} },
+        { name: "'교육적 00'?", nodes: {} }
       ];
 
-      var flows = [{}, {}, {}, {}, {}, {}, {}];
+      var flows = [{}, {}, {}, {}, {}, {}, {}, {}];
 
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         var l0 = '교육적?';
-        var rawL1 = String(r.colL || '').trim() || '(미분류)';
-        var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
-        var l2 = String(r.colN || '').trim() || '(미분류)';
-        var l7 = String(r.colR || '').trim() || '(미분류)';
 
-        // Determine 상식/연접학문 구분
-        var rawColP = String(r.colP || '').trim();
-        var l3 = (rawColP === '상식') ? '상식' : '연접학문';
+        // L1: H열 category
+        var l1 = String(r.colG || '').trim() || '(미분류)';
 
-        // Split + values for levels 4,5,6
-        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
+        // L2: M열 혼동 여부
+        var rawL2 = String(r.colL || '').trim() || '(미분류)';
+        var l2 = (rawL2 === '교육≠교육학' || rawL2 === '교육적≠교육학적') ? '교육적' : (rawL2 === '교육=교육학' || rawL2 === '교육≈교육학' || rawL2 === '교육적≈교육학적') ? '교육(학)적' : rawL2;
+
+        // L3: P열 개념 有/無
+        var rawL3 = String(r.colO || '').trim() || '(미분류)';
+        var l3 = rawL3 === "'교육적' 개념 有" ? "[교육적] 개념 有" : rawL3 === "'교육적' 개념 無" ? "[교육적] 개념 無" : rawL3;
+
+        // L7: V열 결과/기능
+        var l7 = String(r.colS || '').trim() || '(미분류)';
+
+        // L8: X열 meaning
+        var l8 = String(r.colJ || '').trim() || '(미분류)';
+
+        // Split + values for levels 4,5,6 (R열, S열, T열)
+        var triplets = splitPlusTriplets(r.col_ref_cat1, r.col_ref_cat2, r.colQ);
 
         levels[0].nodes[l0] = (levels[0].nodes[l0] || 0) + 1;
         levels[1].nodes[l1] = (levels[1].nodes[l1] || 0) + 1;
         levels[2].nodes[l2] = (levels[2].nodes[l2] || 0) + 1;
         levels[3].nodes[l3] = (levels[3].nodes[l3] || 0) + 1;
         levels[7].nodes[l7] = (levels[7].nodes[l7] || 0) + 1;
+        levels[8].nodes[l8] = (levels[8].nodes[l8] || 0) + 1;
 
         var key01 = l0 + '→' + l1; flows[0][key01] = (flows[0][key01] || 0) + 1;
         var key12 = l1 + '→' + l2; flows[1][key12] = (flows[1][key12] || 0) + 1;
         var key23 = l2 + '→' + l3; flows[2][key23] = (flows[2][key23] || 0) + 1;
 
         for (var ti = 0; ti < triplets.length; ti++) {
-          var l4 = triplets[ti].l3, l5 = triplets[ti].l4, l6 = triplets[ti].l5;
+          var l4 = triplets[ti].l3; // R열 (참조 분과/상식)
+          var l5 = triplets[ti].l4; // S열 (분야)
+          var l6 = triplets[ti].l5; // T열 (이론)
           levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
-          levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
-          levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
 
           var key34 = l3 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;
+
+          levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
+          levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
           var key45 = l4 + '→' + l5; flows[4][key45] = (flows[4][key45] || 0) + 1;
           var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
           var key67 = l6 + '→' + l7; flows[6][key67] = (flows[6][key67] || 0) + 1;
         }
+        var key78 = l7 + '→' + l8; flows[7][key78] = (flows[7][key78] || 0) + 1;
       }
 
       // Convert nodes to sorted arrays — sort by count desc initially
@@ -5519,23 +5584,23 @@
         });
       }
 
-      // Custom order for 제도와의 관계 (level 2)
-      var instOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄(학교태 대상)': 3, '제도 포괄(일반 대상)': 4 };
-      levelArrays[2].sort(function(a, b) {
+      // Custom order for 개념 有/無 (level 3)
+      var instOrder = { "[교육적] 개념 有": 0, "[교육적] 개념 無": 1 };
+      levelArrays[3].sort(function(a, b) {
         var oa = instOrder[a.label] !== undefined ? instOrder[a.label] : 99;
         var ob = instOrder[b.label] !== undefined ? instOrder[b.label] : 99;
         return oa - ob;
       });
 
-      // Custom order for 참조 구분 (level 3): 연접학문 위, 상식 아래
-      levelArrays[3].sort(function(a, b) {
+      // Custom order for 참조 구분 (level 4): 연접학문 위, 상식 아래
+      levelArrays[4].sort(function(a, b) {
         if (a.label === '상식') return 1;
         if (b.label === '상식') return -1;
         return b.count - a.count;
       });
 
-      // Re-run barycenter for levels 3+ after custom level 2 & 3 order
-      for (var li = 3; li < levelArrays.length; li++) {
+      // Re-run barycenter for levels 4+ after custom level 3 & 4 order
+      for (var li = 4; li < levelArrays.length; li++) {
         var prevNodes = levelArrays[li - 1];
         var prevPosMap = {};
         for (var pi = 0; pi < prevNodes.length; pi++) prevPosMap[prevNodes[pi].label] = pi;
@@ -5569,8 +5634,8 @@
       var nodeW = 18;
       var nodePadding = 8;
       var leftMargin = 20;
-      var rightMargin = 160; // extra space for 결과/기능 labels (2-line)
-      var svgW = 1700;
+      var rightMargin = 160; // extra space for '교육적 00'? labels (2-line)
+      var svgW = 1900;
       var drawW = svgW - leftMargin - rightMargin;
       var levelSpacing = drawW / (levelArrays.length - 1);
       var minNodeH = 20;
@@ -5580,7 +5645,7 @@
 
       // Calculate node heights and positions
       var nodePositions = [];
-      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#D4A76A', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#FF9845', '#F6BD16', '#D4A76A', '#E86452', '#9270CA', '#6DC8EC', '#45B7D1'];
 
       // Generate slightly varied colors for nodes within same level
       function variantColor(baseHex, index, total) {
@@ -5643,8 +5708,8 @@
       var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
       svg.appendChild(defs);
 
-      // Level headers — with "참조 영역" group bracket for L3~L6
-      var headerLabels = ['', '혼동 여부', '제도와의 관계', '참조 구분', '연접학문', '분야', '이론', '결과/기능'];
+      // Level headers — with "참조 영역" group bracket for L4~L7
+      var headerLabels = ['', '교육 어휘', '혼동 여부', '개념 有/無', '참조 분과', '분야', '이론', "'교육적'?", "'교육적 00'?"];
       for (var li = 0; li < levelArrays.length; li++) {
         if (li === 0) continue; // L0 has text inside bar, no header
         var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -5658,8 +5723,8 @@
         svg.appendChild(txt);
       }
 
-      // Draw "참조 영역" group bracket above L3(참조구분), L4(연접학문), L5(분야), L6(이론)
-      var grpX1 = leftMargin + 3 * levelSpacing - 10;
+      // Draw "참조 영역" group bracket above L4(참조분과), L5(분야), L6(이론)
+      var grpX1 = leftMargin + 4 * levelSpacing - 10;
       var grpX2 = leftMargin + 6 * levelSpacing + nodeW + 10;
       var grpY = topMargin - 38;
       // Bracket line
@@ -5805,6 +5870,8 @@
         for (var ni = 0; ni < nodePositions[li].length; ni++) {
           var n = nodePositions[li][ni];
           var thisW = n.w || nodeW;
+          // L5(분야), L6(이론)에서 "상식" 노드: 바를 옅게, 라벨/숫자 숨김
+          var isSangsikFaded = ((li === 5 || li === 6) && n.label === '상식');
           var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           rect.setAttribute('x', n.x);
           rect.setAttribute('y', n.y);
@@ -5815,16 +5882,17 @@
           rect.setAttribute('ry', '3');
           rect.style.cursor = 'pointer';
 
-          (function(r, nd) {
+          (function(r, nd, levelIdx) {
             r.addEventListener('mouseenter', function(e) {
               r.setAttribute('fill-opacity', '0.8');
-              showSankeyTooltip(e, nd.label + ': ' + nd.count + '건');
+              var tip = (levelIdx === 8) ? nd.label : nd.label + ': ' + nd.count + '건';
+              showSankeyTooltip(e, tip);
             });
             r.addEventListener('mouseleave', function() {
               r.setAttribute('fill-opacity', '1');
               hideSankeyTooltip();
             });
-          })(rect, n);
+          })(rect, n, li);
 
           svg.appendChild(rect);
 
@@ -5878,7 +5946,7 @@
           if (li === 0) {
             // L0 label already drawn inside the bar above
           } else if (li === levelArrays.length - 1) {
-            // Last level (결과/기능): show full label in up to 2 lines, right side
+            // Last level ('교육적 00'?): show full label in up to 2 lines, right side
             var lblX = n.x + thisW + 6;
             var fullLabel = n.label;
             if (fullLabel.length <= 12) {
@@ -5932,7 +6000,7 @@
             lbl.setAttribute('y', n.y + n.h / 2 + 4);
             lbl.setAttribute('text-anchor', 'end');
             lbl.setAttribute('font-size', '11');
-            lbl.setAttribute('fill', '#333');
+            lbl.setAttribute('fill', isSangsikFaded ? '#aaa' : '#333');
             lbl.setAttribute('pointer-events', 'none');
             if (li === 1) lbl.setAttribute('font-weight', '700');
             var displayLabel = n.label;
@@ -5990,28 +6058,36 @@
       var root = { name: '교육적?', count: rows.length, children: {} };
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var rawL1 = String(r.colL || '').trim() || '(미분류)';
-        var l1 = rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
-        var l2 = String(r.colN || '').trim() || '(미분류)';
-        var l6 = String(r.colR || '').trim() || '(미분류)';
+        // L1: H열 교육 어휘
+        var l1 = String(r.colG || '').trim() || '(미분류)';
+        // L2: M열 혼동 여부
+        var rawL2 = String(r.colL || '').trim() || '(미분류)';
+        var l2 = (rawL2 === '교육≠교육학' || rawL2 === '교육적≠교육학적') ? '교육적' : (rawL2 === '교육=교육학' || rawL2 === '교육≈교육학' || rawL2 === '교육적≈교육학적') ? '교육(학)적' : rawL2;
+        // L3: P열 개념 有/無
+        var rawL3 = String(r.colO || '').trim() || '(미분류)';
+        var l3 = rawL3 === "'교육적' 개념 有" ? "[교육적] 개념 有" : rawL3 === "'교육적' 개념 無" ? "[교육적] 개념 無" : rawL3;
+        // L7: V열 결과/기능
+        var l7 = String(r.colS || '').trim() || '(미분류)';
+        // L8: X열 meaning
+        var l8 = String(r.colJ || '').trim() || '(미분류)';
 
-        // Split + values for levels 3,4,5
-        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
+        var triplets = splitPlusTriplets(r.col_ref_cat1, r.col_ref_cat2, r.colQ);
 
-        if (!root.children[l1]) root.children[l1] = { name: l1, count: 0, children: {} };
-        root.children[l1].count++;
-        var n1 = root.children[l1];
+        // 순서: 혼동여부(l2) → 개념有/無(l3) → 교육어휘(l1)
+        if (!root.children[l2]) root.children[l2] = { name: l2, count: 0, children: {} };
+        root.children[l2].count++;
+        var n1 = root.children[l2];
 
-        if (!n1.children[l2]) n1.children[l2] = { name: l2, count: 0, children: {} };
-        n1.children[l2].count++;
-        var n2 = n1.children[l2];
+        if (!n1.children[l3]) n1.children[l3] = { name: l3, count: 0, children: {} };
+        n1.children[l3].count++;
+        var n2 = n1.children[l3];
+
+        if (!n2.children[l1]) n2.children[l1] = { name: l1, count: 0, children: {} };
+        n2.children[l1].count++;
+        var n3 = n2.children[l1];
 
         for (var ti = 0; ti < triplets.length; ti++) {
-          var l3 = triplets[ti].l3, l4 = triplets[ti].l4, l5 = triplets[ti].l5;
-
-          if (!n2.children[l3]) n2.children[l3] = { name: l3, count: 0, children: {} };
-          n2.children[l3].count++;
-          var n3 = n2.children[l3];
+          var l4 = triplets[ti].l3, l5 = triplets[ti].l4, l6 = triplets[ti].l5;
 
           if (!n3.children[l4]) n3.children[l4] = { name: l4, count: 0, children: {} };
           n3.children[l4].count++;
@@ -6023,6 +6099,14 @@
 
           if (!n5.children[l6]) n5.children[l6] = { name: l6, count: 0, children: {} };
           n5.children[l6].count++;
+          var n6 = n5.children[l6];
+
+          if (!n6.children[l7]) n6.children[l7] = { name: l7, count: 0, children: {} };
+          n6.children[l7].count++;
+          var n7 = n6.children[l7];
+
+          if (!n7.children[l8]) n7.children[l8] = { name: l8, count: 0, children: {} };
+          n7.children[l8].count++;
         }
       }
 
@@ -6040,9 +6124,9 @@
       }
       root.childArr = toArray(root);
 
-      // Level labels & colors
-      var levelLabels = ['출발', '혼동 여부', '제도와의 관계', '연접학문', '분야', '이론', '결과/기능'];
-      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+      // Level labels & colors (Tree: +meaning at bottom)
+      var levelLabels = ['출발', '혼동 여부', '개념 有/無', '교육 어휘', '참조 분과', '분야', '이론', '결과/기능', 'Meaning'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#45B7D1', '#E86452', '#9270CA', '#6DC8EC', '#FF9845', '#45B7D1'];
 
       // Top-to-bottom layout
       function countLeaves(node) {
@@ -6059,7 +6143,7 @@
       var svgPadLeft = 20;
       var nodeR = 6;
       var svgW = svgPadLeft + totalLeaves * colW + 40;
-      var svgH = svgPadTop + 7 * levelH + 60;
+      var svgH = svgPadTop + 8 * levelH + 60;
 
       // Assign x positions: each leaf gets a column, parents center over children
       function layoutNode(node, depth, xStart) {
@@ -6202,7 +6286,7 @@
         hoverRect.setAttribute('height', r * 2 + 30);
         hoverRect.setAttribute('fill', 'transparent');
         hoverRect.setAttribute('cursor', 'pointer');
-        hoverRect.setAttribute('data-tip', node.name + ' (' + node.count + '건)');
+        hoverRect.setAttribute('data-tip', depth === 8 ? node.name : node.name + ' (' + node.count + '건)');
         hoverRect.addEventListener('mousemove', function(e) {
           showTreeTooltip(e, this.getAttribute('data-tip'));
         });
@@ -6262,86 +6346,84 @@
         return;
       }
 
-      // Level labels & colors
-      var levelLabels = ['출발', '혼동 여부', '제도와의 관계', '연접학문', '분야', '이론', '결과/기능'];
-      var levelColors = ['#5B8FF9', '#5AD8A6', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845'];
+      // Level labels & colors (Tree2: 혼동→교육어휘→개념 + meaning)
+      var levelLabels = ['출발', '혼동 여부', '교육 어휘', '개념 有/無', '참조 분과', '분야', '이론', '결과/기능', 'Meaning'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#45B7D1', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845', '#45B7D1'];
 
       // Step 1: Collect unique nodes per level and edges between consecutive levels
-      var levelNodes = []; // levelNodes[i] = { name: { count, edges_from: {}, edges_to: {} } }
-      for (var li = 0; li < 7; li++) levelNodes.push({});
+      var levelNodes = [];
+      for (var li = 0; li < 9; li++) levelNodes.push({});
 
       // Root node
       levelNodes[0]['교육적?'] = { count: rows.length };
 
-      // Extract all data values per level per row
-      function getVal(r, level) {
-        switch(level) {
-          case 0: return '교육적?';
-          case 1:
-            var rawL1 = String(r.colL || '').trim() || '(미분류)';
-            return rawL1 === '교육≠교육학' ? '교육적' : rawL1 === '교육=교육학' ? '교육(학)적' : rawL1;
-          case 2: return String(r.colN || '').trim() || '(미분류)';
-          case 3: return String(r.colP || '').trim() || '(미분류)';
-          case 4: return String(r.col_ref_cat1 || '').trim() || '(없음)';
-          case 5: return String(r.col_ref_cat2 || '').trim() || '(없음)';
-          case 6: return String(r.colR || '').trim() || '(미분류)';
-          default: return '';
-        }
-      }
-
       // Collect nodes and edges
-      // edges[level] = { "fromName→toName": count }
       var edges = [];
-      for (var li = 0; li < 6; li++) edges.push({});
+      for (var li = 0; li < 8; li++) edges.push({});
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var l0 = getVal(r, 0);
-        var l1 = getVal(r, 1);
-        var l2 = getVal(r, 2);
-        var l6 = getVal(r, 6);
+        var l0 = '교육적?';
+        // L1: H열 교육 어휘
+        var l1 = String(r.colG || '').trim() || '(미분류)';
+        // L2: M열 혼동 여부
+        var rawL2 = String(r.colL || '').trim() || '(미분류)';
+        var l2 = (rawL2 === '교육≠교육학' || rawL2 === '교육적≠교육학적') ? '교육적' : (rawL2 === '교육=교육학' || rawL2 === '교육≈교육학' || rawL2 === '교육적≈교육학적') ? '교육(학)적' : rawL2;
+        // L3: P열 개념 有/無
+        var rawL3 = String(r.colO || '').trim() || '(미분류)';
+        var l3 = rawL3 === "'교육적' 개념 有" ? "[교육적] 개념 有" : rawL3 === "'교육적' 개념 無" ? "[교육적] 개념 無" : rawL3;
+        // L7: V열 결과/기능
+        var l7 = String(r.colS || '').trim() || '(미분류)';
+        // L8: X열 meaning
+        var l8 = String(r.colJ || '').trim() || '(미분류)';
 
-        // Count nodes for levels 1,2,6 (L0 is pre-set above)
-        if (!levelNodes[1][l1]) levelNodes[1][l1] = { count: 0 }; levelNodes[1][l1].count++;
-        if (!levelNodes[2][l2]) levelNodes[2][l2] = { count: 0 }; levelNodes[2][l2].count++;
-        if (!levelNodes[6][l6]) levelNodes[6][l6] = { count: 0 }; levelNodes[6][l6].count++;
+        // 순서: 혼동여부(l2) → 교육어휘(l1) → 개념有/無(l3) → 참조...→결과/기능→meaning
+        if (!levelNodes[1][l2]) levelNodes[1][l2] = { count: 0 }; levelNodes[1][l2].count++;
+        if (!levelNodes[2][l1]) levelNodes[2][l1] = { count: 0 }; levelNodes[2][l1].count++;
+        if (!levelNodes[3][l3]) levelNodes[3][l3] = { count: 0 }; levelNodes[3][l3].count++;
+        if (!levelNodes[7][l7]) levelNodes[7][l7] = { count: 0 }; levelNodes[7][l7].count++;
+        if (!levelNodes[8][l8]) levelNodes[8][l8] = { count: 0 }; levelNodes[8][l8].count++;
 
-        // Edges for levels 0→1, 1→2
-        var key01 = l0 + '→' + l1;
-        if (!edges[0][key01]) edges[0][key01] = { from: l0, to: l1, count: 0 }; edges[0][key01].count++;
-        var key12 = l1 + '→' + l2;
-        if (!edges[1][key12]) edges[1][key12] = { from: l1, to: l2, count: 0 }; edges[1][key12].count++;
+        // Edges: 0→1(혼동), 1(혼동)→2(교육어휘), 2(교육어휘)→3(개념)
+        var key01 = l0 + '→' + l2;
+        if (!edges[0][key01]) edges[0][key01] = { from: l0, to: l2, count: 0 }; edges[0][key01].count++;
+        var key12 = l2 + '→' + l1;
+        if (!edges[1][key12]) edges[1][key12] = { from: l2, to: l1, count: 0 }; edges[1][key12].count++;
+        var key23 = l1 + '→' + l3;
+        if (!edges[2][key23]) edges[2][key23] = { from: l1, to: l3, count: 0 }; edges[2][key23].count++;
 
-        // Split + values for levels 3,4,5
-        var triplets = splitPlusTriplets(r.colP, r.col_ref_cat1, r.col_ref_cat2);
+        // Split + values for levels 4,5,6
+        var triplets = splitPlusTriplets(r.col_ref_cat1, r.col_ref_cat2, r.colQ);
         for (var ti = 0; ti < triplets.length; ti++) {
-          var l3 = triplets[ti].l3, l4 = triplets[ti].l4, l5 = triplets[ti].l5;
-          if (!levelNodes[3][l3]) levelNodes[3][l3] = { count: 0 }; levelNodes[3][l3].count++;
+          var l4 = triplets[ti].l3, l5 = triplets[ti].l4, l6 = triplets[ti].l5;
           if (!levelNodes[4][l4]) levelNodes[4][l4] = { count: 0 }; levelNodes[4][l4].count++;
           if (!levelNodes[5][l5]) levelNodes[5][l5] = { count: 0 }; levelNodes[5][l5].count++;
+          if (!levelNodes[6][l6]) levelNodes[6][l6] = { count: 0 }; levelNodes[6][l6].count++;
 
-          var key23 = l2 + '→' + l3;
-          if (!edges[2][key23]) edges[2][key23] = { from: l2, to: l3, count: 0 }; edges[2][key23].count++;
           var key34 = l3 + '→' + l4;
           if (!edges[3][key34]) edges[3][key34] = { from: l3, to: l4, count: 0 }; edges[3][key34].count++;
           var key45 = l4 + '→' + l5;
           if (!edges[4][key45]) edges[4][key45] = { from: l4, to: l5, count: 0 }; edges[4][key45].count++;
           var key56 = l5 + '→' + l6;
           if (!edges[5][key56]) edges[5][key56] = { from: l5, to: l6, count: 0 }; edges[5][key56].count++;
+          var key67 = l6 + '→' + l7;
+          if (!edges[6][key67]) edges[6][key67] = { from: l6, to: l7, count: 0 }; edges[6][key67].count++;
         }
+        var key78 = l7 + '→' + l8;
+        if (!edges[7][key78]) edges[7][key78] = { from: l7, to: l8, count: 0 }; edges[7][key78].count++;
       }
 
       // Step 2: Convert to sorted arrays per level (count desc)
       var levelArr = [];
-      for (var li = 0; li < 7; li++) {
+      for (var li = 0; li < 9; li++) {
         var arr = [];
         var keys = Object.keys(levelNodes[li]);
         keys.sort(function(a, b) { return levelNodes[li][b].count - levelNodes[li][a].count; });
         for (var k = 0; k < keys.length; k++) {
           arr.push({ name: keys[k], count: levelNodes[li][keys[k]].count });
         }
-        // Apply custom order for level 2 (제도와의 관계)
-        if (li === 2) {
-          var customOrder = { '학교 사태': 0, '학교외 기관 사태': 1, '제도 배제': 2, '제도 포괄(학교태 대상)': 3, '제도 포괄(일반 대상)': 4 };
+        // Apply custom order for level 3 (개념 有/無)
+        if (li === 3) {
+          var customOrder = { "[교육적] 개념 有": 0, "[교육적] 개념 無": 1 };
           arr.sort(function(a, b) {
             var oa = customOrder.hasOwnProperty(a.name) ? customOrder[a.name] : 999;
             var ob = customOrder.hasOwnProperty(b.name) ? customOrder[b.name] : 999;
@@ -6354,7 +6436,7 @@
 
       // Barycenter reordering for levels 1, 3, 4, 5, 6 to minimize crossings
       function barycenterSort(levelIdx) {
-        if (levelIdx <= 0 || levelIdx >= 7) return;
+        if (levelIdx <= 0 || levelIdx >= 9) return;
         var prevArr = levelArr[levelIdx - 1];
         var curArr = levelArr[levelIdx];
         // Build position lookup for previous level
@@ -6381,9 +6463,10 @@
         });
       }
 
-      // Apply barycenter for levels 1, then skip 2 (custom order), then 3-6
+      // Apply barycenter for levels 1,2, then skip 3 (custom order), then 4-8
       barycenterSort(1);
-      for (var li = 3; li < 7; li++) barycenterSort(li);
+      barycenterSort(2);
+      for (var li = 4; li < 9; li++) barycenterSort(li);
 
       // Step 3: Layout — top-to-bottom, nodes positioned per level
       var levelH = 90;
@@ -6393,21 +6476,21 @@
 
       // Determine max nodes per level for width
       var maxNodesPerLevel = 0;
-      for (var li = 0; li < 7; li++) {
+      for (var li = 0; li < 9; li++) {
         if (levelArr[li].length > maxNodesPerLevel) maxNodesPerLevel = levelArr[li].length;
       }
       var svgW = svgPadLeft * 2 + Math.max(maxNodesPerLevel, 1) * nodeSpacing + 40;
-      var svgH = svgPadTop + 7 * levelH + 60;
+      var svgH = svgPadTop + 9 * levelH + 60;
 
       // Position nodes: each level centered horizontally
       var nodePos = []; // nodePos[level][name] = { x, y }
-      for (var li = 0; li < 7; li++) {
+      for (var li = 0; li < 9; li++) {
         nodePos.push({});
         var arr = levelArr[li];
 
-        if (li === 6 && levelArr[5].length > 0 && arr.length > 0) {
-          // 결과/기능 (level 6): 이론 (level 5)의 첫↔마지막 노드 x 범위에 균등 배치
-          var theoryArr = levelArr[5];
+        if (li === 7 && levelArr[6].length > 0 && arr.length > 0) {
+          // 교육 어휘 (level 7): 이론 (level 6)의 첫↔마지막 노드 x 범위에 균등 배치
+          var theoryArr = levelArr[6];
           var theoryTotalW = theoryArr.length * nodeSpacing;
           var theoryStartX = (svgW - theoryTotalW) / 2 + nodeSpacing / 2;
           var firstTheoryX = theoryStartX;
@@ -6472,7 +6555,7 @@
       }
 
       // Draw edges (bezier curves with varying width by count)
-      for (var li = 0; li < 6; li++) {
+      for (var li = 0; li < 8; li++) {
         var eKeys = Object.keys(edges[li]);
         var color = levelColors[li];
         for (var e = 0; e < eKeys.length; e++) {
@@ -6507,7 +6590,7 @@
       }
 
       // Draw nodes
-      for (var li = 0; li < 7; li++) {
+      for (var li = 0; li < 9; li++) {
         var arr = levelArr[li];
         for (var n = 0; n < arr.length; n++) {
           var node = arr[n];
@@ -6575,9 +6658,9 @@
           hoverRect.setAttribute('fill', 'transparent');
           hoverRect.setAttribute('cursor', 'pointer');
           // Collect incoming/outgoing edges for tooltip
-          var tipLines = [node.name + ' (' + node.count + '건)'];
-          // Incoming edges
-          if (li > 0) {
+          var tipLines = (li === 8) ? [node.name] : [node.name + ' (' + node.count + '건)'];
+          // Incoming edges (skip for Meaning level)
+          if (li > 0 && li !== 8) {
             var inEdges = edges[li - 1];
             var inKeys = Object.keys(inEdges);
             for (var ie = 0; ie < inKeys.length; ie++) {
