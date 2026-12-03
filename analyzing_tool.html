@@ -1490,7 +1490,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">AI</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1509,7 +1509,7 @@
               <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('eduword');">AI</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
@@ -1526,7 +1526,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1558,7 +1558,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">AI</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1591,7 +1591,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">AI</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1680,7 +1680,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">AI</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1986,6 +1986,10 @@
           textarea.value = field2Val;
         }
         updateSectionEmptyStates();
+        // Apply 후 Save 버튼 즉시 활성화
+        var applyBtnId = 'btnSave' + currentAiSection.charAt(0).toUpperCase() + currentAiSection.slice(1);
+        var applyBtn = document.getElementById(applyBtnId);
+        if (applyBtn) applyBtn.disabled = false;
         closeAiModal();
         return;
       }
@@ -2080,6 +2084,10 @@
       }
 
       updateSectionEmptyStates();
+      // Apply 후 Save 버튼 즉시 활성화
+      var applyBtnId2 = 'btnSave' + currentAiSection.charAt(0).toUpperCase() + currentAiSection.slice(1);
+      var applyBtn2 = document.getElementById(applyBtnId2);
+      if (applyBtn2) applyBtn2.disabled = false;
       closeAiModal();
     }
 
@@ -2254,6 +2262,16 @@
       return hasText || hasRadio;
     }
 
+    function updateSaveButtonState(section) {
+      if (!section) return;
+      var btnId = 'btnSave' + section.charAt(0).toUpperCase() + section.slice(1);
+      var btn = document.getElementById(btnId);
+      var el = getSectionEl(section);
+      if (btn && el && el.classList.contains('active')) {
+        btn.disabled = !isSectionDirty(section);
+      }
+    }
+
     function takeSnapshot(section) {
       if (!section) return;
       var tid = getTextareaId(section);
@@ -2348,7 +2366,7 @@
       el.classList.add('active');
       var btnId = 'btnSave' + section.charAt(0).toUpperCase() + section.slice(1);
       var btn = document.getElementById(btnId);
-      if (btn) btn.disabled = false;
+      if (btn) btn.disabled = !isSectionDirty(section);
       takeSnapshot(section);
       updateSectionEmptyStates();
       // 텍스트박스 높이를 PDF viewer 경계에 맞춰 즉시 조절
@@ -3095,7 +3113,7 @@
               if (allRowsCache[dataIndex]) allRowsCache[dataIndex].col_overview = textVal;
               setCheckVisible(document.getElementById('checkOverview'), true);
               persistCache();
-              takeSnapshot('overview');
+              takeSnapshot('overview'); updateSaveButtonState('overview');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -3119,7 +3137,7 @@
               setCheckVisible(document.getElementById('checkEduWord'), true);
               updateResultLabel(res.colK);
               persistCache();
-              takeSnapshot('eduword');
+              takeSnapshot('eduword'); updateSaveButtonState('eduword');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -3151,7 +3169,7 @@
               setCheckVisible(document.getElementById('checkConfusing'), true);
               updateResultLabel(res.colK);
               persistCache();
-              takeSnapshot('confusing');
+              takeSnapshot('confusing'); updateSaveButtonState('confusing');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -3182,7 +3200,7 @@
               setCheckVisible(document.getElementById('checkInstitutional'), true);
               updateResultLabel(res.colK);
               persistCache();
-              takeSnapshot('institutional');
+              takeSnapshot('institutional'); updateSaveButtonState('institutional');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -3244,7 +3262,7 @@
               setCheckVisible(document.getElementById('checkReferencing'), true);
               updateResultLabel(res.colK);
               persistCache();
-              takeSnapshot('referencing');
+              takeSnapshot('referencing'); updateSaveButtonState('referencing');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -5223,6 +5241,36 @@
       setTimeout(function() {
         setupRadioChangeConfirmation();
       }, 500);
+
+      // textarea input → Save 버튼 dirty 체크
+      var sectionTextareas = {
+        'overviewTextField': 'overview', 'eduwordTextField': 'eduword',
+        'confusingTextField': 'confusing', 'institutionalTextField': 'institutional',
+        'referencingTextField': 'referencing', 'functioningTextField': 'functioning'
+      };
+      Object.keys(sectionTextareas).forEach(function(tid) {
+        var ta = document.getElementById(tid);
+        if (ta) ta.addEventListener('input', function() { updateSaveButtonState(sectionTextareas[tid]); });
+      });
+
+      // radio change → Save 버튼 dirty 체크
+      ['confusingRadio','institutionalRadio','referencingRadio','functioningRadio'].forEach(function(rn) {
+        document.querySelectorAll('input[name="' + rn + '"]').forEach(function(r) {
+          r.addEventListener('change', function() {
+            var sec = rn.replace('Radio','');
+            updateSaveButtonState(sec);
+          });
+        });
+      });
+
+      // dropdown change → Save 버튼 dirty 체크
+      ['refDropdown','funcDropdown','refCat1Dropdown','refCat2Dropdown','commonCat1Dropdown','commonCat2Dropdown'].forEach(function(did) {
+        var dd = document.getElementById(did);
+        if (dd) dd.addEventListener('change', function() {
+          if (did.indexOf('ref') === 0 || did.indexOf('common') === 0) updateSaveButtonState('referencing');
+          if (did.indexOf('func') === 0) updateSaveButtonState('functioning');
+        });
+      });
     });
 
     // (old category helpers removed - replaced by populateDropdownFromCache and popover functions above)
@@ -5497,7 +5545,6 @@
       var levels = [
         { name: '출발', nodes: {} },
         { name: '교육 어휘', nodes: {} },
-        { name: '개념 有/無', nodes: {} },
         { name: '혼동 여부', nodes: {} },
         { name: '참조 구분', nodes: {} },
         { name: '분야', nodes: {} },
@@ -5506,7 +5553,7 @@
         { name: "'교육적 00'?", nodes: {} }
       ];
 
-      var flows = [{}, {}, {}, {}, {}, {}, {}, {}];
+      var flows = [{}, {}, {}, {}, {}, {}, {}];
 
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
@@ -5532,32 +5579,34 @@
         // Split + values for levels 4,5,6 (R열, S열, T열)
         var triplets = splitPlusTriplets(r.col_ref_cat1, r.col_ref_cat2, r.colQ);
 
+        // L7('교육적 00'?) 노드별 category 매핑
+        if (!levels[7]._catMap) levels[7]._catMap = {};
+        if (!levels[7]._catMap[l8]) levels[7]._catMap[l8] = l1;
+
         levels[0].nodes[l0] = (levels[0].nodes[l0] || 0) + 1;
         levels[1].nodes[l1] = (levels[1].nodes[l1] || 0) + 1;
-        levels[2].nodes[l3] = (levels[2].nodes[l3] || 0) + 1;  // 개념 有/無
-        levels[3].nodes[l2] = (levels[3].nodes[l2] || 0) + 1;  // 혼동 여부
-        levels[7].nodes[l7] = (levels[7].nodes[l7] || 0) + 1;
-        levels[8].nodes[l8] = (levels[8].nodes[l8] || 0) + 1;
+        levels[2].nodes[l2] = (levels[2].nodes[l2] || 0) + 1;  // 혼동 여부
+        levels[6].nodes[l7] = (levels[6].nodes[l7] || 0) + 1;
+        levels[7].nodes[l8] = (levels[7].nodes[l8] || 0) + 1;
 
         var key01 = l0 + '→' + l1; flows[0][key01] = (flows[0][key01] || 0) + 1;
-        var key12 = l1 + '→' + l3; flows[1][key12] = (flows[1][key12] || 0) + 1;  // 교육어휘→개념
-        var key23 = l3 + '→' + l2; flows[2][key23] = (flows[2][key23] || 0) + 1;  // 개념→혼동
+        var key12 = l1 + '→' + l2; flows[1][key12] = (flows[1][key12] || 0) + 1;  // 교육어휘→혼동
 
         for (var ti = 0; ti < triplets.length; ti++) {
           var l4 = triplets[ti].l3; // R열 (참조 분과/상식)
           var l5 = triplets[ti].l4; // S열 (분야)
           var l6 = triplets[ti].l5; // T열 (이론)
-          levels[4].nodes[l4] = (levels[4].nodes[l4] || 0) + 1;
+          levels[3].nodes[l4] = (levels[3].nodes[l4] || 0) + 1;
 
-          var key34 = l2 + '→' + l4; flows[3][key34] = (flows[3][key34] || 0) + 1;  // 혼동→참조
+          var key23 = l2 + '→' + l4; flows[2][key23] = (flows[2][key23] || 0) + 1;  // 혼동→참조
 
-          levels[5].nodes[l5] = (levels[5].nodes[l5] || 0) + 1;
-          levels[6].nodes[l6] = (levels[6].nodes[l6] || 0) + 1;
-          var key45 = l4 + '→' + l5; flows[4][key45] = (flows[4][key45] || 0) + 1;
-          var key56 = l5 + '→' + l6; flows[5][key56] = (flows[5][key56] || 0) + 1;
-          var key67 = l6 + '→' + l7; flows[6][key67] = (flows[6][key67] || 0) + 1;
+          levels[4].nodes[l5] = (levels[4].nodes[l5] || 0) + 1;
+          levels[5].nodes[l6] = (levels[5].nodes[l6] || 0) + 1;
+          var key34 = l4 + '→' + l5; flows[3][key34] = (flows[3][key34] || 0) + 1;
+          var key45 = l5 + '→' + l6; flows[4][key45] = (flows[4][key45] || 0) + 1;
+          var key56 = l6 + '→' + l7; flows[5][key56] = (flows[5][key56] || 0) + 1;
         }
-        var key78 = l7 + '→' + l8; flows[7][key78] = (flows[7][key78] || 0) + 1;
+        var key67 = l7 + '→' + l8; flows[6][key67] = (flows[6][key67] || 0) + 1;
       }
 
       // Convert nodes to sorted arrays — sort by count desc initially
@@ -5602,22 +5651,46 @@
         });
       }
 
-      // Custom order for 개념 有/無 (level 2)
-      var instOrder = { "[교육적] 개념 有": 0, "[교육적] 개념 無": 1 };
-      levelArrays[2].sort(function(a, b) {
-        var oa = instOrder[a.label] !== undefined ? instOrder[a.label] : 99;
-        var ob = instOrder[b.label] !== undefined ? instOrder[b.label] : 99;
-        return oa - ob;
-      });
+      // ── 교육(학)적 경로를 맨 위로 정렬 ──
 
-      // Custom order for 참조 구분 (level 4): 연접학문 위, 상식 아래
-      levelArrays[4].sort(function(a, b) {
-        if (a.label === '상식') return 1;
-        if (b.label === '상식') return -1;
+      // Step 1: 혼동 여부 (level 2) — 교육적(다수) 맨 위, 교육(학)적 아래
+      var confOrder = { '교육적': 0, '교육(학)적': 1 };
+      levelArrays[2].sort(function(a, b) {
+        var oa = confOrder[a.label] !== undefined ? confOrder[a.label] : 50;
+        var ob = confOrder[b.label] !== undefined ? confOrder[b.label] : 50;
+        if (oa !== ob) return oa - ob;
         return b.count - a.count;
       });
 
-      // Re-run barycenter for levels 4+ after custom level 3 & 4 order
+      // Step 2: 교육 어휘 (level 1) — 혼동여부 연결 기준 barycenter
+      (function() {
+        var l2PosMap = {};
+        for (var i = 0; i < levelArrays[2].length; i++) l2PosMap[levelArrays[2][i].label] = i;
+        var curNodes = levelArrays[1];
+        for (var ci = 0; ci < curNodes.length; ci++) {
+          var ws = 0, tw = 0;
+          for (var fk in flows[1]) {
+            var pts = fk.split('→');
+            if (pts[0] === curNodes[ci].label && l2PosMap[pts[1]] !== undefined) {
+              ws += l2PosMap[pts[1]] * flows[1][fk]; tw += flows[1][fk];
+            }
+          }
+          curNodes[ci]._bary = tw > 0 ? ws / tw : 9999;
+        }
+        curNodes.sort(function(a, b) {
+          if (Math.abs(a._bary - b._bary) > 0.001) return a._bary - b._bary;
+          return b.count - a.count;
+        });
+      })();
+
+      // Step 3: 참조 분과 (level 3) — 상식 맨 위, 나머지 count순
+      levelArrays[3].sort(function(a, b) {
+        if (a.label === '상식') return -1;
+        if (b.label === '상식') return 1;
+        return b.count - a.count;
+      });
+
+      // Step 4: Barycenter for levels 4+ (분야, 이론, 결과/기능, meaning)
       for (var li = 4; li < levelArrays.length; li++) {
         var prevNodes = levelArrays[li - 1];
         var prevPosMap = {};
@@ -5631,10 +5704,7 @@
             if (parts[1] === curNodes[ci].label) {
               var w = flows[flowIdx][fk];
               var parentPos = prevPosMap[parts[0]];
-              if (parentPos !== undefined) {
-                weightedSum += parentPos * w;
-                totalW += w;
-              }
+              if (parentPos !== undefined) { weightedSum += parentPos * w; totalW += w; }
             }
           }
           curNodes[ci]._bary = totalW > 0 ? weightedSum / totalW : 9999;
@@ -5726,8 +5796,8 @@
       var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
       svg.appendChild(defs);
 
-      // Level headers — with "참조 영역" group bracket for L4~L7
-      var headerLabels = ['', '교육 어휘', '개념 有/無', '혼동 여부', '참조 분과', '분야', '이론', "'교육적'?", "'교육적 00'?"];
+      // Level headers — with "참조 영역" group bracket for L3~L5
+      var headerLabels = ['', '교육 어휘', '혼동 여부', '참조 분과', '분야', '이론', "'교육적'?", "'교육적 00'?"];
       for (var li = 0; li < levelArrays.length; li++) {
         if (li === 0) continue; // L0 has text inside bar, no header
         var txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -5741,9 +5811,9 @@
         svg.appendChild(txt);
       }
 
-      // Draw "참조 영역" group bracket above L4(참조분과), L5(분야), L6(이론)
-      var grpX1 = leftMargin + 4 * levelSpacing - 10;
-      var grpX2 = leftMargin + 6 * levelSpacing + nodeW + 10;
+      // Draw "참조 영역" group bracket above L3(참조분과), L4(분야), L5(이론)
+      var grpX1 = leftMargin + 3 * levelSpacing - 10;
+      var grpX2 = leftMargin + 5 * levelSpacing + nodeW + 10;
       var grpY = topMargin - 38;
       // Bracket line
       var bracket = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -5814,7 +5884,20 @@
           var parts = k.split('→');
           flowArr.push({ from: parts[0], to: parts[1], count: flowMap[k] });
         }
-        flowArr.sort(function(a, b) { return b.count - a.count; });
+        // from 노드 y순 → 같은 from이면 to 노드 y순으로 정렬
+        // → 각 노드에서 나가는 선이 목적지 위치 순서대로 쌓여 교차 최소화
+        flowArr.sort(function(a, b) {
+          var fromA = findNode(fi, a.from);
+          var fromB = findNode(fi, b.from);
+          var fyA = fromA ? fromA.y : 9999;
+          var fyB = fromB ? fromB.y : 9999;
+          if (fyA !== fyB) return fyA - fyB;
+          var toA = findNode(fi + 1, a.to);
+          var toB = findNode(fi + 1, b.to);
+          var tyA = toA ? toA.y : 9999;
+          var tyB = toB ? toB.y : 9999;
+          return tyA - tyB;
+        });
 
         for (var fj = 0; fj < flowArr.length; fj++) {
           var flow = flowArr[fj];
@@ -5889,7 +5972,7 @@
           var n = nodePositions[li][ni];
           var thisW = n.w || nodeW;
           // L5(분야), L6(이론)에서 "상식" 노드: 바를 옅게, 라벨/숫자 숨김
-          var isSangsikFaded = ((li === 5 || li === 6) && n.label === '상식');
+          var isSangsikFaded = ((li === 4 || li === 5) && n.label === '상식');
           var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           rect.setAttribute('x', n.x);
           rect.setAttribute('y', n.y);
@@ -5964,13 +6047,29 @@
           if (li === 0) {
             // L0 label already drawn inside the bar above
           } else if (li === levelArrays.length - 1) {
-            // Last level ('교육적 00'?): show full label in up to 2 lines, right side
+            // Last level ('교육적 00'?): category = 를 바 왼쪽에, label은 바 오른쪽에
+            var catMap = levels[7]._catMap || {};
+            var catName = catMap[n.label] || '';
+            // Category = 텍스트를 바 왼쪽에 표시
+            if (catName) {
+              var catTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              catTxt.setAttribute('x', n.x - 4);
+              catTxt.setAttribute('y', n.y + n.h / 2 + 4);
+              catTxt.setAttribute('text-anchor', 'end');
+              catTxt.setAttribute('font-size', '11');
+              catTxt.setAttribute('font-weight', '600');
+              catTxt.setAttribute('fill', '#555');
+              catTxt.setAttribute('pointer-events', 'none');
+              catTxt.textContent = catName;
+              svg.appendChild(catTxt);
+            }
             var lblX = n.x + thisW + 6;
             var fullLabel = n.label;
+            var labelYOffset = 4;
             if (fullLabel.length <= 12) {
               var lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
               lbl.setAttribute('x', lblX);
-              lbl.setAttribute('y', n.y + n.h / 2 + 4);
+              lbl.setAttribute('y', n.y + n.h / 2 + labelYOffset);
               lbl.setAttribute('text-anchor', 'start');
               lbl.setAttribute('font-size', '11');
               lbl.setAttribute('fill', '#333');
@@ -6364,20 +6463,20 @@
         return;
       }
 
-      // Level labels & colors (Tree2: 혼동→교육어휘→개념 + meaning)
-      var levelLabels = ['출발', '혼동 여부', '교육 어휘', '개념 有/無', '참조 분과', '분야', '이론', '결과/기능', 'Meaning'];
-      var levelColors = ['#5B8FF9', '#5AD8A6', '#45B7D1', '#F6BD16', '#E86452', '#9270CA', '#6DC8EC', '#FF9845', '#45B7D1'];
+      // Level labels & colors (Tree2: 혼동→교육어휘→참조... + meaning, 개념有/無 제거)
+      var levelLabels = ['출발', '혼동 여부', '교육 어휘', '참조 분과', '분야', '이론', '결과/기능', 'Meaning'];
+      var levelColors = ['#5B8FF9', '#5AD8A6', '#45B7D1', '#E86452', '#9270CA', '#6DC8EC', '#FF9845', '#45B7D1'];
 
       // Step 1: Collect unique nodes per level and edges between consecutive levels
       var levelNodes = [];
-      for (var li = 0; li < 9; li++) levelNodes.push({});
+      for (var li = 0; li < 8; li++) levelNodes.push({});
 
       // Root node
       levelNodes[0]['교육적?'] = { count: rows.length };
 
       // Collect nodes and edges
       var edges = [];
-      for (var li = 0; li < 8; li++) edges.push({});
+      for (var li = 0; li < 7; li++) edges.push({});
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
         var l0 = '교육적?';
@@ -6394,67 +6493,58 @@
         // L8: X열 meaning
         var l8 = String(r.colJ || '').trim() || '(미분류)';
 
-        // 순서: 혼동여부(l2) → 교육어휘(l1) → 개념有/無(l3) → 참조...→결과/기능→meaning
+        // meaning→category 매핑
+        if (!levelNodes._catMap) levelNodes._catMap = {};
+        if (!levelNodes._catMap[l8]) levelNodes._catMap[l8] = l1;
+
+        // 순서: 혼동여부(l2) → 교육어휘(l1) → 참조...→결과/기능→meaning (개념有/無 제거)
         if (!levelNodes[1][l2]) levelNodes[1][l2] = { count: 0 }; levelNodes[1][l2].count++;
         if (!levelNodes[2][l1]) levelNodes[2][l1] = { count: 0 }; levelNodes[2][l1].count++;
-        if (!levelNodes[3][l3]) levelNodes[3][l3] = { count: 0 }; levelNodes[3][l3].count++;
-        if (!levelNodes[7][l7]) levelNodes[7][l7] = { count: 0 }; levelNodes[7][l7].count++;
-        if (!levelNodes[8][l8]) levelNodes[8][l8] = { count: 0 }; levelNodes[8][l8].count++;
+        if (!levelNodes[6][l7]) levelNodes[6][l7] = { count: 0 }; levelNodes[6][l7].count++;
+        if (!levelNodes[7][l8]) levelNodes[7][l8] = { count: 0 }; levelNodes[7][l8].count++;
 
-        // Edges: 0→1(혼동), 1(혼동)→2(교육어휘), 2(교육어휘)→3(개념)
+        // Edges: 0→1(혼동), 1(혼동)→2(교육어휘)
         var key01 = l0 + '→' + l2;
         if (!edges[0][key01]) edges[0][key01] = { from: l0, to: l2, count: 0 }; edges[0][key01].count++;
         var key12 = l2 + '→' + l1;
         if (!edges[1][key12]) edges[1][key12] = { from: l2, to: l1, count: 0 }; edges[1][key12].count++;
-        var key23 = l1 + '→' + l3;
-        if (!edges[2][key23]) edges[2][key23] = { from: l1, to: l3, count: 0 }; edges[2][key23].count++;
 
         // Split + values for levels 4,5,6
         var triplets = splitPlusTriplets(r.col_ref_cat1, r.col_ref_cat2, r.colQ);
         for (var ti = 0; ti < triplets.length; ti++) {
           var l4 = triplets[ti].l3, l5 = triplets[ti].l4, l6 = triplets[ti].l5;
-          if (!levelNodes[4][l4]) levelNodes[4][l4] = { count: 0 }; levelNodes[4][l4].count++;
-          if (!levelNodes[5][l5]) levelNodes[5][l5] = { count: 0 }; levelNodes[5][l5].count++;
-          if (!levelNodes[6][l6]) levelNodes[6][l6] = { count: 0 }; levelNodes[6][l6].count++;
+          if (!levelNodes[3][l4]) levelNodes[3][l4] = { count: 0 }; levelNodes[3][l4].count++;
+          if (!levelNodes[4][l5]) levelNodes[4][l5] = { count: 0 }; levelNodes[4][l5].count++;
+          if (!levelNodes[5][l6]) levelNodes[5][l6] = { count: 0 }; levelNodes[5][l6].count++;
 
-          var key34 = l3 + '→' + l4;
-          if (!edges[3][key34]) edges[3][key34] = { from: l3, to: l4, count: 0 }; edges[3][key34].count++;
-          var key45 = l4 + '→' + l5;
-          if (!edges[4][key45]) edges[4][key45] = { from: l4, to: l5, count: 0 }; edges[4][key45].count++;
-          var key56 = l5 + '→' + l6;
-          if (!edges[5][key56]) edges[5][key56] = { from: l5, to: l6, count: 0 }; edges[5][key56].count++;
-          var key67 = l6 + '→' + l7;
-          if (!edges[6][key67]) edges[6][key67] = { from: l6, to: l7, count: 0 }; edges[6][key67].count++;
+          var key23 = l1 + '→' + l4;
+          if (!edges[2][key23]) edges[2][key23] = { from: l1, to: l4, count: 0 }; edges[2][key23].count++;
+          var key34 = l4 + '→' + l5;
+          if (!edges[3][key34]) edges[3][key34] = { from: l4, to: l5, count: 0 }; edges[3][key34].count++;
+          var key45 = l5 + '→' + l6;
+          if (!edges[4][key45]) edges[4][key45] = { from: l5, to: l6, count: 0 }; edges[4][key45].count++;
+          var key56 = l6 + '→' + l7;
+          if (!edges[5][key56]) edges[5][key56] = { from: l6, to: l7, count: 0 }; edges[5][key56].count++;
         }
-        var key78 = l7 + '→' + l8;
-        if (!edges[7][key78]) edges[7][key78] = { from: l7, to: l8, count: 0 }; edges[7][key78].count++;
+        var key67 = l7 + '→' + l8;
+        if (!edges[6][key67]) edges[6][key67] = { from: l7, to: l8, count: 0 }; edges[6][key67].count++;
       }
 
       // Step 2: Convert to sorted arrays per level (count desc)
       var levelArr = [];
-      for (var li = 0; li < 9; li++) {
+      for (var li = 0; li < 8; li++) {
         var arr = [];
         var keys = Object.keys(levelNodes[li]);
         keys.sort(function(a, b) { return levelNodes[li][b].count - levelNodes[li][a].count; });
         for (var k = 0; k < keys.length; k++) {
           arr.push({ name: keys[k], count: levelNodes[li][keys[k]].count });
         }
-        // Apply custom order for level 3 (개념 有/無)
-        if (li === 3) {
-          var customOrder = { "[교육적] 개념 有": 0, "[교육적] 개념 無": 1 };
-          arr.sort(function(a, b) {
-            var oa = customOrder.hasOwnProperty(a.name) ? customOrder[a.name] : 999;
-            var ob = customOrder.hasOwnProperty(b.name) ? customOrder[b.name] : 999;
-            if (oa !== ob) return oa - ob;
-            return b.count - a.count;
-          });
-        }
         levelArr.push(arr);
       }
 
       // Barycenter reordering for levels 1, 3, 4, 5, 6 to minimize crossings
       function barycenterSort(levelIdx) {
-        if (levelIdx <= 0 || levelIdx >= 9) return;
+        if (levelIdx <= 0 || levelIdx >= 8) return;
         var prevArr = levelArr[levelIdx - 1];
         var curArr = levelArr[levelIdx];
         // Build position lookup for previous level
@@ -6481,10 +6571,43 @@
         });
       }
 
-      // Apply barycenter for levels 1,2, then skip 3 (custom order), then 4-8
-      barycenterSort(1);
-      barycenterSort(2);
-      for (var li = 4; li < 9; li++) barycenterSort(li);
+      // Apply barycenter for all levels
+      for (var li = 1; li < 8; li++) barycenterSort(li);
+
+      // 참조 분과(level 3), 분야(level 4), 이론(level 5): 상식을 맨 왼쪽으로
+      [3, 4, 5].forEach(function(lv) {
+        levelArr[lv].sort(function(a, b) {
+          if (a.name === '상식') return -1;
+          if (b.name === '상식') return 1;
+          return (a._bary || 0) - (b._bary || 0);
+        });
+      });
+
+      // 교육어휘(level 2): 상식에만 연결되는 항목을 왼쪽으로
+      (function() {
+        // 각 교육어휘가 연결되는 참조분과 목록 수집
+        var vocabTargets = {};
+        for (var ek in edges[2]) {
+          var e = edges[2][ek];
+          if (!vocabTargets[e.from]) vocabTargets[e.from] = {};
+          vocabTargets[e.from][e.to] = (vocabTargets[e.from][e.to] || 0) + e.count;
+        }
+        // 상식에만 연결되는 항목 판별
+        for (var ci = 0; ci < levelArr[2].length; ci++) {
+          var nd = levelArr[2][ci];
+          var targets = vocabTargets[nd.name] || {};
+          var keys = Object.keys(targets);
+          nd._onlySangsik = (keys.length === 1 && keys[0] === '상식') ? 0 : 1;
+        }
+        levelArr[2].sort(function(a, b) {
+          if (a._onlySangsik !== b._onlySangsik) return a._onlySangsik - b._onlySangsik;
+          return (a._bary || 0) - (b._bary || 0);
+        });
+      })();
+
+      // 상식 위치 반영 후 결과/기능(level 6)과 Meaning(level 7) barycenter 재계산
+      barycenterSort(6);
+      barycenterSort(7);
 
       // Step 3: Layout — top-to-bottom, nodes positioned per level
       var levelH = 90;
@@ -6493,29 +6616,29 @@
       var svgPadLeft = 40;
       var nodeSpacing = 130;
 
-      // 레벨별 y 위치 (level 7,8은 extraGap 추가)
+      // 레벨별 y 위치 (level 6,7은 extraGap 추가 — 이론↔결과/기능)
       function levelY(li) {
         var y = svgPadTop + li * levelH;
-        if (li >= 7) y += extraGap;
+        if (li >= 6) y += extraGap;
         return y;
       }
 
       // Determine max nodes per level for width
       var maxNodesPerLevel = 0;
-      for (var li = 0; li < 9; li++) {
+      for (var li = 0; li < 8; li++) {
         if (levelArr[li].length > maxNodesPerLevel) maxNodesPerLevel = levelArr[li].length;
       }
       var svgW = svgPadLeft * 2 + Math.max(maxNodesPerLevel, 1) * nodeSpacing + 40;
-      var svgH = levelY(8) + levelH + 60;
+      var svgH = levelY(7) + levelH + 60;
 
       // Position nodes: each level centered horizontally
       var nodePos = []; // nodePos[level][name] = { x, y }
-      for (var li = 0; li < 9; li++) {
+      for (var li = 0; li < 8; li++) {
         nodePos.push({});
         var arr = levelArr[li];
 
-        if (li === 7 && arr.length > 0) {
-          // 결과/기능 (level 7): SVG 전체 너비 활용, 최소 간격 보장
+        if (li === 6 && arr.length > 0) {
+          // 결과/기능 (level 6): SVG 전체 너비 활용, 최소 간격 보장
           var funcPadLeft = svgPadLeft + 20;
           var funcPadRight = 20;
           var funcAvailW = svgW - funcPadLeft - funcPadRight;
@@ -6537,8 +6660,8 @@
               };
             }
           }
-        } else if (li === 8 && arr.length > 0) {
-          // Meaning (level 8): SVG 전체 너비 활용
+        } else if (li === 7 && arr.length > 0) {
+          // Meaning (level 7): SVG 전체 너비 활용
           var meanPadLeft = svgPadLeft + 20;
           var meanPadRight = 20;
           var meanAvailW = svgW - meanPadLeft - meanPadRight;
@@ -6560,11 +6683,13 @@
             }
           }
         } else {
-          var totalW = arr.length * nodeSpacing;
-          var startX = (svgW - totalW) / 2 + nodeSpacing / 2;
+          // level 1(혼동여부)은 간격을 넓게
+          var thisSpacing = (li === 1) ? nodeSpacing * 2.5 : nodeSpacing;
+          var totalW = arr.length * thisSpacing;
+          var startX = (svgW - totalW) / 2 + thisSpacing / 2;
           for (var n = 0; n < arr.length; n++) {
             nodePos[li][arr[n].name] = {
-              x: startX + n * nodeSpacing,
+              x: startX + n * thisSpacing,
               y: levelY(li)
             };
           }
@@ -6599,7 +6724,7 @@
       }
 
       // Draw edges (bezier curves with varying width by count)
-      for (var li = 0; li < 8; li++) {
+      for (var li = 0; li < 7; li++) {
         var eKeys = Object.keys(edges[li]);
         var color = levelColors[li];
         for (var e = 0; e < eKeys.length; e++) {
@@ -6634,7 +6759,7 @@
       }
 
       // Draw nodes
-      for (var li = 0; li < 9; li++) {
+      for (var li = 0; li < 8; li++) {
         var arr = levelArr[li];
         for (var n = 0; n < arr.length; n++) {
           var node = arr[n];
@@ -6665,6 +6790,23 @@
             cntT.setAttribute('pointer-events', 'none');
             cntT.textContent = node.count;
             svg.appendChild(cntT);
+          }
+
+          // Category label above meaning nodes
+          if (li === 7 && levelNodes._catMap) {
+            var catName = levelNodes._catMap[node.name] || '';
+            if (catName) {
+              var catTxt = document.createElementNS(NS, 'text');
+              catTxt.setAttribute('x', pos.x);
+              catTxt.setAttribute('y', pos.y - r - 6);
+              catTxt.setAttribute('text-anchor', 'middle');
+              catTxt.setAttribute('font-size', '11');
+              catTxt.setAttribute('font-weight', '400');
+              catTxt.setAttribute('fill', '#555');
+              catTxt.setAttribute('pointer-events', 'none');
+              catTxt.textContent = '[' + catName + ']';
+              svg.appendChild(catTxt);
+            }
           }
 
           // Label below node
@@ -6702,9 +6844,9 @@
           hoverRect.setAttribute('fill', 'transparent');
           hoverRect.setAttribute('cursor', 'pointer');
           // Collect incoming/outgoing edges for tooltip
-          var tipLines = (li === 8) ? [node.name] : [node.name + ' (' + node.count + '건)'];
+          var tipLines = (li === 7) ? [node.name] : [node.name + ' (' + node.count + '건)'];
           // Incoming edges (skip for Meaning level)
-          if (li > 0 && li !== 8) {
+          if (li > 0 && li !== 7) {
             var inEdges = edges[li - 1];
             var inKeys = Object.keys(inEdges);
             for (var ie = 0; ie < inKeys.length; ie++) {
