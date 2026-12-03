@@ -159,7 +159,8 @@
       margin-right: 6px;
       transition: background 0.2s;
     }
-    .btn-ai-section:hover { background: #e0f0e2; }
+    .btn-ai-section:hover:not(:disabled) { background: #e0f0e2; }
+    .btn-ai-section:disabled { opacity: 0.4; cursor: default; }
     .btn-note-section {
       background: #fff8e1;
       color: #f57f17;
@@ -1286,6 +1287,27 @@
       font-weight: 600;
       cursor: pointer;
     }
+    /* Result table header filter (same as search modal) */
+    .rt-th {
+      padding: 10px 8px;
+      border-bottom: 2px solid #dee2e6;
+      font-size: 12px;
+      color: #555;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .rt-th:hover { background: #eef1f5; }
+    #rtDropdown div {
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #rtDropdown div:hover { background: #e8f0fe; }
   </style>
 </head>
 <body>
@@ -1419,9 +1441,9 @@
           <input type="text" id="colGInput" class="chip" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em;" />
           <div class="action-group" style="margin-left: auto; flex-shrink:0;">
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
-            <button class="btn action-btn-h" onclick="openVizModal('spectrum')" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Plot</button>
             <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(IA)</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
+            <button class="btn action-btn-h" onclick="openVizModal('result')" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Result</button>
             <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
           </div>
         </div>
@@ -1490,7 +1512,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" id="btnIaOverview" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1509,7 +1531,7 @@
               <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaEduword" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
@@ -1526,7 +1548,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaConfusing" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1558,7 +1580,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1591,7 +1613,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaReferencing" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1680,7 +1702,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaInstitutional" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1726,11 +1748,41 @@
     <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
       <div style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative;">
         <div style="display:flex; align-items:center; gap:4px;">
-          <button id="vizTabSpectrum" class="viz-tab viz-tab-active" onclick="switchVizTab('spectrum')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">Spectrum</button>
+          <button id="vizTabResult" class="viz-tab viz-tab-active" onclick="switchVizTab('result')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#2ecc71; color:#fff;">Analysis Result</button>
+          <button id="vizTabSpectrum" class="viz-tab" onclick="switchVizTab('spectrum')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Spectrum</button>
           <button id="vizTabT1" class="viz-tab" onclick="switchVizTab('t1')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Tree</button>
           <button id="vizTabT2" class="viz-tab" onclick="switchVizTab('t2')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Network</button>
         </div>
         <button onclick="closeVizModal()" style="position:absolute; right:20px; background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
+      </div>
+      <!-- Analysis Result Tab -->
+      <div id="vizPanelResult" style="flex:1; overflow:auto; padding:16px 24px; display:flex; flex-direction:column;">
+        <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; flex-shrink:0;">
+          <span id="resultFilterLabel" style="font-size:13px; color:#555;"></span>
+          <span id="resultCount" style="font-size:13px; color:#888;"></span>
+        </div>
+        <div id="resultTableContainer" style="flex:1; overflow:auto;">
+          <table id="resultTable" style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="position:sticky; top:0; background:#f8f9fa; z-index:2;">
+                <th class="rt-th" style="text-align:center; min-width:40px;" data-col="colA">No. <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:left; min-width:60px;" data-col="colB">학술지 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:left; min-width:60px;" data-col="colD">저자 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:70px;" data-col="colL">혼동 여부 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:80px;" data-col="colO">개념 有/無 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="col_ref_cat1">참조 분과 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="col_ref_cat2">분야 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="colQ">이론 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:100px;" data-col="colG">"교육적 00"? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:left; min-width:120px;" data-col="colJ">Meaning <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+              </tr>
+            </thead>
+            <tbody id="resultTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Result Table dropdown (same style as search modal) -->
+      <div id="rtDropdown" style="display:none; position:fixed; z-index:10001; background:#fff; border:1px solid #ddd; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,0.15); max-height:300px; overflow:auto; min-width:120px;">
       </div>
       <!-- Spectrum (Sankey) Tab -->
       <div id="vizPanelSpectrum" style="flex:1; overflow:hidden; padding:0; display:flex; position:relative;">
@@ -1856,9 +1908,39 @@
     };
     var currentAiSection = null;
 
+    function hasIaData(section) {
+      var map = aiSectionMap[section];
+      if (!map) return false;
+      if (!allRowsCache || !allRowsCache[dataIndex]) return false;
+      var row = allRowsCache[dataIndex];
+      var v2 = String(row[map.field2Col] || '').trim();
+      return v2 !== '';
+    }
+
+    function updateIaButtonStates() {
+      var sections = ['overview','eduword','confusing','institutional','referencing','functioning'];
+      for (var i = 0; i < sections.length; i++) {
+        var sec = sections[i];
+        var btn = document.getElementById('btnIa' + sec.charAt(0).toUpperCase() + sec.slice(1));
+        if (btn) {
+          var has = hasIaData(sec);
+          btn.disabled = !has;
+          btn.style.opacity = has ? '' : '0.4';
+          btn.style.cursor = has ? 'pointer' : 'default';
+        }
+      }
+    }
+
     function showAiModal(section) {
       var map = aiSectionMap[section];
       if (!map) return;
+
+      // IA 데이터 없으면 알림
+      if (!hasIaData(section)) {
+        showAlertModal('초기 분석 자료(Initial Analysis Data)가 없습니다.');
+        return;
+      }
+
       currentAiSection = section;
 
       // 해당 섹션 열기
@@ -2217,6 +2299,10 @@
       referencing: '',
       functioning: ''
     };
+    let savedDropdownSnapshots = {
+      referencing: '', // refDropdown + refCat1 + refCat2 + commonCat1 + commonCat2
+      functioning: ''  // funcDropdown
+    };
 
     function getTextareaId(section) {
       if (section === 'overview') return 'overviewTextField';
@@ -2245,13 +2331,26 @@
       return sel ? sel.value : '';
     }
 
+    function getDropdownFingerprint(section) {
+      if (section === 'referencing') {
+        var ids = ['refDropdown','refCat1Dropdown','refCat2Dropdown','commonCat1Dropdown','commonCat2Dropdown'];
+        return ids.map(function(id) { var el = document.getElementById(id); return el ? el.value : ''; }).join('|');
+      }
+      if (section === 'functioning') {
+        var el = document.getElementById('funcDropdown');
+        return el ? el.value : '';
+      }
+      return '';
+    }
+
     function isSectionDirty(section) {
       if (!section) return false;
       var tid = getTextareaId(section);
       if (!tid) return false;
       var textDirty = document.getElementById(tid).value !== savedSnapshots[section];
       var radioDirty = getCurrentRadioValue(section) !== savedRadioSnapshots[section];
-      return textDirty || radioDirty;
+      var dropdownDirty = (savedDropdownSnapshots[section] !== undefined) && (getDropdownFingerprint(section) !== savedDropdownSnapshots[section]);
+      return textDirty || radioDirty || dropdownDirty;
     }
 
     function isSectionHasInput(section) {
@@ -2277,6 +2376,9 @@
       var tid = getTextareaId(section);
       if (tid) savedSnapshots[section] = document.getElementById(tid).value;
       savedRadioSnapshots[section] = getCurrentRadioValue(section);
+      if (savedDropdownSnapshots[section] !== undefined) {
+        savedDropdownSnapshots[section] = getDropdownFingerprint(section);
+      }
     }
 
     // ── 섹션 토글 (독립적 확장/축소) ──
@@ -2422,21 +2524,33 @@
       document.getElementById('navConfirmOverlay').classList.remove('active');
       var active = getActiveSection();
       if (active) {
-        // 저장 실행 후 이동
         var origPendingTarget = pendingNavTarget;
         var origPendingType = pendingNavType;
-        saveSection(active);
-        // saveSection은 비동기이므로 약간의 지연 후 이동
-        setTimeout(function() {
+        pendingNavTarget = null;
+        pendingNavType = null;
+
+        // 저장 중 오버레이 표시
+        var savingOverlay = document.createElement('div');
+        savingOverlay.id = 'navSavingOverlay';
+        savingOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.25);z-index:9998;display:flex;align-items:center;justify-content:center;';
+        var savingBox = document.createElement('div');
+        savingBox.style.cssText = 'background:#fff;border-radius:12px;padding:24px 40px;box-shadow:0 8px 30px rgba(0,0,0,0.2);font-size:15px;font-weight:600;color:#4a7cdf;';
+        savingBox.textContent = '저장 중...';
+        savingOverlay.appendChild(savingBox);
+        document.body.appendChild(savingOverlay);
+
+        // doSave 직접 호출 (confirmSaveModal 없이)
+        _unsavedSaveCallback = function() {
+          var overlay = document.getElementById('navSavingOverlay');
+          if (overlay) overlay.remove();
           if (origPendingType === 'ai') {
             doExpandSection(origPendingTarget);
             showAiModalDirect(origPendingTarget);
           } else {
             doExpandSection(origPendingTarget);
           }
-          pendingNavTarget = null;
-          pendingNavType = null;
-        }, 300);
+        };
+        doSave(active);
       }
     }
 
@@ -3293,7 +3407,7 @@
               setCheckVisible(document.getElementById('checkFunctioning'), true);
               updateResultLabel(res.colK);
               persistCache();
-              takeSnapshot('functioning');
+              takeSnapshot('functioning'); updateSaveButtonState('functioning');
               showConfirmSaveDone('저장되었습니다.');
             } else {
               showConfirmSaveDone('저장 실패: ' + (res.message || '알 수 없는 오류'));
@@ -3677,6 +3791,8 @@
       document.getElementById('refDropdown').selectedIndex = 0;
       document.getElementById('funcDropdown').selectedIndex = 0;
       savedSnapshots = { overview: '', eduword: '', confusing: '', institutional: '', referencing: '', functioning: '' };
+      savedRadioSnapshots = { overview: '', eduword: '', confusing: '', institutional: '', referencing: '', functioning: '' };
+      savedDropdownSnapshots = { referencing: '', functioning: '' };
 
       // 체크 표시 초기화
       setCheckVisible(document.getElementById('checkEduWord'), false);
@@ -3802,8 +3918,15 @@
       // 메모 모드 데이터 로드
       if (isMemoMode) loadMemoData();
 
+      // 데이터 로드 후 스냅샷 초기화 (드롭다운/라디오 포함)
+      ['overview','eduword','confusing','institutional','referencing','functioning'].forEach(function(sec) {
+        takeSnapshot(sec);
+      });
+
       // 데이터 로드 후 섹션 빈/채움 상태 갱신
       updateSectionEmptyStates();
+      // IA 버튼 활성/비활성 갱신
+      updateIaButtonStates();
     }
 
     // 전체 데이터를 캐시에서 로드 (없으면 서버에서 로드)
@@ -5115,51 +5238,7 @@
       });
     }
 
-    // ── Navigation confirm: save then auto-navigate ──
-    var origNavConfirmSaveAndGo = navConfirmSaveAndGo;
-    navConfirmSaveAndGo = function() {
-      document.getElementById('navConfirmOverlay').classList.remove('active');
-      var active = getActiveSection();
-      if (active) {
-        var origPendingTarget = pendingNavTarget;
-        var origPendingType = pendingNavType;
-
-        // Show saving modal
-        var tid = getTextareaId(active);
-        var ta = document.getElementById(tid);
-        var savingOverlay = document.createElement('div');
-        savingOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.25);z-index:9998;display:flex;align-items:center;justify-content:center;';
-        var savingBox = document.createElement('div');
-        savingBox.className = 'section-modal-box';
-        savingBox.innerHTML = '<p style="margin-bottom:0;">저장 중...</p>';
-        savingOverlay.appendChild(savingBox);
-        document.body.appendChild(savingOverlay);
-
-        // Position centered on textarea
-        if (ta) {
-          var rect = ta.getBoundingClientRect();
-          setTimeout(function() {
-            savingBox.style.position = 'fixed';
-            savingBox.style.left = Math.max(10, rect.left + rect.width/2 - savingBox.offsetWidth/2) + 'px';
-            savingBox.style.top = Math.max(10, rect.top + rect.height/2 - savingBox.offsetHeight/2) + 'px';
-          }, 0);
-        }
-
-        // Save and then navigate
-        origSaveSection(active);
-        setTimeout(function() {
-          savingOverlay.remove();
-          if (origPendingType === 'ai') {
-            doExpandSection(origPendingTarget);
-            showAiModalDirect(origPendingTarget);
-          } else {
-            doExpandSection(origPendingTarget);
-          }
-          pendingNavTarget = null;
-          pendingNavType = null;
-        }, 800);
-      }
-    };
+    // (navConfirmSaveAndGo override removed — handled directly in the function above with doSave + _unsavedSaveCallback)
 
     // ── PDF Search ──
     function togglePdfSearch() {
@@ -5366,27 +5445,32 @@
 
     // ── Sankey Flow Diagram ──
     // ── Unified Viz Modal ──
-    var _vizBuilt = { spectrum: false, t1: false, t2: false };
+    var _vizBuilt = { result: false, spectrum: false, t1: false, t2: false };
     function openVizModal(tab) {
       var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
-      _vizBuilt = { spectrum: false, t1: false, t2: false };
-      switchVizTab(tab || 'spectrum');
+      _vizBuilt = { result: false, spectrum: false, t1: false, t2: false };
+      // Reset column filter
+      _rtFilterCol = null;
+      _rtFilterVal = null;
+      var filterLabel = document.getElementById('resultFilterLabel');
+      if (filterLabel) filterLabel.textContent = '';
+      switchVizTab(tab || 'result');
     }
     function closeVizModal() {
       document.getElementById('vizModalOverlay').style.display = 'none';
     }
     function switchVizTab(tab) {
-      var tabs = ['spectrum', 't1', 't2'];
-      var tabColors = { spectrum: '#3498db', t1: '#27ae60', t2: '#e67e22' };
-      var panelIds = { spectrum: 'vizPanelSpectrum', t1: 'vizPanelT1', t2: 'vizPanelT2' };
-      var tabBtnIds = { spectrum: 'vizTabSpectrum', t1: 'vizTabT1', t2: 'vizTabT2' };
+      var tabs = ['result', 'spectrum', 't1', 't2'];
+      var tabColors = { result: '#2ecc71', spectrum: '#3498db', t1: '#27ae60', t2: '#e67e22' };
+      var panelIds = { result: 'vizPanelResult', spectrum: 'vizPanelSpectrum', t1: 'vizPanelT1', t2: 'vizPanelT2' };
+      var tabBtnIds = { result: 'vizTabResult', spectrum: 'vizTabSpectrum', t1: 'vizTabT1', t2: 'vizTabT2' };
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var panel = document.getElementById(panelIds[t]);
         var btn = document.getElementById(tabBtnIds[t]);
         if (t === tab) {
-          panel.style.display = 'flex';
+          panel.style.display = (t === 'result') ? 'flex' : 'flex';
           btn.style.background = tabColors[t];
           btn.style.color = '#fff';
         } else {
@@ -5399,14 +5483,168 @@
       if (!_vizBuilt[tab]) {
         _vizBuilt[tab] = true;
         setTimeout(function() {
-          if (tab === 'spectrum') buildSankey();
+          if (tab === 'result') buildResultTable();
+          else if (tab === 'spectrum') buildSankey();
           else if (tab === 't1') buildTree();
           else if (tab === 't2') buildTree2();
-          // Auto fit-to-view after build
-          setTimeout(function() { vizFitToView(tab); }, 50);
+          // Auto fit-to-view after build (plots only)
+          if (tab !== 'result') setTimeout(function() { vizFitToView(tab); }, 50);
         }, 100);
       }
     }
+    // ── Result Table Header Dropdown (column-specific filter) ──
+    var _rtFilterCol = null;  // which column is filtered
+    var _rtFilterVal = null;  // filter value
+
+    (function() {
+      document.addEventListener('click', function(e) {
+        var th = e.target.closest('.rt-th');
+        var dd = document.getElementById('rtDropdown');
+        if (!th) { if (dd) dd.style.display = 'none'; return; }
+        var col = th.getAttribute('data-col');
+        if (!col) return;
+        dd.innerHTML = '';
+        // Gather unique values — split by + and , & and for specific columns
+        var vals = {};
+        for (var i = 0; i < allRowsCache.length; i++) {
+          var r = allRowsCache[i];
+          if (!r.colL || !String(r.colL).trim()) continue;
+          var v = String(r[col] || '').trim();
+          if (!v) continue;
+          var plusSplitCols = ['colG','col_ref_cat1','col_ref_cat2','colQ'];
+          if (col === 'colD') {
+            var parts = v.split(/[,&]|(?:\band\b)/i);
+            for (var p = 0; p < parts.length; p++) { var pt = parts[p].trim(); if (pt) vals[pt] = true; }
+          } else if (plusSplitCols.indexOf(col) !== -1) {
+            var parts = v.split('+');
+            for (var p = 0; p < parts.length; p++) { var pt = parts[p].trim(); if (pt) vals[pt] = true; }
+          } else {
+            vals[v] = true;
+          }
+        }
+        var sorted = Object.keys(vals).sort(function(a, b) {
+          var na = parseFloat(a), nb = parseFloat(b);
+          if (!isNaN(na) && !isNaN(nb)) return na - nb;
+          return a.localeCompare(b, 'ko');
+        });
+        if (sorted.length === 0) { dd.style.display = 'none'; return; }
+        // 전체 보기
+        var allDiv = document.createElement('div');
+        allDiv.textContent = '전체 보기';
+        allDiv.style.fontWeight = '600';
+        allDiv.style.color = '#4a7cdf';
+        allDiv.onclick = function() {
+          _rtFilterCol = null;
+          _rtFilterVal = null;
+          document.getElementById('resultFilterLabel').textContent = '';
+          buildResultTable();
+          dd.style.display = 'none';
+        };
+        dd.appendChild(allDiv);
+        for (var s = 0; s < sorted.length; s++) {
+          (function(val, colKey) {
+            var div = document.createElement('div');
+            div.textContent = val;
+            div.onclick = function() {
+              _rtFilterCol = colKey;
+              _rtFilterVal = val;
+              var headerText = th.childNodes[0].textContent.trim();
+              document.getElementById('resultFilterLabel').innerHTML = '<b>' + headerText + '</b>: ' + val;
+              buildResultTable();
+              dd.style.display = 'none';
+            };
+            dd.appendChild(div);
+          })(sorted[s], col);
+        }
+        var rect = th.getBoundingClientRect();
+        dd.style.left = rect.left + 'px';
+        dd.style.top = (rect.bottom + 2) + 'px';
+        dd.style.maxWidth = '280px';
+        dd.style.display = 'block';
+      });
+    })();
+
+    function buildResultTable() {
+      var tbody = document.getElementById('resultTableBody');
+      tbody.innerHTML = '';
+      if (!allRowsCache || allRowsCache.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px; color:#999;">데이터가 없습니다.</td></tr>';
+        document.getElementById('resultCount').textContent = '';
+        return;
+      }
+      var fCol = _rtFilterCol;
+      var fVal = _rtFilterVal;
+      var cols = [
+        { key: 'colA', label: 'No.', align: 'center', fmt: function(v) { return padThreeDigits(v); } },
+        { key: 'colB', label: '학술지', align: 'left' },
+        { key: 'colD', label: '저자', align: 'left' },
+        { key: 'colL', label: '혼동 여부', align: 'center' },
+        { key: 'colO', label: '개념 有/無', align: 'center' },
+        { key: 'col_ref_cat1', label: '참조 분과', align: 'center' },
+        { key: 'col_ref_cat2', label: '분야', align: 'center' },
+        { key: 'colQ', label: '이론', align: 'center' },
+        { key: 'colG', label: '"교육적 00"?', align: 'center' },
+        { key: 'colJ', label: 'Meaning', align: 'left' }
+      ];
+      var count = 0;
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (!r.colL || !String(r.colL).trim()) continue;
+        // 열 필터
+        if (fCol && fVal) {
+          var cellVal = String(r[fCol] || '').trim();
+          var matched = false;
+          var plusSplitCols = ['colG','col_ref_cat1','col_ref_cat2','colQ'];
+          if (fCol === 'colD') {
+            var parts = cellVal.split(/[,&]|(?:\band\b)/i);
+            for (var p = 0; p < parts.length; p++) { if (parts[p].trim() === fVal) { matched = true; break; } }
+          } else if (plusSplitCols.indexOf(fCol) !== -1) {
+            var parts = cellVal.split('+');
+            for (var p = 0; p < parts.length; p++) { if (parts[p].trim() === fVal) { matched = true; break; } }
+          } else {
+            matched = (cellVal === fVal);
+          }
+          if (!matched) continue;
+        }
+        count++;
+        var tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.setAttribute('data-idx', i);
+        var isEven = count % 2 === 0;
+        tr.style.background = isEven ? '#f7f8fa' : '';
+        tr.onmouseenter = function() { this.style.background = '#e8f0fe'; };
+        tr.onmouseleave = function() { this.style.background = this.getAttribute('data-bg'); };
+        tr.setAttribute('data-bg', isEven ? '#f7f8fa' : '');
+        tr.onclick = function() {
+          var idx = parseInt(this.getAttribute('data-idx'));
+          dataIndex = idx;
+          displayCurrentRow();
+          closeVizModal();
+        };
+        for (var c = 0; c < cols.length; c++) {
+          var col = cols[c];
+          var td = document.createElement('td');
+          td.style.padding = '8px 6px';
+          td.style.borderBottom = '1px solid #eee';
+          td.style.fontSize = '13px';
+          td.style.whiteSpace = (col.key === 'colJ') ? 'normal' : 'nowrap';
+          td.style.overflow = 'hidden';
+          td.style.textOverflow = 'ellipsis';
+          td.style.maxWidth = (col.key === 'colJ') ? '300px' : '140px';
+          if (col.align) td.style.textAlign = col.align;
+          var val = col.fmt ? col.fmt(r[col.key]) : String(r[col.key] || '');
+          if (fCol && fVal && col.key === fCol) {
+            td.innerHTML = '<mark style="background:#ffeaa7;padding:0 1px;">' + escapeHtml(val) + '</mark>';
+          } else {
+            td.textContent = val;
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      document.getElementById('resultCount').textContent = count + '건';
+    }
+
     function showSankeyModal() { openVizModal('spectrum'); }
     function closeSankeyModal() { closeVizModal(); }
 
