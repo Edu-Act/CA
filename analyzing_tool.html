@@ -1420,7 +1420,7 @@
           <div class="action-group" style="margin-left: auto; flex-shrink:0;">
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
             <button class="btn action-btn-h" onclick="openVizModal('spectrum')" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Plot</button>
-            <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(AI)</button>
+            <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(IA)</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
             <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
           </div>
@@ -4459,7 +4459,7 @@
 
     function openDriveFolder() { var w=Math.round(1080*1.2),h=600; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://drive.google.com/drive/folders/1lDlUiQ4TiCB_UJkVyHONjOyKK4LR0DMS', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
     function openSheet() { window.open('https://docs.google.com/spreadsheets/d/1cjLPZ13HsKBWOrLOrK3znGBHoAYUaO3HlSHmtLpAIPY/edit?gid=839042060#gid=839042060', '_blank'); }
-    function openSheetAI() { var w=Math.round(1080*1.2),h=690; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://docs.google.com/spreadsheets/d/1q-4cSNmPKqZVpBBjmx4TcYd-W3PmAHJVOBqD8i1iv8o/edit?gid=0#gid=0', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
+    function openSheetAI() { var w=Math.round(1080*1.2),h=738; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://docs.google.com/spreadsheets/d/1q-4cSNmPKqZVpBBjmx4TcYd-W3PmAHJVOBqD8i1iv8o/edit?gid=0#gid=0', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
     function printPage() {
       var d = allRowsCache[dataIndex];
       if (d) {
