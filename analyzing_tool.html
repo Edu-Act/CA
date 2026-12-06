@@ -827,7 +827,7 @@
     }
 
     .header-check-items label:first-child {
-      min-width: 110px;
+      min-width: 155px;
     }
 
     .header-check-items input[type="radio"] {
@@ -1075,6 +1075,11 @@
     @page {
       size: letter;
       margin: 20mm;
+      @bottom-center {
+        content: counter(page);
+        font-size: 11px;
+        color: #666;
+      }
     }
     @media print {
       html, body {
@@ -1109,15 +1114,16 @@
         font-size: 15px;
         font-weight: 800;
         color: #222;
-        margin-bottom: 1.6em;
+        margin-bottom: 1.2em;
       }
       .print-apa-line {
         font-size: 14px;
         color: #222;
         line-height: 1.6;
-        margin-top: 4px;
-        padding-left: 6em;
-        text-indent: -6em;
+        margin-top: 0;
+        padding-left: 3em;
+        text-indent: -3em;
+        text-align: left;
       }
       .print-reasons {
         margin-top: 1.6em;
@@ -1142,6 +1148,20 @@
         white-space: pre-wrap;
         padding-left: 1em;
         text-align: justify;
+      }
+      .print-reason-sub {
+        font-weight: 400;
+        font-size: 13px;
+        color: #333;
+        padding-left: 1em;
+        line-height: 1.7;
+      }
+      .print-footer-line {
+        font-size: 15px;
+        font-weight: 800;
+        color: #222;
+        text-align: center;
+        margin-top: 5em;
       }
       body > *:not(.print-header-area) {
         display: none !important;
@@ -1443,7 +1463,7 @@
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
             <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(IA)</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
-            <button class="btn action-btn-h" onclick="openVizModal('result')" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Result</button>
+            <button class="btn action-btn-h" onclick="openVizModal()" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Result</button>
             <button class="btn btn-secondary action-btn-h" onclick="confirmLogout()">Log-out</button>
           </div>
         </div>
@@ -1555,39 +1575,6 @@
         </div>
       </div>
 
-      <!-- ④ [교육적] 어휘에 내포된 기능 (U열, V열) -->
-      <div class="expand-section section-functioning" id="sectionFunctioning">
-        <div class="expand-header" onclick="toggleSectionExpand('functioning')">
-          <div class="header-content">
-            <div class="header-check-items">
-              <label onclick="event.stopPropagation(); ">
-                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
-                [교육적] 어휘에 내포된 기능
-                <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
-                  → <select id="funcDropdown"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
-                  <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('func');">+
-                    <div class="add-popover" id="addPopoverFunc">
-                      <p>새로운 결과/기능 항목 입력</p>
-                      <input type="text" id="addPopInputFunc" placeholder="항목명을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
-                      <div class="popover-buttons">
-                        <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('func');">취소</button>
-                        <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('func');">추가</button>
-                      </div>
-                    </div>
-                  </span>
-                </span>
-              </label>
-              <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
-            </div>
-          </div>
-          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
-        </div>
-        <div class="expand-body">
-          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
-        </div>
-      </div>
-
-
       <!-- ③ 상식 참조 / 학적 지식 참조 (P열, Q열) -->
       <div class="expand-section section-sufficient" id="sectionReferencing">
         <div class="expand-header" onclick="toggleSectionExpand('referencing')">
@@ -1617,7 +1604,7 @@
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
-          <div id="commonCatRow" style="display:none; margin-top:6px; align-items:center; gap:6px;">
+          <div id="commonCatRow" style="display:none; margin-top:6px; margin-bottom:6px; padding-left:10px; align-items:center; gap:6px;">
             <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative;">
               <select id="commonCat1Dropdown" style="display:none;" onchange="onCommonCat1Change();"><option value="" disabled>하위 영역 선택</option><option value="상식" selected>상식</option></select>
               <div class="dropup-wrapper">
@@ -1635,8 +1622,8 @@
                 </div>
               </span>
             </span>
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:34px; position:relative;">
-              <select id="commonCat2Dropdown" style="display:none;"><option value="" disabled>참조 이론 선택</option><option value="상식" selected>상식</option></select>
+            <span class="inline-dropdown-group" id="commonCat2Group" style="display:none; margin-left:34px; position:relative;">
+              <select id="commonCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing');"><option value="" disabled selected>참조 이론 선택</option></select>
               <div class="dropup-wrapper">
                 <div class="dropup-trigger" id="commonCat2Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('commonCat2');">상식</div>
                 <div class="dropup-list" id="commonCat2List"></div>
@@ -1653,7 +1640,7 @@
               </span>
             </span>
           </div>
-          <div id="refCatRow" style="display:none; margin-top:6px; align-items:center; gap:6px;">
+          <div id="refCatRow" style="display:none; margin-top:6px; margin-bottom:6px; padding-left:10px; align-items:center; gap:6px;">
             <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative;">
               <div class="add-popover" id="addPopoverRefCat1">
                 <p>새로운 하위 영역 입력</p>
@@ -1681,7 +1668,7 @@
                 </div>
                 <div class="existing-items-hint" id="existingHintRefCat2"></div>
               </div>
-              <select id="refCat2Dropdown" style="display:none;"><option value="" disabled selected>참조 이론 선택</option></select>
+              <select id="refCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing');"><option value="" disabled selected>참조 이론 선택</option></select>
               <div class="dropup-wrapper">
                 <div class="dropup-trigger placeholder" id="refCat2Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('refCat2');">참조 이론 선택</div>
                 <div class="dropup-list" id="refCat2List"></div>
@@ -1689,6 +1676,38 @@
               <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat2');">+</span>
             </span>
           </div>
+        </div>
+      </div>
+
+      <!-- ④ [교육적] 어휘에 내포된 기능 (U열, V열) -->
+      <div class="expand-section section-functioning" id="sectionFunctioning">
+        <div class="expand-header" onclick="toggleSectionExpand('functioning')">
+          <div class="header-content">
+            <div class="header-check-items">
+              <label onclick="event.stopPropagation(); ">
+                <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
+                [교육적] 어휘에 내포된 기능
+                <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
+                  → <select id="funcDropdown" onchange="updateSaveButtonState('functioning');"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
+                  <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('func');">+
+                    <div class="add-popover" id="addPopoverFunc">
+                      <p>새로운 결과/기능 항목 입력</p>
+                      <input type="text" id="addPopInputFunc" placeholder="항목명을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
+                      <div class="popover-buttons">
+                        <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('func');">취소</button>
+                        <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('func');">추가</button>
+                      </div>
+                    </div>
+                  </span>
+                </span>
+              </label>
+              <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
+            </div>
+          </div>
+          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+        </div>
+        <div class="expand-body">
+          <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
         </div>
       </div>
 
@@ -1745,18 +1764,102 @@
   <!-- Sankey Flow Diagram Modal -->
   <!-- Unified Visualization Modal (Spectrum / T1 / T2) -->
   <div id="vizModalOverlay" onclick="if(event.target===this)closeVizModal();" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.45); z-index:9998; justify-content:center; align-items:center;">
-    <div style="background:#fff; border-radius:14px; width:96%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
+    <div style="background:#fff; border-radius:14px; width:86%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden;">
       <div style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative;">
         <div style="display:flex; align-items:center; gap:4px;">
-          <button id="vizTabResult" class="viz-tab viz-tab-active" onclick="switchVizTab('result')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#2ecc71; color:#fff;">Analysis Result</button>
-          <button id="vizTabSpectrum" class="viz-tab" onclick="switchVizTab('spectrum')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Spectrum</button>
-          <button id="vizTabT1" class="viz-tab" onclick="switchVizTab('t1')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Tree</button>
-          <button id="vizTabT2" class="viz-tab" onclick="switchVizTab('t2')" style="padding:10px 32px; font-size:15px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">Network</button>
+          <button id="vizTabConfusing" class="viz-tab viz-tab-active" onclick="switchVizTab('confusing')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e67e22; color:#fff;">교육(학)적?</button>
+          <button id="vizTabRefAll" class="viz-tab" onclick="switchVizTab('refall')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 영역</button>
+          <button id="vizTabFunctioning" class="viz-tab" onclick="switchVizTab('functioning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">기능 일람</button>
+          <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
+          <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
+          <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
+          <button id="vizTabResult" class="viz-tab" onclick="switchVizTab('result')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">연구물별 현황</button>
+          <button id="vizTabApaNo" class="viz-tab" onclick="switchVizTab('apano')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(학술지별)</button>
+          <button id="vizTabApaAlpha" class="viz-tab" onclick="switchVizTab('apaalpha')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(APA)</button>
         </div>
-        <button onclick="closeVizModal()" style="position:absolute; right:20px; background:#e9ecef; border:none; cursor:pointer; font-size:13px; color:#555; padding:5px 14px; border-radius:5px; font-weight:600;">닫기</button>
+        <span id="modalZoomControls" style="position:absolute; right:120px; display:inline-flex; gap:4px;">
+          <button onclick="vizModalZoom(0.1)" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:16px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:700;">+</button>
+          <button onclick="vizModalZoom(-0.1)" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:16px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:700;">−</button>
+          <button onclick="vizModalZoomReset()" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:14px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:600;">⟲</button>
+        </span>
+        <button onclick="closeVizModal()" style="position:absolute; right:40px; background:#e9ecef; border:none; cursor:pointer; font-size:14px; color:#555; padding:7px 18px; border-radius:6px; font-weight:600;">닫기</button>
+      </div>
+      <!-- 개념 지형도 (Treemap) Tab -->
+      <div id="vizPanelTreemap" style="flex:1; overflow:auto; padding:16px; display:flex; align-items:center; justify-content:center; position:relative;">
+        <div id="treemapContainer" style="position:relative; min-width:600px; min-height:400px; width:100%; height:100%;"></div>
+      </div>
+      <!-- 교육(학)적? Tab -->
+      <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlConfusing">
+          <button onclick="vizZoom('confusing', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('confusing', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('confusing')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerConfusing" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapConfusing" style="transform-origin:0 0; display:inline-block;">
+            <div id="confusingEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="confusingSvg" style="display:none;"></svg>
+          </div>
+        </div>
+      </div>
+      <!-- 참조 영역(전체) Tab -->
+      <div id="vizPanelRefAll" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlRefAll">
+          <button onclick="vizZoom('refall', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('refall', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('refall')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerRefAll" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapRefAll" style="transform-origin:0 0; display:inline-block;">
+            <div id="refallEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="refallSvg" style="display:none;"></svg>
+          </div>
+        </div>
+      </div>
+      <!-- 기능 일람 Tab -->
+      <div id="vizPanelFunctioning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlFunctioning">
+          <button onclick="vizZoom('functioning', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('functioning', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('functioning')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerFunctioning" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapFunctioning" style="transform-origin:0 0; display:inline-block;">
+            <div id="functioningEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="functioningSvg" style="display:none;"></svg>
+          </div>
+        </div>
+      </div>
+      <!-- [교육적]의 개념 Tab -->
+      <div id="vizPanelConcept" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlConcept">
+          <button onclick="vizZoom('concept', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('concept', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('concept')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerConcept" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapConcept" style="transform-origin:0 0; display:inline-block;">
+            <div id="conceptEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="conceptSvg" style="display:none;"></svg>
+          </div>
+        </div>
+      </div>
+      <!-- "교육적 00"의 개념 Tab -->
+      <div id="vizPanelCatMeaning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlCatMeaning">
+          <button onclick="vizZoom('catmeaning', 0.05)" title="확대">+</button>
+          <button onclick="vizZoom('catmeaning', -0.05)" title="축소">−</button>
+          <button onclick="vizZoomReset('catmeaning')" title="초기화">⟲</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerCatMeaning" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapCatMeaning" style="transform-origin:0 0; display:inline-block;">
+            <div id="catmeaningEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="catmeaningSvg" style="display:none;"></svg>
+          </div>
+        </div>
       </div>
       <!-- Analysis Result Tab -->
-      <div id="vizPanelResult" style="flex:1; overflow:auto; padding:16px 24px; display:flex; flex-direction:column;">
+      <div id="vizPanelResult" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
         <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; flex-shrink:0;">
           <span id="resultFilterLabel" style="font-size:13px; color:#555;"></span>
           <span id="resultCount" style="font-size:13px; color:#888;"></span>
@@ -1769,12 +1872,12 @@
                 <th class="rt-th" style="text-align:left; min-width:60px;" data-col="colB">학술지 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="rt-th" style="text-align:left; min-width:60px;" data-col="colD">저자 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="rt-th" style="text-align:center; min-width:70px;" data-col="colL">혼동 여부 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="rt-th" style="text-align:center; min-width:80px;" data-col="colO">개념 有/無 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="rt-th" style="text-align:center; min-width:60px;" data-col="col_ref_cat1">참조 분과 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="col_ref_cat2">분야 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="colQ">이론 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="col_ref_cat2">참조 분야 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="colQ">참조 이론 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:center; min-width:60px;" data-col="colS">기능? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="rt-th" style="text-align:center; min-width:100px;" data-col="colG">"교육적 00"? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="rt-th" style="text-align:left; min-width:120px;" data-col="colJ">Meaning <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="rt-th" style="text-align:left; min-width:120px;" data-col="colJ">"교육적 00"! <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               </tr>
             </thead>
             <tbody id="resultTableBody"></tbody>
@@ -1784,47 +1887,21 @@
       <!-- Result Table dropdown (same style as search modal) -->
       <div id="rtDropdown" style="display:none; position:fixed; z-index:10001; background:#fff; border:1px solid #ddd; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,0.15); max-height:300px; overflow:auto; min-width:120px;">
       </div>
-      <!-- Spectrum (Sankey) Tab -->
-      <div id="vizPanelSpectrum" style="flex:1; overflow:hidden; padding:0; display:flex; position:relative;">
-        <div class="viz-zoom-controls" id="zoomCtrlSpectrum">
-          <button onclick="vizZoom('spectrum', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('spectrum', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('spectrum')" title="초기화">⟲</button>
+      <!-- 분석 연구물 목록(학술지별) Tab -->
+      <div id="vizPanelApaNo" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
+        <div style="flex-shrink:0; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
+          <input type="text" id="apaNoSearch" placeholder="검색어를 입력하세요..." oninput="buildApaNoList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
+          <span id="apaNoCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
         </div>
-        <div class="viz-pan-container" id="vizPanContainerSpectrum" style="flex:1; overflow:hidden; cursor:grab;">
-          <div class="viz-transform-wrapper" id="vizWrapSpectrum" style="transform-origin:0 0; display:inline-block;">
-            <div id="sankeyEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-            <svg id="sankeySvg" style="display:none;"></svg>
-          </div>
-        </div>
+        <div id="apaNoListContainer" style="flex:1; overflow:auto;"></div>
       </div>
-      <!-- T1 (Tree) Tab -->
-      <div id="vizPanelT1" style="flex:1; overflow:hidden; padding:0; display:none; position:relative;">
-        <div class="viz-zoom-controls" id="zoomCtrlT1">
-          <button onclick="vizZoom('t1', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('t1', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('t1')" title="초기화">⟲</button>
+      <!-- 분석 연구물 목록(APA) Tab -->
+      <div id="vizPanelApaAlpha" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
+        <div style="flex-shrink:0; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
+          <input type="text" id="apaAlphaSearch" placeholder="검색어를 입력하세요..." oninput="buildApaAlphaList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
+          <span id="apaAlphaCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
         </div>
-        <div class="viz-pan-container" id="vizPanContainerT1" style="flex:1; overflow:hidden; cursor:grab;">
-          <div class="viz-transform-wrapper" id="vizWrapT1" style="transform-origin:0 0; display:inline-block;">
-            <div id="treeEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-            <svg id="treeSvg" style="display:none;"></svg>
-          </div>
-        </div>
-      </div>
-      <!-- T2 (Network Tree) Tab -->
-      <div id="vizPanelT2" style="flex:1; overflow:hidden; padding:0; display:none; position:relative;">
-        <div class="viz-zoom-controls" id="zoomCtrlT2">
-          <button onclick="vizZoom('t2', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('t2', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('t2')" title="초기화">⟲</button>
-        </div>
-        <div class="viz-pan-container" id="vizPanContainerT2" style="flex:1; overflow:hidden; cursor:grab;">
-          <div class="viz-transform-wrapper" id="vizWrapT2" style="transform-origin:0 0; display:inline-block;">
-            <div id="tree2Empty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
-            <svg id="tree2Svg" style="display:none;"></svg>
-          </div>
-        </div>
+        <div id="apaAlphaListContainer" style="flex:1; overflow:auto;"></div>
       </div>
     </div>
   </div>
@@ -2155,14 +2232,33 @@
         textarea.value = reason;
       }
 
-      // Extra columns (referencing cat1/cat2) → set dropdowns
+      // Extra columns (referencing cat1/cat2) → set dropdowns based on radio selection
       if (map.hasExtraCols) {
         var extraVal1 = document.getElementById('aiModalExtraField1').textContent || '';
         var extraVal2 = document.getElementById('aiModalExtraField2').textContent || '';
         if (extraVal1 === '-') extraVal1 = '';
         if (extraVal2 === '-') extraVal2 = '';
-        if (extraVal1) setDropdownValue('refCat1Dropdown', extraVal1);
-        if (extraVal2) setDropdownValue('refCat2Dropdown', extraVal2);
+        // Determine which set of dropdowns to use
+        var refRadioCommon = document.getElementById('radioRefCommon');
+        var isCommonRef = refRadioCommon && refRadioCommon.checked;
+        if (isCommonRef) {
+          setDropdownValue('commonCat1Dropdown', extraVal1);
+          var cc2gApply = document.getElementById('commonCat2Group');
+          if (extraVal2) {
+            setDropdownValue('commonCat2Dropdown', extraVal2);
+            syncDropupTrigger('commonCat2Dropdown');
+            if (cc2gApply) cc2gApply.style.display = 'inline-flex';
+          } else {
+            var cc2Apply = document.getElementById('commonCat2Dropdown');
+            if (cc2Apply) cc2Apply.value = '';
+            var cc2tApply = document.getElementById('commonCat2Trigger');
+            if (cc2tApply) { cc2tApply.textContent = '참조 이론 선택'; cc2tApply.classList.add('placeholder'); }
+            if (cc2gApply) cc2gApply.style.display = 'none';
+          }
+        } else {
+          setDropdownValue('refCat1Dropdown', extraVal1);
+          setDropdownValue('refCat2Dropdown', extraVal2);
+        }
       }
 
       updateSectionEmptyStates();
@@ -2700,11 +2796,15 @@
         ddGroup.style.display = 'none';
         if (catRow) catRow.style.display = 'none';
         if (commonCatRow) commonCatRow.style.display = 'flex';
-        // Set defaults to 상식
+        // Set defaults: commonCat1=상식, commonCat2=empty (hidden)
         setDropdownValue('commonCat1Dropdown', '상식');
-        setDropdownValue('commonCat2Dropdown', '상식');
         syncDropupTrigger('commonCat1Dropdown');
-        syncDropupTrigger('commonCat2Dropdown');
+        var cc2g = document.getElementById('commonCat2Group');
+        if (cc2g) cc2g.style.display = 'none';
+        var cc2 = document.getElementById('commonCat2Dropdown');
+        if (cc2) { cc2.value = ''; }
+        var cc2t = document.getElementById('commonCat2Trigger');
+        if (cc2t) { cc2t.textContent = '참조 이론 선택'; cc2t.classList.add('placeholder'); }
       }
     }
 
@@ -3810,7 +3910,9 @@
       syncDropupTrigger('refCat2Dropdown');
       document.getElementById('commonCatRow').style.display = 'none';
       document.getElementById('commonCat1Dropdown').innerHTML = '<option value="" disabled>하위 영역 선택</option><option value="상식" selected>상식</option>';
-      document.getElementById('commonCat2Dropdown').innerHTML = '<option value="" disabled>참조 이론 선택</option><option value="상식" selected>상식</option>';
+      document.getElementById('commonCat2Dropdown').innerHTML = '<option value="" disabled selected>참조 이론 선택</option>';
+      var cc2gReset = document.getElementById('commonCat2Group');
+      if (cc2gReset) cc2gReset.style.display = 'none';
       syncDropupTrigger('commonCat1Dropdown');
       syncDropupTrigger('commonCat2Dropdown');
       populateDropdownFromCache('funcDropdown', 'colS', '결과 혹은 기능 선택', true);
@@ -3870,9 +3972,19 @@
           document.getElementById('refCatRow').style.display = 'none';
           document.getElementById('commonCatRow').style.display = 'flex';
           setDropdownValue('commonCat1Dropdown', d.col_ref_cat2 || '상식');
-          setDropdownValue('commonCat2Dropdown', d.colQ || '상식');
           syncDropupTrigger('commonCat1Dropdown');
-          syncDropupTrigger('commonCat2Dropdown');
+          var cc2gLoad = document.getElementById('commonCat2Group');
+          if (d.colQ && String(d.colQ).trim()) {
+            setDropdownValue('commonCat2Dropdown', d.colQ);
+            syncDropupTrigger('commonCat2Dropdown');
+            if (cc2gLoad) cc2gLoad.style.display = 'inline-flex';
+          } else {
+            var cc2Load = document.getElementById('commonCat2Dropdown');
+            if (cc2Load) cc2Load.value = '';
+            var cc2tLoad = document.getElementById('commonCat2Trigger');
+            if (cc2tLoad) { cc2tLoad.textContent = '참조 이론 선택'; cc2tLoad.classList.add('placeholder'); }
+            if (cc2gLoad) cc2gLoad.style.display = 'none';
+          }
         } else {
           document.getElementById('radioRefAcademic').checked = true; document.getElementById('radioRefAcademic').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = '';
@@ -4590,16 +4702,12 @@
         var noStr = String(d.colA || '');
         while (noStr.length < 3) noStr = '0' + noStr;
 
-        // 제목줄: {001} category = meaning {result}
+        // 제목줄: {001} category
         var category = d.colG || '';
-        var meaningVal = d.colJ || '';
-        var result = d.colK || '';
         var titleParts = '{' + noStr + '} ' + category;
-        if (meaningVal.trim()) titleParts += ' = ' + meaningVal;
-        if (result.trim()) titleParts += ' {' + result + '}';
         document.getElementById('printTitleLine').textContent = titleParts;
 
-        // APA (학술지명+권 굵게)
+        // APA (학술지명+권 굵게, 내어쓰기)
         document.getElementById('printApa').innerHTML = formatAPA(d.colH || '', d.colB || '');
 
         // 판정 사유
@@ -4630,22 +4738,40 @@
           reasonsHtml += '</div>';
         }
 
-        // Section 2: 기대 결과/기능
+        // Section 3: 참조 영역 (R열=col_ref_cat1, S열=col_ref_cat2, T열=colQ, V열=colS)
+        if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
+          var refTop = String(d.col_ref_cat1).trim();
+          reasonsHtml += '<div class="print-reason-block">';
+          reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + escapeHtml(refTop) + '</div>';
+          if (refTop === '상식 참조' || refTop === '상식') {
+            // 상식인 경우
+            if (d.col_ref_cat2 && String(d.col_ref_cat2).trim()) {
+              reasonsHtml += '<div class="print-reason-sub">(참조된 상식) ' + escapeHtml(d.col_ref_cat2) + '</div>';
+              // S열(col_ref_cat2)에 "긍정적 변화"가 포함된 경우 V열(colS) 표시
+              if (String(d.col_ref_cat2).indexOf('긍정적 변화') !== -1 && d.colS && String(d.colS).trim()) {
+                reasonsHtml += '<div class="print-reason-sub" style="margin-bottom:0.6em;">(참조 기능) ' + escapeHtml(d.colS) + '</div>';
+                if (d.col_func_reason && String(d.col_func_reason).trim()) {
+                  reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason) + '</div>';
+                }
+              }
+            }
+          } else {
+            // 상식이 아닌 경우
+            if (d.col_ref_cat2 && String(d.col_ref_cat2).trim()) {
+              reasonsHtml += '<div class="print-reason-sub">(참조 분야) ' + escapeHtml(d.col_ref_cat2) + '</div>';
+            }
+            if (d.colQ && String(d.colQ).trim()) {
+              reasonsHtml += '<div class="print-reason-sub">(참조 이론) ' + escapeHtml(d.colQ) + '</div>';
+            }
+          }
+          reasonsHtml += '</div>';
+        }
+
+        // Section 2: 결과/기능
         if (d.colS && String(d.colS).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colS) + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason || '') + '</div>';
-          reasonsHtml += '</div>';
-        }
-
-        // Section 3: 참조 영역 (R열 - S열 - T열)
-        if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
-          var refParts = [escapeHtml(d.col_ref_cat1)];
-          if (d.col_ref_cat2 && String(d.col_ref_cat2).trim()) refParts.push(escapeHtml(d.col_ref_cat2));
-          if (d.colQ && String(d.colQ).trim()) refParts.push(escapeHtml(d.colQ));
-          reasonsHtml += '<div class="print-reason-block">';
-          reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + refParts.join(' - ') + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colR || '') + '</div>';
           reasonsHtml += '</div>';
         }
 
@@ -4654,6 +4780,14 @@
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
+          reasonsHtml += '</div>';
+        }
+
+        // 문서 맨 마지막: "category" = 'meaning'
+        var meaningVal = d.colJ || '';
+        if (category.trim() || meaningVal.trim()) {
+          reasonsHtml += '<div class="print-footer-line">';
+          reasonsHtml += '"' + escapeHtml(category) + '" = \'' + escapeHtml(meaningVal) + '\'';
           reasonsHtml += '</div>';
         }
 
@@ -5445,26 +5579,26 @@
 
     // ── Sankey Flow Diagram ──
     // ── Unified Viz Modal ──
-    var _vizBuilt = { result: false, spectrum: false, t1: false, t2: false };
+    var _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apano: false, apaalpha: false };
     function openVizModal(tab) {
       var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
-      _vizBuilt = { result: false, spectrum: false, t1: false, t2: false };
+      _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apano: false, apaalpha: false };
       // Reset column filter
       _rtFilterCol = null;
       _rtFilterVal = null;
       var filterLabel = document.getElementById('resultFilterLabel');
       if (filterLabel) filterLabel.textContent = '';
-      switchVizTab(tab || 'result');
+      switchVizTab(tab || 'confusing');
     }
     function closeVizModal() {
       document.getElementById('vizModalOverlay').style.display = 'none';
     }
     function switchVizTab(tab) {
-      var tabs = ['result', 'spectrum', 't1', 't2'];
-      var tabColors = { result: '#2ecc71', spectrum: '#3498db', t1: '#27ae60', t2: '#e67e22' };
-      var panelIds = { result: 'vizPanelResult', spectrum: 'vizPanelSpectrum', t1: 'vizPanelT1', t2: 'vizPanelT2' };
-      var tabBtnIds = { result: 'vizTabResult', spectrum: 'vizTabSpectrum', t1: 'vizTabT1', t2: 'vizTabT2' };
+      var tabs = ['treemap', 'confusing', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apano', 'apaalpha'];
+      var tabColors = { treemap: '#2196F3', confusing: '#e67e22', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
+      var panelIds = { treemap: 'vizPanelTreemap', confusing: 'vizPanelConfusing', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
+      var tabBtnIds = { treemap: 'vizTabTreemap', confusing: 'vizTabConfusing', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var panel = document.getElementById(panelIds[t]);
@@ -5483,13 +5617,57 @@
       if (!_vizBuilt[tab]) {
         _vizBuilt[tab] = true;
         setTimeout(function() {
-          if (tab === 'result') buildResultTable();
-          else if (tab === 'spectrum') buildSankey();
-          else if (tab === 't1') buildTree();
-          else if (tab === 't2') buildTree2();
-          // Auto fit-to-view after build (plots only)
-          if (tab !== 'result') setTimeout(function() { vizFitToView(tab); }, 50);
+          if (tab === 'treemap') buildTreemapPlot();
+          else if (tab === 'confusing') buildConfusingPlot();
+          else if (tab === 'refall') buildRefAllPlot();
+          else if (tab === 'functioning') buildFunctioningPlot();
+          else if (tab === 'concept') buildConceptPlot();
+          else if (tab === 'catmeaning') buildCatMeaningPlot();
+          else if (tab === 'result') buildResultTable();
+          else if (tab === 'apano') buildApaNoList();
+          else if (tab === 'apaalpha') buildApaAlphaList();
+          // No auto fit-to-view — SVGs are self-sizing via viewBox
         }, 100);
+      }
+      // Track current SVG
+      var svgMap = { confusing:'confusingSvg', refall:'refallSvg', functioning:'functioningSvg', concept:'conceptSvg', catmeaning:'catmeaningSvg' };
+      _currentVizSvgId = svgMap[tab] || '';
+      _currentVizTab = tab;
+      // Show zoom controls for plot/treemap tabs, hide for table/list tabs
+      var zoomCtrl = document.getElementById('modalZoomControls');
+      var hasZoom = svgMap[tab] || tab === 'treemap';
+      if (zoomCtrl) zoomCtrl.style.display = hasZoom ? 'inline-flex' : 'none';
+      // Hide all legends
+      var allLegends = document.querySelectorAll('[id$="_legend"]');
+      for (var al = 0; al < allLegends.length; al++) allLegends[al].style.display = 'none';
+    }
+    var _currentVizTab = '';
+    function vizModalZoom(delta) {
+      var tab = _currentVizTab;
+      if (!tab) return;
+      if (tab === 'treemap') {
+        // Zoom treemap container
+        var tc = document.getElementById('treemapContainer');
+        if (!tc) return;
+        var cur = parseFloat(tc.dataset.scale || '1');
+        cur = Math.max(0.3, Math.min(3, cur + delta));
+        tc.dataset.scale = cur;
+        tc.style.transform = 'scale(' + cur + ')';
+        tc.style.transformOrigin = 'center center';
+      } else {
+        vizZoom(tab, delta * 0.5);
+      }
+    }
+    function vizModalZoomReset() {
+      var tab = _currentVizTab;
+      if (!tab) return;
+      if (tab === 'treemap') {
+        var tc = document.getElementById('treemapContainer');
+        if (!tc) return;
+        tc.dataset.scale = '1';
+        tc.style.transform = '';
+      } else {
+        vizZoomReset(tab);
       }
     }
     // ── Result Table Header Dropdown (column-specific filter) ──
@@ -5564,6 +5742,796 @@
       });
     })();
 
+    // ── Shared: build a generic Network plot into a pre-existing SVG ──
+    // ── Network Plot with Left Legend ──
+    // ── Network Plot v5: right legend toggle, zoom controls, anti-crossing ──
+    // ── Network Plot v6: parent-grouped ordering, vertical center, wider spacing ──
+    // ── Network Plot v7: fit-to-container, recursive parent grouping ──
+    function buildNetworkPlot(config) {
+      var emptyEl = document.getElementById(config.emptyId);
+      var svgEl = document.getElementById(config.svgId);
+      if (!allRowsCache || allRowsCache.length === 0) { emptyEl.textContent = '데이터가 없습니다.'; return; }
+      var rows = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        if (allRowsCache[i].colL && String(allRowsCache[i].colL).trim()) rows.push(allRowsCache[i]);
+      }
+      if (rows.length === 0) { emptyEl.textContent='분석된 데이터가 없습니다.'; emptyEl.style.display=''; svgEl.style.display='none'; return; }
+
+      var data = config.dataFn(rows), LN = data.levelNodes, ED = data.edges, NL = config.levels.length;
+      var NS = 'http://www.w3.org/2000/svg';
+
+      // Build sorted arrays (count desc)
+      var LA = [];
+      for (var li = 0; li < NL; li++) {
+        var a=[], ks=Object.keys(LN[li]);
+        ks.sort(function(x,y){ return LN[li][y].count - LN[li][x].count; });
+        for (var k=0;k<ks.length;k++) a.push({name:ks[k],count:LN[li][ks[k]].count,meta:LN[li][ks[k]].meta||{}});
+        LA.push(a);
+      }
+
+      // === RECURSIVE PARENT-GROUPED ORDERING (top-down, 2 passes) ===
+      for (var pass = 0; pass < 2; pass++) {
+        for (var li = 1; li < NL; li++) {
+          if (LA[li].length <= 1) continue;
+          // Build: for each child, find ALL parents and their current positions
+          var childInfo = {};
+          for (var ei=0; ei<ED.length; ei++) for (var ek in ED[ei]) {
+            var e = ED[ei][ek];
+            if (e.toLvl === li) {
+              if (!childInfo[e.to]) childInfo[e.to] = [];
+              // Find parent's current position index
+              var pIdx = -1;
+              for (var pi=0; pi<LA[e.fromLvl].length; pi++) {
+                if (LA[e.fromLvl][pi].name === e.from) { pIdx = pi; break; }
+              }
+              childInfo[e.to].push({ parentIdx: pIdx, parentLvl: e.fromLvl, count: e.count });
+            }
+          }
+          // Compute weighted parent position for each child
+          for (var c=0; c<LA[li].length; c++) {
+            var nd = LA[li][c];
+            var info = childInfo[nd.name] || [];
+            var sumP=0, sumW=0;
+            for (var pi=0; pi<info.length; pi++) {
+              if (info[pi].parentIdx >= 0) { sumP += info[pi].parentIdx * info[pi].count; sumW += info[pi].count; }
+            }
+            // Use weighted position * 1000 + count for stable sort
+            nd._sortKey = sumW > 0 ? (sumP / sumW) * 1000 : 999000;
+          }
+          LA[li].sort(function(a,b) {
+            if (Math.abs(a._sortKey - b._sortKey) > 0.5) return a._sortKey - b._sortKey;
+            return b.count - a.count;
+          });
+        }
+      }
+      if (config.customSort) config.customSort(LA);
+
+      // === Layout — use viewBox for fit-to-container ===
+      var sp = config.nodeSpacing || 140;
+      var lh = config.levelH || 100;
+      var maxN=0;
+      for (var li=0;li<NL;li++) if(LA[li].length>maxN) maxN=LA[li].length;
+      var VW = Math.max(400, 80+(maxN-1)*sp+80); // viewBox width
+      var VH = 70 + (NL-1)*lh + 70; // viewBox height
+      function ly(l){ return 70 + l*lh; }
+
+      // Position nodes centered in viewBox
+      var NP=[];
+      for (var li=0;li<NL;li++){
+        NP.push({});
+        var a=LA[li]; if(a.length===0) continue;
+        var tw=(a.length-1)*sp;
+        var sx=VW/2-tw/2;
+        for (var n=0;n<a.length;n++) NP[li][a[n].name]={x:sx+n*sp, y:ly(li)};
+      }
+
+      // postLayout: allows plot-specific position overrides
+      if (config.postLayout) {
+        var plResult = config.postLayout(NP, LA, VW, sp, ly);
+        if (plResult && plResult.VW) VW = plResult.VW;
+      }
+
+      // === Setup SVG — responsive, fits container ===
+      svgEl.innerHTML='';
+      svgEl.removeAttribute('width');
+      svgEl.removeAttribute('height');
+      svgEl.setAttribute('viewBox','0 0 '+VW+' '+VH);
+      svgEl.setAttribute('preserveAspectRatio','xMidYMid meet');
+      svgEl.style.cssText='display:block; width:100%; height:100%; max-width:100%; max-height:100%;';
+      emptyEl.style.display='none';
+
+      // Reset wrapper
+      var wrapEl=svgEl.parentElement;
+      if(wrapEl && wrapEl.classList.contains('viz-transform-wrapper')){
+        wrapEl.style.cssText='width:100%; height:100%; display:flex; align-items:center; justify-content:center;';
+      }
+      // Pan container
+      var panCont = wrapEl ? wrapEl.parentElement : null;
+      if(panCont && panCont.classList.contains('viz-pan-container')){
+        panCont.style.cssText='flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;';
+      }
+      // Panel
+      var panel=svgEl.closest('[id^="vizPanel"]');
+      if(panel){
+        panel.style.display='flex'; panel.style.flexDirection='column';
+        var zc=panel.querySelector('.viz-zoom-controls'); if(zc) zc.style.display='';
+      }
+
+      // === Draw edges ===
+      for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+        var e=ED[ei][ek];
+        var fp=NP[e.fromLvl]?NP[e.fromLvl][e.from]:null;
+        var tp=NP[e.toLvl]?NP[e.toLvl][e.to]:null;
+        if(!fp||!tp) continue;
+        var fR=Math.min(10,4+(LN[e.fromLvl][e.from]||{count:1}).count*0.5);
+        var tR=Math.min(10,4+(LN[e.toLvl][e.to]||{count:1}).count*0.5);
+        var x1=fp.x,y1=fp.y+fR+1,x2=tp.x,y2=tp.y-tR-1;
+        var my=(y1+y2)/2;
+        var col=e.edgeColor||config.levels[e.fromLvl].color;
+        var p=document.createElementNS(NS,'path');
+        p.setAttribute('d','M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2);
+        p.setAttribute('fill','none');p.setAttribute('stroke',col);
+        p.setAttribute('stroke-width',Math.max(1,Math.min(3,e.count*0.5)));
+        p.setAttribute('stroke-opacity','0.4');
+        svgEl.appendChild(p);
+      }
+
+      // === Draw nodes ===
+      for (var li=0;li<NL;li++) for (var n=0;n<LA[li].length;n++){
+        var nd=LA[li][n],pos=NP[li][nd.name];
+        if(!pos) continue;
+        var col=nd.meta.color||config.levels[li].color;
+        var r=Math.min(10,4+nd.count*0.5);
+        var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel;
+
+        var cc=document.createElementNS(NS,'circle');
+        cc.setAttribute('cx',pos.x);cc.setAttribute('cy',pos.y);cc.setAttribute('r',r);
+        cc.setAttribute('fill',col);cc.setAttribute('stroke','#fff');cc.setAttribute('stroke-width','1.5');
+        svgEl.appendChild(cc);
+
+        if(isRoot){
+          // Root: label ABOVE, count in circle
+          var rl=document.createElementNS(NS,'text');
+          rl.setAttribute('x',pos.x);rl.setAttribute('y',pos.y-r-8);
+          rl.setAttribute('text-anchor','middle');rl.setAttribute('font-size','13');
+          rl.setAttribute('font-weight','700');rl.setAttribute('fill','#333');
+          rl.textContent=nd.name;svgEl.appendChild(rl);
+          if(r>=6){var ct=document.createElementNS(NS,'text');ct.setAttribute('x',pos.x);ct.setAttribute('y',pos.y+1);ct.setAttribute('text-anchor','middle');ct.setAttribute('dominant-baseline','middle');ct.setAttribute('font-size',Math.min(8,r)+'');ct.setAttribute('font-weight','700');ct.setAttribute('fill','#fff');ct.setAttribute('pointer-events','none');ct.textContent=nd.count;svgEl.appendChild(ct);}
+        } else if(isBig){
+          // Big: full label below, count below that
+          var bl=document.createElementNS(NS,'text');
+          bl.setAttribute('x',pos.x);bl.setAttribute('y',pos.y+r+14);
+          bl.setAttribute('text-anchor','middle');bl.setAttribute('font-size','12');
+          bl.setAttribute('font-weight','700');bl.setAttribute('fill','#333');
+          bl.textContent=nd.name;svgEl.appendChild(bl);
+          var bc=document.createElementNS(NS,'text');
+          bc.setAttribute('x',pos.x);bc.setAttribute('y',pos.y+r+28);
+          bc.setAttribute('text-anchor','middle');bc.setAttribute('font-size','10');bc.setAttribute('fill','#888');
+          bc.textContent='('+nd.count+')';svgEl.appendChild(bc);
+        } else {
+          // Normal: short label below
+          if(nd.name.length>8){
+            // Multi-line: split name into lines of ~8 chars at word/punctuation boundaries
+            var nm=nd.name,lines=[],cur='';
+            for(var ci=0;ci<nm.length;ci++){
+              cur+=nm[ci];
+              if(cur.length>=7&&ci<nm.length-1){
+                // try to split at punctuation or space
+                var canSplit=nm[ci+1]===' '||nm[ci]==='·'||nm[ci]==='('||nm[ci+1]==='('||nm[ci]===')'||nm[ci]===' ';
+                if(canSplit||cur.length>=10){lines.push(cur.trim());cur='';}
+              }
+            }
+            if(cur.trim())lines.push(cur.trim());
+            var fs=lines.length>2?'7':'8';
+            var lh2=lines.length>2?9:10;
+            for(var lni=0;lni<lines.length;lni++){
+              var ml=document.createElementNS(NS,'text');
+              ml.setAttribute('x',pos.x);ml.setAttribute('y',pos.y+r+10+lni*lh2);
+              ml.setAttribute('text-anchor','middle');ml.setAttribute('font-size',fs);ml.setAttribute('fill','#555');
+              ml.textContent=lines[lni];svgEl.appendChild(ml);
+            }
+            // Count below multi-line label
+            var countY=pos.y+r+10+(lines.length)*lh2+2;
+            var cb2=document.createElementNS(NS,'text');cb2.setAttribute('x',pos.x);cb2.setAttribute('y',countY);
+            cb2.setAttribute('text-anchor','middle');cb2.setAttribute('font-size','9');cb2.setAttribute('fill','#888');
+            cb2.textContent='('+nd.count+')';svgEl.appendChild(cb2);
+          } else {
+          var sl=document.createElementNS(NS,'text');
+          sl.setAttribute('x',pos.x);sl.setAttribute('y',pos.y+r+12);
+          sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size','10');sl.setAttribute('fill','#555');
+          sl.textContent=nd.name;svgEl.appendChild(sl);
+          // Count: in circle if big enough, else below label
+          if(r>=6){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(8,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;svgEl.appendChild(ct2);}
+          else{var cb=document.createElementNS(NS,'text');cb.setAttribute('x',pos.x);cb.setAttribute('y',pos.y+r+24);cb.setAttribute('text-anchor','middle');cb.setAttribute('font-size','9');cb.setAttribute('fill','#888');cb.textContent='('+nd.count+')';svgEl.appendChild(cb);}
+          }
+        }
+        // Hover
+        var hr=document.createElementNS(NS,'rect');
+        hr.setAttribute('x',pos.x-sp/2+5);hr.setAttribute('y',pos.y-r-10);
+        hr.setAttribute('width',sp-10);hr.setAttribute('height',r*2+40);
+        hr.setAttribute('fill','transparent');hr.setAttribute('cursor','pointer');
+        hr.setAttribute('data-name',nd.name);hr.setAttribute('data-count',nd.count);
+        hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
+        hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
+        svgEl.appendChild(hr);
+      }
+
+      // Right legend
+      var legendId=config.svgId+'_legend';
+      var existing=document.getElementById(legendId); if(existing) existing.remove();
+      var legendDiv=document.createElement('div');
+      legendDiv.id=legendId;
+      legendDiv.style.cssText='display:none; position:absolute; right:0; top:0; bottom:0; width:220px; background:#fff; border-left:1px solid #ddd; padding:14px 10px; overflow-y:auto; z-index:5; font-size:12px; line-height:1.6; box-shadow:-2px 0 8px rgba(0,0,0,0.08);';
+      for (var li=0;li<NL;li++){
+        if(LA[li].length===0) continue;
+        var lvlT=document.createElement('div');
+        lvlT.style.cssText='font-weight:700; color:'+config.levels[li].color+'; margin-top:'+(li>0?'10px':'0')+'; margin-bottom:3px; font-size:11px; border-bottom:1px solid '+config.levels[li].color+'33; padding-bottom:2px;';
+        lvlT.textContent=config.levels[li].label;
+        legendDiv.appendChild(lvlT);
+        for (var n=0;n<LA[li].length;n++){
+          var item=document.createElement('div');
+          item.style.cssText='display:flex; align-items:flex-start; gap:4px; padding:1px 0;';
+          item.innerHTML='<span style="flex-shrink:0;width:7px;height:7px;border-radius:50%;background:'+config.levels[li].color+';margin-top:4px;"></span><span style="color:#333;font-size:11px;">'+escapeHtml(LA[li][n].name)+' ('+LA[li][n].count+')</span>';
+          legendDiv.appendChild(item);
+        }
+      }
+      if(panel) panel.appendChild(legendDiv);
+    }
+
+    function toggleVizLegend(svgId){
+      var el=document.getElementById(svgId+'_legend'); if(!el) return;
+      var btn=document.getElementById('legendToggleBtn');
+      if(el.style.display==='none'){el.style.display='block';if(btn)btn.textContent='범례 숨기기';}
+      else{el.style.display='none';if(btn)btn.textContent='범례 보기';}
+    }
+
+    function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'교육적?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['교육적?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'교육적?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
+
+    function buildRefAllPlot(){buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'교육적?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:140,levelH:85,
+    customSort:function(LA){
+      // Sort each level: non-상식 first (left), 상식 last (right)
+      for(var li=1;li<LA.length;li++){
+        if(!LA[li]||LA[li].length<=1)continue;
+        LA[li].sort(function(a,b){
+          var aC=(a.meta&&a.meta.isCommon)?1:0, bC=(b.meta&&b.meta.isCommon)?1:0;
+          if(aC!==bC)return aC-bC;
+          return(a._sortKey||0)-(b._sortKey||0);
+        });
+      }
+    },
+    postLayout:function(NP,LA,VW,sp,ly){
+      // Split layout: non-상식 nodes LEFT of root, 상식 nodes RIGHT of root
+      var centerX=VW/2, gap=sp*0.7;
+      for(var li=1;li<LA.length;li++){
+        var a=LA[li];if(!a||a.length===0)continue;
+        var leftN=[],rightN=[];
+        for(var n=0;n<a.length;n++){
+          if(a[n].meta&&a[n].meta.isCommon)rightN.push(a[n]);
+          else leftN.push(a[n]);
+        }
+        // Position left group: rightmost at centerX - gap, going left
+        for(var n=0;n<leftN.length;n++){
+          var x=centerX-gap-(leftN.length-1-n)*sp;
+          NP[li][leftN[n].name]={x:x, y:ly(li)};
+        }
+        // Position right group: leftmost at centerX + gap, going right
+        for(var n=0;n<rightN.length;n++){
+          var x=centerX+gap+n*sp;
+          NP[li][rightN[n].name]={x:x, y:ly(li)};
+        }
+      }
+      // Recalculate VW to fit all nodes
+      var minX=Infinity,maxX=-Infinity;
+      for(var li=0;li<LA.length;li++)for(var k in NP[li]){
+        if(NP[li][k].x<minX)minX=NP[li][k].x;
+        if(NP[li][k].x>maxX)maxX=NP[li][k].x;
+      }
+      var newVW=Math.max(400,maxX-minX+160);
+      var shift=newVW/2-(minX+maxX)/2;
+      for(var li=0;li<LA.length;li++)for(var k in NP[li])NP[li][k].x+=shift;
+      return{VW:newVW};
+    },
+    dataFn:function(rows){var ln=[{},{},{},{},{}],ed=[{},{},{},{}];ln[0]['교육적?']={count:rows.length};for(var i=0;i<rows.length;i++){var r=rows[i],l1=String(r.col_ref_cat1||'').trim()||'(미분류)',l2=String(r.col_ref_cat2||'').trim()||'(미분류)';var isCommon=(l1==='상식 참조'||l1==='상식');if(!ln[1][l1]){ln[1][l1]={count:0,meta:{isCommon:isCommon}};}ln[1][l1].count++;if(!ln[2][l2]){ln[2][l2]={count:0,meta:{isCommon:isCommon}};}ln[2][l2].count++;var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'교육적?',to:l1,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;if(isCommon){var l4=String(r.colS||'').trim()||'(미분류)';if(!ln[4][l4]){ln[4][l4]={count:0,meta:{isCommon:true}};}ln[4][l4].count++;var k24=l2+'→f→'+l4;if(!ed[3][k24])ed[3][k24]={from:l2,to:l4,fromLvl:2,toLvl:4,count:0,edgeColor:'#FF9845'};ed[3][k24].count++;}else{var l3=String(r.colQ||'').trim()||'(미분류)';if(!ln[3][l3]){ln[3][l3]={count:0,meta:{isCommon:false}};}ln[3][l3].count++;var k23=l2+'→'+l3;if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;}}return{levelNodes:ln,edges:ed};}});}
+
+    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'교육적?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['교육적?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'교육적?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
+
+    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'기능',color:'#009688'},{label:'참조 이론',color:'#6DC8EC'},{label:'참조 분야',color:'#9270CA'},{label:'참조 분과',color:'#5AD8A6'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:140,levelH:80,customSort:function(LA){
+      // Level 5: 교육적??? left, 교육(학)적??? right
+      if(LA[5])LA[5].sort(function(a,b){var aE=(a.name==='교육적???')?0:(a.name==='교육(학)적???')?1:2;var bE=(b.name==='교육적???')?0:(b.name==='교육(학)적???')?1:2;if(aE!==bE)return aE-bE;return(a._sortKey||0)-(b._sortKey||0);});
+    },
+    postLayout:function(NP,LA,VW,sp,ly){
+      if(!_CED)return null;
+      for(var li=1;li<LA.length;li++){
+        var a=LA[li];if(!a||a.length<=1)continue;
+        // Calculate target x for each child = weighted avg of parent x
+        var items=[];
+        for(var n=0;n<a.length;n++){
+          var nd=a[n],sumX=0,sumW=0;
+          for(var ei=0;ei<_CED.length;ei++)for(var ek in _CED[ei]){
+            var e=_CED[ei][ek];
+            if(e.toLvl===li&&e.to===nd.name){
+              var px=NP[e.fromLvl]&&NP[e.fromLvl][e.from]?NP[e.fromLvl][e.from].x:VW/2;
+              sumX+=px*e.count;sumW+=e.count;
+            }
+          }
+          items.push({nd:nd,tx:sumW>0?sumX/sumW:VW/2});
+        }
+        // Sort by target x
+        items.sort(function(a2,b2){return a2.tx-b2.tx;});
+        // Place at target x, then push apart to ensure min spacing
+        var pos=[];
+        for(var n=0;n<items.length;n++) pos.push(items[n].tx);
+        // Forward pass: ensure min spacing
+        for(var n=1;n<pos.length;n++){
+          if(pos[n]<pos[n-1]+sp) pos[n]=pos[n-1]+sp;
+        }
+        // Backward pass: pull back toward target where possible
+        for(var n=pos.length-2;n>=0;n--){
+          var ideal=items[n].tx;
+          var maxAllowed=pos[n+1]-sp;
+          pos[n]=Math.min(maxAllowed,Math.max(pos[n],ideal));
+        }
+        // Center the group
+        var gMin=pos[0],gMax=pos[pos.length-1];
+        var shift=VW/2-(gMin+gMax)/2;
+        for(var n=0;n<items.length;n++){
+          NP[li][items[n].nd.name]={x:pos[n]+shift, y:ly(li)};
+        }
+      }
+      // Recalc VW
+      var mnX=Infinity,mxX=-Infinity;
+      for(var li=0;li<LA.length;li++)for(var k in NP[li]){
+        if(NP[li][k].x<mnX)mnX=NP[li][k].x;
+        if(NP[li][k].x>mxX)mxX=NP[li][k].x;
+      }
+      var nVW=Math.max(400,mxX-mnX+160);
+      var sh=nVW/2-(mnX+mxX)/2;
+      for(var li=0;li<LA.length;li++)for(var k in NP[li])NP[li][k].x+=sh;
+      return{VW:nVW};
+    },dataFn:function(rows){var ln=[{},{},{},{},{},{}],ed=[{},{},{},{},{}];ln[0]['[교육적]']={count:rows.length};for(var i=0;i<rows.length;i++){var r=rows[i],l1=String(r.colS||'').trim()||'(미분류)';var l4=String(r.col_ref_cat1||'').trim()||'(미분류)';var isCom=(l4==='상식 참조'||l4==='상식');var raw5=String(r.colL||'').trim();var l5=(raw5==='교육≠교육학'||raw5==='교육적≠교육학적')?'교육적???':(raw5==='교육=교육학'||raw5==='교육≈교육학'||raw5==='교육적≈교육학적')?'교육(학)적???':raw5;if(!ln[1][l1])ln[1][l1]={count:0};ln[1][l1].count++;if(!ln[4][l4])ln[4][l4]={count:0};ln[4][l4].count++;if(!ln[5][l5])ln[5][l5]={count:0,meta:{bigLabel:true}};ln[5][l5].count++;var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]',to:l1,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;if(isCom){var l3=String(r.col_ref_cat2||'').trim()||'(미분류)';if(!ln[3][l3])ln[3][l3]={count:0};ln[3][l3].count++;var k13=l1+'→s→'+l3;if(!ed[1][k13])ed[1][k13]={from:l1,to:l3,fromLvl:1,toLvl:3,count:0};ed[1][k13].count++;var k34=l3+'→'+l4;if(!ed[3][k34])ed[3][k34]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0};ed[3][k34].count++;}else{var l2=String(r.colQ||'').trim()||'(미분류)',l3=String(r.col_ref_cat2||'').trim()||'(미분류)';if(!ln[2][l2])ln[2][l2]={count:0};ln[2][l2].count++;if(!ln[3][l3])ln[3][l3]={count:0};ln[3][l3].count++;var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;var k23=l2+'→'+l3;if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;var k34b=l3+'→a→'+l4;if(!ed[3][k34b])ed[3][k34b]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0};ed[3][k34b].count++;}var k45=l4+'→'+l5;if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0};ed[4][k45].count++;}_CED=ed;return{levelNodes:ln,edges:ed};}});}
+
+    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:200,levelH:100,dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}return{levelNodes:ln,edges:ed};}});}
+
+    var _currentVizSvgId = '';
+
+
+            // ── Tooltip for all network plots ──
+    function showConfusingTooltip(ev, name, count) {
+      var tt = document.getElementById('confusingTooltip');
+      if (!tt) { tt = document.createElement('div'); tt.id = 'confusingTooltip'; tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.85); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:600; pointer-events:none; z-index:99999; white-space:nowrap;'; document.body.appendChild(tt); }
+      tt.textContent = name + ' (' + count + ')';
+      tt.style.display = 'block';
+      tt.style.left = (ev.clientX + 14) + 'px';
+      tt.style.top = (ev.clientY - 10) + 'px';
+    }
+    function hideConfusingTooltip() {
+      var tt = document.getElementById('confusingTooltip');
+      if (tt) tt.style.display = 'none';
+    }
+
+    // ── 개념 지형도 (Treemap) ──
+    function buildTreemapPlot() {
+      var container = document.getElementById('treemapContainer');
+      container.innerHTML = '';
+      if (!allRowsCache || allRowsCache.length === 0) {
+        container.innerHTML = '<div style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터가 없습니다.</div>';
+        return;
+      }
+      var rows = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (r.colL && String(r.colL).trim()) rows.push(r);
+      }
+      if (rows.length === 0) {
+        container.innerHTML = '<div style="color:#999; font-size:15px; padding:40px; text-align:center;">분석된 데이터가 없습니다.</div>';
+        return;
+      }
+
+      // Build hierarchy: R열→S열→T열, 상식인 경우 모든 참조분야에서 V열(기능)을 최하위로 표시
+      var tree = {};
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var lv1 = String(r.col_ref_cat1 || '').trim() || '(미분류)';
+        var lv2 = String(r.col_ref_cat2 || '').trim() || '(미분류)';
+        var lv3 = String(r.colQ || '').trim() || '(미분류)';
+        var func = String(r.colS || '').trim();
+        if (!tree[lv1]) tree[lv1] = { count: 0, children: {} };
+        tree[lv1].count++;
+        if (!tree[lv1].children[lv2]) tree[lv1].children[lv2] = { count: 0, children: {}, funcs: {} };
+        tree[lv1].children[lv2].count++;
+        var isCommonLv1 = (lv1 === '상식 참조' || lv1 === '상식');
+        if (isCommonLv1 && func) {
+          // 상식: 모든 참조분야에서 기능(V열)을 최하위로 표시
+          if (!tree[lv1].children[lv2].funcs[func]) tree[lv1].children[lv2].funcs[func] = 0;
+          tree[lv1].children[lv2].funcs[func]++;
+        } else {
+          if (!tree[lv1].children[lv2].children[lv3]) tree[lv1].children[lv2].children[lv3] = { count: 0 };
+          tree[lv1].children[lv2].children[lv3].count++;
+        }
+      }
+
+      // Squarified treemap layout
+      function squarify(items, x, y, w, h) {
+        var rects = [];
+        if (items.length === 0 || w <= 0 || h <= 0) return rects;
+        var total = 0;
+        for (var i = 0; i < items.length; i++) total += items[i].value;
+        if (total === 0) return rects;
+        // Sort descending
+        items.sort(function(a, b) { return b.value - a.value; });
+        var remaining = items.slice();
+        var cx = x, cy = y, cw = w, ch = h;
+        while (remaining.length > 0) {
+          var isWide = cw >= ch;
+          var side = isWide ? ch : cw;
+          var remTotal = 0;
+          for (var i = 0; i < remaining.length; i++) remTotal += remaining[i].value;
+          // Find optimal row
+          var row = [remaining[0]];
+          var rowSum = remaining[0].value;
+          var bestAspect = Infinity;
+          for (var i = 1; i < remaining.length; i++) {
+            var testSum = rowSum + remaining[i].value;
+            var rowFrac = testSum / remTotal;
+            var rowSide = side * 1;
+            var rowLen = isWide ? cw * rowFrac : ch * rowFrac;
+            // Check worst aspect ratio
+            var worst = 0;
+            var testRow = row.concat([remaining[i]]);
+            for (var j = 0; j < testRow.length; j++) {
+              var frac = testRow[j].value / testSum;
+              var a2 = frac * rowLen * side;
+              var s1 = Math.sqrt(a2);
+              var ar = (s1 > 0) ? Math.max(rowLen / s1, s1 / rowLen) : Infinity;
+              // simplified: use area-based
+              var cellW = isWide ? rowLen : side;
+              var cellH = isWide ? side : rowLen;
+              var cellFrac = testRow[j].value / testSum;
+              var cW2 = isWide ? rowLen : cellFrac * side;
+              var cH2 = isWide ? cellFrac * side : rowLen;
+              ar = Math.max(cW2 / (cH2 || 1), cH2 / (cW2 || 1));
+              if (ar > worst) worst = ar;
+            }
+            if (worst <= bestAspect) {
+              bestAspect = worst;
+              row.push(remaining[i]);
+              rowSum = testSum;
+            } else {
+              break;
+            }
+          }
+          // Layout the row
+          var rowFrac2 = rowSum / remTotal;
+          var rowLen2 = isWide ? cw * rowFrac2 : ch * rowFrac2;
+          var offset = 0;
+          for (var j = 0; j < row.length; j++) {
+            var cellFrac2 = row[j].value / rowSum;
+            var cellLen = (isWide ? ch : cw) * cellFrac2;
+            var rx, ry, rw2, rh2;
+            if (isWide) {
+              rx = cx; ry = cy + offset; rw2 = rowLen2; rh2 = cellLen;
+            } else {
+              rx = cx + offset; ry = cy; rw2 = cellLen; rh2 = rowLen2;
+            }
+            rects.push({ x: rx, y: ry, w: rw2, h: rh2, item: row[j] });
+            offset += cellLen;
+          }
+          if (isWide) { cx += rowLen2; cw -= rowLen2; }
+          else { cy += rowLen2; ch -= rowLen2; }
+          remaining = remaining.slice(row.length);
+        }
+        return rects;
+      }
+
+      // Distinct color palette per 참조 영역
+      var lv1Colors = ['#5B8FF9','#5AD8A6','#F6BD16','#E86452','#6DC8EC','#945FB9','#FF9845','#1E9493','#FF99C3','#A1887F'];
+      var totalW = container.clientWidth || 800;
+      var totalH = container.clientHeight || 500;
+
+      // Group: 상식 vs 학적 지식 (non-상식)
+      var commonTree = null, acadTree = { count: 0, children: {} };
+      var lv1Keys = Object.keys(tree);
+      for (var k = 0; k < lv1Keys.length; k++) {
+        var key = lv1Keys[k];
+        if (key === '상식 참조' || key === '상식') {
+          commonTree = tree[key]; commonTree._name = key;
+        } else {
+          // Merge into 학적 지식
+          acadTree.count += tree[key].count;
+          acadTree.children[key] = tree[key];
+        }
+      }
+      // Build top-level: 상식 (left) + 학적 지식 (right), with gap
+      var topItems = [];
+      var topGap = 16;
+      var totalCount = (commonTree ? commonTree.count : 0) + acadTree.count;
+      if (commonTree && acadTree.count > 0) {
+        var commonFrac = commonTree.count / totalCount;
+        var acadFrac = acadTree.count / totalCount;
+        var availW = totalW - topGap;
+        var cw = Math.max(100, availW * commonFrac);
+        var aw = availW - cw;
+        topItems.push({ name: commonTree._name, value: commonTree.count, data: commonTree, isAcad: false });
+        topItems.push({ name: '학적 지식', value: acadTree.count, data: acadTree, isAcad: true });
+        var lv1Rects = [
+          { x: 0, y: 0, w: cw, h: totalH, item: topItems[0] },
+          { x: cw + topGap, y: 0, w: aw, h: totalH, item: topItems[1] }
+        ];
+      } else if (commonTree) {
+        topItems.push({ name: commonTree._name, value: commonTree.count, data: commonTree, isAcad: false });
+        var lv1Rects = [{ x: 0, y: 0, w: totalW, h: totalH, item: topItems[0] }];
+      } else {
+        topItems.push({ name: '학적 지식', value: acadTree.count, data: acadTree, isAcad: true });
+        var lv1Rects = [{ x: 0, y: 0, w: totalW, h: totalH, item: topItems[0] }];
+      }
+
+      // Tooltip
+      if (!document.getElementById('treemapTooltip')) {
+        var tt = document.createElement('div');
+        tt.id = 'treemapTooltip';
+        tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.85); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:600; pointer-events:none; z-index:99999; white-space:nowrap;';
+        document.body.appendChild(tt);
+      }
+
+      function showTT(ev, text) {
+        var tt = document.getElementById('treemapTooltip');
+        tt.textContent = text;
+        tt.style.display = 'block';
+        tt.style.left = (ev.clientX + 14) + 'px';
+        tt.style.top = (ev.clientY - 10) + 'px';
+      }
+      function hideTT() { document.getElementById('treemapTooltip').style.display = 'none'; }
+
+      // Helper: render a cell with label
+      function makeCell(rx,ry,rw,rh,bg,borderW,borderColor,radius,name,count,fontSize,fontColor,fontWeight,parent,cellGap,centerLabel,hCenter){
+        var g=cellGap||0;
+        var d=document.createElement('div');
+        d.style.cssText='position:absolute; overflow:hidden; border-radius:'+radius+'px; border:'+borderW+'px solid '+borderColor+'; box-sizing:border-box; cursor:pointer;';
+        d.style.left=(rx+g)+'px';d.style.top=(ry+g)+'px';d.style.width=Math.max(0,rw-g*2)+'px';d.style.height=Math.max(0,rh-g*2)+'px';
+        d.style.background=bg;
+        d.setAttribute('data-name',name);d.setAttribute('data-count',count);
+        d.addEventListener('mousemove',function(ev){ev.stopPropagation();showTT(ev,this.getAttribute('data-name')+' ('+this.getAttribute('data-count')+')');});
+        d.addEventListener('mouseleave',hideTT);
+        var txt=name+(count?' ('+count+')':'');
+        var pad=Math.max(8,parseFloat(borderW)+6);
+        var effW=Math.max(0,rw-g*2);var effH=Math.max(0,rh-g*2);
+        var fs=Math.min(fontSize, (effW-pad*2)/(txt.length)*1.6, (effH-pad*2)*(centerLabel?0.35:0.4));
+        fs=Math.max(7,fs);
+        if(effW>pad*2+10 && effH>pad*2+6){
+          var lab=document.createElement('div');
+          var tShadow=(fontColor==='#fff')?'0 1px 3px rgba(0,0,0,0.6)':'0 0 3px rgba(255,255,255,0.7)';
+          if(centerLabel){
+            lab.style.cssText='position:absolute; top:0; left:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:'+fs+'px; font-weight:'+fontWeight+'; color:'+fontColor+'; pointer-events:none; z-index:2; text-shadow:'+tShadow+'; text-align:center; padding:4px; box-sizing:border-box; overflow:hidden; text-overflow:ellipsis;';
+          } else if(hCenter){
+            lab.style.cssText='position:absolute; top:'+pad+'px; left:0; width:100%; text-align:center; font-size:'+fs+'px; font-weight:'+fontWeight+'; color:'+fontColor+'; pointer-events:none; z-index:2; text-shadow:'+tShadow+'; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;';
+          } else {
+            lab.style.cssText='position:absolute; top:'+pad+'px; left:'+pad+'px; font-size:'+fs+'px; font-weight:'+fontWeight+'; color:'+fontColor+'; pointer-events:none; z-index:2; text-shadow:'+tShadow+'; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:'+(effW-pad*2)+'px;';
+          }
+          lab.textContent=txt;
+          d.appendChild(lab);
+        }
+        if(parent)parent.appendChild(d);
+        return{el:d,labelH:fs+pad*2,effW:effW,effH:effH};
+      }
+
+      // HSL-based color system: each 참조분과 gets a unique hue
+      var subHues = {
+        '사회학':215,'교육학':190,'심리학':270,'인류학':25,
+        '철학':350,'경제학':50,'정치학':155,'역사학':175,'언어학':320
+      };
+      var _hueIdx=0, _hueList=[215,155,270,25,350,50,190,320,175,100];
+      function hsl(h,s,l){return 'hsl('+h+','+s+'%,'+l+'%)';}
+      function hsla(h,s,l,a){return 'hsla('+h+','+s+'%,'+l+'%,'+a+')';}
+      function getSubHue(name){return subHues[name]||_hueList[_hueIdx++%_hueList.length];}
+
+      for(var i=0;i<lv1Rects.length;i++){
+        var r1=lv1Rects[i], item=r1.item;
+        // Color scheme: top=lightest, bottom=darkest
+        var topHue=item.isAcad?220:35;
+        var topColor=hsl(topHue,25,92);
+        var topBorder=hsla(topHue,35,65,0.45);
+
+        // Top group
+        var topDiv=document.createElement('div');
+        topDiv.style.cssText='position:absolute; overflow:hidden; border-radius:16px; border:3px solid '+topBorder+'; box-sizing:border-box; background:'+topColor+';';
+        topDiv.style.left=r1.x+'px';topDiv.style.top=r1.y+'px';topDiv.style.width=r1.w+'px';topDiv.style.height=r1.h+'px';
+
+        // Top label
+        var topFs=Math.min(18,(r1.w-20)/(item.name.length+4)*1.5,r1.h*0.12);
+        topFs=Math.max(11,topFs);
+        var topLab=document.createElement('div');
+        topLab.style.cssText='position:absolute; top:6px; left:0; width:100%; text-align:center; font-size:'+topFs+'px; font-weight:800; color:'+hsl(topHue,50,35)+'; pointer-events:none; z-index:3; text-shadow:0 0 4px rgba(255,255,255,0.9);';
+        topLab.textContent=item.name+' ('+item.value+')';
+        topDiv.appendChild(topLab);
+
+        var topHeaderH=topFs+18;
+        var topFooterH=0;
+        var topPad=8;
+
+        if(item.isAcad){
+          // 학적 지식: children are 참조 분과 (사회학, 교육학 etc.)
+          var subData=item.data.children;
+          var subKeys=Object.keys(subData);
+          var subItems=[];
+          for(var sk=0;sk<subKeys.length;sk++) subItems.push({name:subKeys[sk],value:subData[subKeys[sk]].count,data:subData[subKeys[sk]]});
+          var subW=r1.w-topPad*2;var subH=r1.h-topHeaderH-topFooterH-topPad;
+          if(subW>0&&subH>0&&subItems.length>0){
+            var subRects=squarify(subItems,topPad,topHeaderH,subW,subH);
+            for(var si=0;si<subRects.length;si++){
+              var sr=subRects[si];
+              // 참조 분과: unique hue, light (lightness 83%)
+              var sh=getSubHue(sr.item.name);
+              var scBg=hsl(sh,40,83);
+              var scBd=hsla(sh,45,55,0.5);
+              var scTxt=hsl(sh,55,25);
+              var cell=makeCell(sr.x,sr.y,sr.w,sr.h,scBg,'2.5',scBd,12,sr.item.name,sr.item.value,15,scTxt,'700',topDiv,8,false,true);
+              // 참조 분야: same hue, lighter (lightness 78%)
+              var chData=sr.item.data.children;var chKeys=Object.keys(chData);
+              if(chKeys.length>0){
+                var chItems=[];
+                for(var ck=0;ck<chKeys.length;ck++) chItems.push({name:chKeys[ck],value:chData[chKeys[ck]].count,data:chData[chKeys[ck]]});
+                var chH=cell.labelH+4;var chW2=cell.effW-12;var chH2=cell.effH-chH-8;
+                if(chW2>10&&chH2>10){
+                  var chBg=hsl(sh,45,72);
+                  var chBd=hsla(sh,50,48,0.5);
+                  var chTxt=hsl(sh,50,18);
+                  var chRects=squarify(chItems,6,chH,chW2,chH2);
+                  for(var ci=0;ci<chRects.length;ci++){
+                    var cr=chRects[ci];
+                    var chCell=makeCell(cr.x,cr.y,cr.w,cr.h,chBg,'1.5',chBd,8,cr.item.name,cr.item.value,13,chTxt,'600',cell.el,6,false,true);
+                    // 참조 이론: lightest (lightness 92%), centered
+                    var l3Data=cr.item.data.children;var l3Keys=Object.keys(l3Data);
+                    if(l3Keys.length>0){
+                      var l3Items=[];
+                      for(var lk=0;lk<l3Keys.length;lk++) l3Items.push({name:l3Keys[lk],value:l3Data[l3Keys[lk]].count});
+                      var l3H=chCell.labelH+2;var l3W2=chCell.effW-8;var l3H2=chCell.effH-l3H-4;
+                      if(l3W2>8&&l3H2>8){
+                        var l3Bg=hsl(sh,50,62);
+                        var l3Bd=hsla(sh,55,40,0.5);
+                        var l3Txt='#fff';
+                        var l3Rects=squarify(l3Items,4,l3H,l3W2,l3H2);
+                        for(var li2=0;li2<l3Rects.length;li2++){
+                          var lr=l3Rects[li2];
+                          makeCell(lr.x,lr.y,lr.w,lr.h,l3Bg,'1',l3Bd,6,lr.item.name,lr.item.value,12,l3Txt,'500',chCell.el,4,true);
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          // 상식: children are 참조 분야 (긍정적 변화, 학교태 etc.)
+          var cmData=item.data.children;var cmKeys=Object.keys(cmData);
+          var cmItems=[];
+          for(var ck2=0;ck2<cmKeys.length;ck2++) cmItems.push({name:cmKeys[ck2],value:cmData[cmKeys[ck2]].count,data:cmData[cmKeys[ck2]]});
+          var cmW=r1.w-topPad*2;var cmH=r1.h-topHeaderH-topFooterH-topPad;
+          if(cmW>0&&cmH>0&&cmItems.length>0){
+            var cmRects=squarify(cmItems,topPad,topHeaderH,cmW,cmH);
+            // Warm hue palette for each 참조 분야 under 상식
+            var cmHues=[30,55,10,75,340,95,0,45,20,65];
+            for(var ci2=0;ci2<cmRects.length;ci2++){
+              var cr2=cmRects[ci2];
+              var cmH=cmHues[ci2%cmHues.length];
+              var cmBg=hsl(cmH,42,82);
+              var cmBd=hsla(cmH,48,55,0.5);
+              var cmTxt=hsl(cmH,55,25);
+              var cell2=makeCell(cr2.x,cr2.y,cr2.w,cr2.h,cmBg,'2.5',cmBd,12,cr2.item.name,cr2.item.value,15,cmTxt,'700',topDiv,8,false,true);
+              // Check funcs or children
+              var hasFuncs2=cr2.item.data.funcs&&Object.keys(cr2.item.data.funcs).length>0;
+              var innerItems2=[];
+              if(hasFuncs2){
+                var fKeys=Object.keys(cr2.item.data.funcs);
+                for(var fk=0;fk<fKeys.length;fk++) innerItems2.push({name:fKeys[fk],value:cr2.item.data.funcs[fKeys[fk]]});
+              } else {
+                var cKeys2=Object.keys(cr2.item.data.children);
+                for(var ck3=0;ck3<cKeys2.length;ck3++) innerItems2.push({name:cKeys2[ck3],value:cr2.item.data.children[cKeys2[ck3]].count});
+              }
+              if(innerItems2.length>0){
+                var iH2=cell2.labelH+4;var iW2=cell2.effW-12;var iHH=cell2.effH-iH2-8;
+                if(iW2>10&&iHH>10){
+                  var iRects=squarify(innerItems2,6,iH2,iW2,iHH);
+                  for(var ir=0;ir<iRects.length;ir++){
+                    var irr=iRects[ir];
+                    var fnBg=hsl(cmH,50,65);
+                    var fnBd=hsla(cmH,55,42,0.5);
+                    var fnTxt='#fff';
+                    makeCell(irr.x,irr.y,irr.w,irr.h,fnBg,'1.5',fnBd,8,irr.item.name,irr.item.value,12,fnTxt,'500',cell2.el,5,true);
+                  }
+                }
+              }
+            }
+          }
+        }
+        container.appendChild(topDiv);
+      }
+    }
+
+    // ── 분석 연구물 목록(학술지별) — A열 오름차순 ──
+    function buildApaNoList() {
+      if (!allRowsCache || allRowsCache.length === 0) return;
+      var keyword = (document.getElementById('apaNoSearch').value || '').trim().toLowerCase();
+      var listDiv = document.getElementById('apaNoListContainer');
+      listDiv.innerHTML = '';
+      // Collect rows with colL
+      var items = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (!r.colL || !String(r.colL).trim()) continue;
+        var apa = String(r.colH || '').trim();
+        if (!apa) continue;
+        items.push({ no: parseInt(String(r.colA || '0'), 10) || 0, apa: apa, journal: String(r.colB || '').trim(), idx: i });
+      }
+      // Sort by no ascending
+      items.sort(function(a, b) { return a.no - b.no; });
+      // Filter by keyword
+      var filtered = items;
+      if (keyword) {
+        filtered = [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].apa.toLowerCase().indexOf(keyword) !== -1) filtered.push(items[i]);
+        }
+      }
+      document.getElementById('apaNoCount').textContent = filtered.length + '건';
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        var div = document.createElement('div');
+        div.style.cssText = 'padding:8px 0; border-bottom:1px solid #eee; font-size:14px; line-height:1.6; color:#222; cursor:pointer; padding-left:4em; text-indent:-4em;';
+        div.innerHTML = formatAPA(item.apa, item.journal);
+        div.setAttribute('data-idx', item.idx);
+        div.addEventListener('click', function() {
+          dataIndex = parseInt(this.getAttribute('data-idx'));
+          displayCurrentRow();
+          closeVizModal();
+        });
+        div.addEventListener('mouseenter', function() { this.style.background = '#f0f7ff'; });
+        div.addEventListener('mouseleave', function() { this.style.background = ''; });
+        listDiv.appendChild(div);
+      }
+    }
+
+    // ── 분석 연구물 목록(APA) — APA 오름차순 ──
+    function buildApaAlphaList() {
+      if (!allRowsCache || allRowsCache.length === 0) return;
+      var keyword = (document.getElementById('apaAlphaSearch').value || '').trim().toLowerCase();
+      var listDiv = document.getElementById('apaAlphaListContainer');
+      listDiv.innerHTML = '';
+      var items = [];
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var r = allRowsCache[i];
+        if (!r.colL || !String(r.colL).trim()) continue;
+        var apa = String(r.colH || '').trim();
+        if (!apa) continue;
+        items.push({ apa: apa, journal: String(r.colB || '').trim(), idx: i });
+      }
+      // Sort by APA text ascending
+      items.sort(function(a, b) { return a.apa.localeCompare(b.apa); });
+      var filtered = items;
+      if (keyword) {
+        filtered = [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].apa.toLowerCase().indexOf(keyword) !== -1) filtered.push(items[i]);
+        }
+      }
+      document.getElementById('apaAlphaCount').textContent = filtered.length + '건';
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        var div = document.createElement('div');
+        div.style.cssText = 'padding:8px 0; border-bottom:1px solid #eee; font-size:14px; line-height:1.6; color:#222; cursor:pointer; padding-left:4em; text-indent:-4em;';
+        div.innerHTML = formatAPA(item.apa, item.journal);
+        div.setAttribute('data-idx', item.idx);
+        div.addEventListener('click', function() {
+          dataIndex = parseInt(this.getAttribute('data-idx'));
+          displayCurrentRow();
+          closeVizModal();
+        });
+        div.addEventListener('mouseenter', function() { this.style.background = '#f0f7ff'; });
+        div.addEventListener('mouseleave', function() { this.style.background = ''; });
+        listDiv.appendChild(div);
+      }
+    }
+
     function buildResultTable() {
       var tbody = document.getElementById('resultTableBody');
       tbody.innerHTML = '';
@@ -5577,14 +6545,14 @@
       var cols = [
         { key: 'colA', label: 'No.', align: 'center', fmt: function(v) { return padThreeDigits(v); } },
         { key: 'colB', label: '학술지', align: 'left' },
-        { key: 'colD', label: '저자', align: 'left' },
+        { key: 'colD', label: '저자', align: 'left', fmt: function(v, row) { var d = String(row.colD || ''); var e = String(row.colE || ''); return d + (e ? '(' + e + ')' : ''); } },
         { key: 'colL', label: '혼동 여부', align: 'center' },
-        { key: 'colO', label: '개념 有/無', align: 'center' },
         { key: 'col_ref_cat1', label: '참조 분과', align: 'center' },
-        { key: 'col_ref_cat2', label: '분야', align: 'center' },
-        { key: 'colQ', label: '이론', align: 'center' },
+        { key: 'col_ref_cat2', label: '참조 분야', align: 'center', fmt: function(v, row) { var cat1 = String(row.col_ref_cat1 || '').trim(); var cat2 = String(row.col_ref_cat2 || '').trim(); if (cat1 === '상식 참조' || cat1 === '상식') return cat2 ? '상식(' + cat2 + ')' : '상식'; return cat2; } },
+        { key: 'colQ', label: '참조 이론', align: 'center', fmt: function(v) { return String(v || '').trim() || '-'; } },
+        { key: 'colS', label: '기능?', align: 'center' },
         { key: 'colG', label: '"교육적 00"?', align: 'center' },
-        { key: 'colJ', label: 'Meaning', align: 'left' }
+        { key: 'colJ', label: '"교육적 00"!', align: 'left' }
       ];
       var count = 0;
       for (var i = 0; i < allRowsCache.length; i++) {
@@ -5632,11 +6600,18 @@
           td.style.textOverflow = 'ellipsis';
           td.style.maxWidth = (col.key === 'colJ') ? '300px' : '140px';
           if (col.align) td.style.textAlign = col.align;
-          var val = col.fmt ? col.fmt(r[col.key]) : String(r[col.key] || '');
+          var val = col.fmt ? col.fmt(r[col.key], r) : String(r[col.key] || '');
           if (fCol && fVal && col.key === fCol) {
             td.innerHTML = '<mark style="background:#ffeaa7;padding:0 1px;">' + escapeHtml(val) + '</mark>';
           } else {
             td.textContent = val;
+          }
+          // 혼동 여부가 교육적≈교육학적이면 진하게
+          if (col.key === 'colL') {
+            var rawL = String(r.colL || '').trim();
+            if (rawL === '교육적≈교육학적' || rawL === '교육≈교육학' || rawL === '교육=교육학') {
+              td.style.fontWeight = '700';
+            }
           }
           tr.appendChild(td);
         }
@@ -5645,18 +6620,22 @@
       document.getElementById('resultCount').textContent = count + '건';
     }
 
-    function showSankeyModal() { openVizModal('spectrum'); }
+    function showSankeyModal() { openVizModal('treemap'); }
     function closeSankeyModal() { closeVizModal(); }
 
     // ── Zoom/Pan for viz panels ──
     var vizZoomState = {
-      spectrum: { scale: 1, panX: 0, panY: 0 },
-      t1: { scale: 1, panX: 0, panY: 0 },
-      t2: { scale: 1, panX: 0, panY: 0 }
+      confusing: { scale: 1, panX: 0, panY: 0 },
+      refall: { scale: 1, panX: 0, panY: 0 },
+      functioning: { scale: 1, panX: 0, panY: 0 },
+      concept: { scale: 1, panX: 0, panY: 0 },
+      catmeaning: { scale: 1, panX: 0, panY: 0 },
     };
+    var _vizPanelNameMap = {confusing:'Confusing',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
+    if (!vizZoomState.functioning) vizZoomState.functioning = { scale: 1, panX: 0, panY: 0 };
     function vizApplyTransform(tab) {
       var s = vizZoomState[tab];
-      var wrap = document.getElementById('vizWrap' + {spectrum:'Spectrum',t1:'T1',t2:'T2'}[tab]);
+      var wrap = document.getElementById('vizWrap' + _vizPanelNameMap[tab]);
       if (wrap) wrap.style.transform = 'translate(' + s.panX + 'px,' + s.panY + 'px) scale(' + s.scale + ')';
     }
     function vizZoom(tab, delta) {
@@ -5668,7 +6647,7 @@
       vizFitToView(tab);
     }
     function vizFitToView(tab) {
-      var panelName = {spectrum:'Spectrum',t1:'T1',t2:'T2'}[tab];
+      var panelName = _vizPanelNameMap[tab];
       var container = document.getElementById('vizPanContainer' + panelName);
       var wrap = document.getElementById('vizWrap' + panelName);
       if (!container || !wrap) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return; }
@@ -5695,8 +6674,8 @@
     }
     // Pan by drag
     (function() {
-      var panels = ['Spectrum', 'T1', 'T2'];
-      var tabKeys = ['spectrum', 't1', 't2'];
+      var panels = ['Confusing', 'RefAll', 'Functioning', 'Concept', 'CatMeaning'];
+      var tabKeys = ['confusing', 'refall', 'functioning', 'concept', 'catmeaning'];
       for (var pi = 0; pi < panels.length; pi++) {
         (function(panelName, tabKey) {
           var container = document.getElementById('vizPanContainer' + panelName);
