@@ -175,7 +175,8 @@
       min-width: 42px;
       text-align: center;
     }
-    .btn-zoom-section:hover { background: #e3ddf7; }
+    .btn-zoom-section:hover:not(:disabled) { background: #e3ddf7; }
+    .btn-zoom-section:disabled { opacity: 0.35; cursor: default; }
     .btn-note-section {
       background: #fff8e1;
       color: #f57f17;
@@ -1502,7 +1503,7 @@
             <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; background:#fff8ef;" />
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
-            <span class="result-label" style="flex:none; padding:3px 12px; background:#e8f4e8; border-radius:16px; font-size:13px; font-weight:600; color:#2e6b3a; white-space:nowrap;"></span>
+            <span class="result-label" style="flex:none; padding:3px 12px; border-radius:16px; font-size:13px; font-weight:600; white-space:nowrap;"></span>
             <button id="memoToggleBtn" class="btn" onclick="toggleMemoMode()" style="font-size:13px; padding:0 12px; height:31px; min-width:76px; background:#6c5ce7; border-color:#5a4bd1; color:#fff; font-weight:600;">Memo</button>
             <button class="btn btn-warning" onclick="printPage()" style="font-size:13px; padding:0 12px; height:31px;">Print</button>
             <button id="headerToggleBtn" onclick="toggleHeader()" style="flex:none; width:42px; height:31px; border:1px solid #ccc; border-radius:4px; background:#f0f2f5; cursor:pointer; font-size:14px; font-weight:700; color:#666; display:flex; align-items:center; justify-content:center; padding:0; transition:background 0.2s;" title="헤더 축소">▲</button>
@@ -1549,7 +1550,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" id="btnIaOverview" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn-zoom-section" id="btnZoomOverview" onclick="event.stopPropagation(); cycleZoom('overview');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" id="btnIaOverview" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn-zoom-section" id="btnZoomOverview" onclick="event.stopPropagation(); cycleZoom('overview');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1568,7 +1569,7 @@
               <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaEduword" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="event.stopPropagation(); cycleZoom('eduword');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaEduword" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="event.stopPropagation(); cycleZoom('eduword');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
@@ -1585,7 +1586,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaConfusing" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn-zoom-section" id="btnZoomConfusing" onclick="event.stopPropagation(); cycleZoom('confusing');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaConfusing" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn-zoom-section" id="btnZoomConfusing" onclick="event.stopPropagation(); cycleZoom('confusing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1617,7 +1618,7 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaReferencing" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn-zoom-section" id="btnZoomReferencing" onclick="event.stopPropagation(); cycleZoom('referencing');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaReferencing" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn-zoom-section" id="btnZoomReferencing" onclick="event.stopPropagation(); cycleZoom('referencing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1721,7 +1722,7 @@
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn-zoom-section" id="btnZoomFunctioning" onclick="event.stopPropagation(); cycleZoom('functioning');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn-zoom-section" id="btnZoomFunctioning" onclick="event.stopPropagation(); cycleZoom('functioning');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1738,7 +1739,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaInstitutional" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn-zoom-section" id="btnZoomInstitutional" onclick="event.stopPropagation(); cycleZoom('institutional');">× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaInstitutional" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn-zoom-section" id="btnZoomInstitutional" onclick="event.stopPropagation(); cycleZoom('institutional');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -2479,13 +2480,24 @@
       }
     }
 
+    function updateZoomBtnState(section) {
+      var cap = section.charAt(0).toUpperCase() + section.slice(1);
+      var btn = document.getElementById('btnZoom' + cap);
+      if (!btn) return;
+      var el = getSectionEl(section);
+      var isActive = el && el.classList.contains('active');
+      var tid = getTextareaId(section);
+      var hasText = tid && document.getElementById(tid) && document.getElementById(tid).value.trim() !== '';
+      btn.disabled = !(isActive && hasText);
+    }
+
     function resetAllZoom() {
       var sections = ['overview','eduword','confusing','referencing','functioning','institutional'];
       for (var i = 0; i < sections.length; i++) {
         var s = sections[i];
         _zoomState[s] = 0;
         var btn = document.getElementById('btnZoom' + s.charAt(0).toUpperCase() + s.slice(1));
-        if (btn) btn.textContent = '× 1.0';
+        if (btn) { btn.textContent = '× 1.0'; btn.disabled = true; }
         var tid = getTextareaId(s);
         if (tid) { var ta = document.getElementById(tid); if (ta) ta.style.fontSize = ''; }
       }
@@ -2610,6 +2622,7 @@
       if (btn) btn.disabled = !isSectionDirty(section);
       takeSnapshot(section);
       updateSectionEmptyStates();
+      updateZoomBtnState(section);
       // 텍스트박스 높이를 PDF viewer 경계에 맞춰 즉시 조절
       requestAnimationFrame(function() { adjustTextareaHeight(section); });
     }
@@ -2656,6 +2669,7 @@
       var btnId = 'btnSave' + section.charAt(0).toUpperCase() + section.slice(1);
       var btn = document.getElementById(btnId);
       if (btn) btn.disabled = true;
+      updateZoomBtnState(section);
     }
 
     // ── 네비게이션 확인 모달 핸들러 ──
@@ -3338,6 +3352,16 @@
       }
     }
 
+    function applyResultLabelStyle(rl, text) {
+      var t = (text || '').trim().toLowerCase();
+      if (t.indexOf('analyzed') !== -1) {
+        rl.style.background = '#e8f4e8'; rl.style.color = '#2e6b3a';
+      } else if (t.indexOf('process') !== -1) {
+        rl.style.background = '#fff8e1'; rl.style.color = '#b8860b';
+      } else {
+        rl.style.background = '#ededed'; rl.style.color = '#888';
+      }
+    }
     function updateResultLabel(colK) {
       if (colK !== undefined && colK !== null) {
         var jStr = String(colK);
@@ -3346,7 +3370,7 @@
           persistCache();
         }
         var rl = document.querySelector('.result-label');
-        if (rl) rl.textContent = jStr || '';
+        if (rl) { rl.textContent = jStr || ''; applyResultLabelStyle(rl, jStr); }
       }
     }
 
@@ -3884,7 +3908,7 @@
       }
       // 결과 라벨
       var resultLabel = document.querySelector('.result-label');
-      if (resultLabel) resultLabel.textContent = d.colK || '';
+      if (resultLabel) { resultLabel.textContent = d.colK || ''; applyResultLabelStyle(resultLabel, d.colK); }
 
       // meaning 필드 로드
       document.getElementById('topNoteField').value = d.colJ || '';
@@ -5514,7 +5538,7 @@
       };
       Object.keys(sectionTextareas).forEach(function(tid) {
         var ta = document.getElementById(tid);
-        if (ta) ta.addEventListener('input', function() { updateSaveButtonState(sectionTextareas[tid]); });
+        if (ta) ta.addEventListener('input', function() { var sec = sectionTextareas[tid]; updateSaveButtonState(sec); updateZoomBtnState(sec); });
       });
 
       // radio change → Save 버튼 dirty 체크
@@ -6483,7 +6507,6 @@
             lab.style.cssText='position:absolute; top:0; left:0; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:'+fs+'px; font-weight:'+fontWeight+'; color:'+fontColor+'; pointer-events:none; z-index:2; text-shadow:'+tShadow+'; text-align:center; padding:4px; box-sizing:border-box; overflow:hidden;';
             var nameSpan=document.createElement('span');nameSpan.textContent=displayName;nameSpan.style.cssText='overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;';
             lab.appendChild(nameSpan);
-            if(count){var cntSpan=document.createElement('span');cntSpan.textContent='('+count+')';cntSpan.style.cssText='font-size:'+(fs*0.8)+'px; opacity:0.8; margin-top:1px;';lab.appendChild(cntSpan);}
           } else if(hCenter){
             lab.style.cssText='position:absolute; top:'+pad+'px; left:0; width:100%; text-align:center; font-size:'+fs+'px; font-weight:'+fontWeight+'; color:'+fontColor+'; pointer-events:none; z-index:2; text-shadow:'+tShadow+'; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;';
           } else {
