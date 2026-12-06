@@ -1979,7 +1979,7 @@
   <!-- 섹션 닫기 확인 모달 -->
   <div id="closeConfirmOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999;">
     <div id="closeConfirmBox" style="position:absolute; background:#fff; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.25); padding:24px 32px; text-align:center; min-width:260px;">
-      <div style="font-size:14px; font-weight:600; color:#333; margin-bottom:16px;">자료가 저장되지 않았습니다.</div>
+      <div style="font-size:14px; font-weight:600; color:#333; margin-bottom:16px;">수정 사항이 저장되지 않았습니다.</div>
       <button onclick="closeUnsavedAlert();" style="background:#4a7cdf; color:#fff; border:none; padding:8px 28px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">확인</button>
     </div>
   </div>
@@ -2085,17 +2085,10 @@
       var modalBox = document.getElementById('aiModalBox');
       var pdfPanel = document.getElementById('pdfPanel');
 
-      var modalW, modalH;
-      if (pdfPanel) {
-        var pdfRect = pdfPanel.getBoundingClientRect();
-        modalW = pdfRect.width * 0.8;
-        modalH = pdfRect.height * 0.8;
-      } else {
-        modalW = window.innerWidth * 0.4;
-        modalH = window.innerHeight * 0.6;
-      }
-      modalW = Math.max(320, Math.min(modalW, window.innerWidth - 40));
-      modalH = Math.max(300, Math.min(modalH, window.innerHeight - 40));
+      var modalW = window.innerWidth * 0.4;
+      var modalH = window.innerHeight * 0.6;
+      modalW = Math.max(400, Math.min(modalW, window.innerWidth - 40));
+      modalH = Math.max(400, Math.min(modalH, window.innerHeight - 40));
 
       modalBox.style.width = modalW + 'px';
       modalBox.style.height = modalH + 'px';
@@ -2483,6 +2476,18 @@
       if (tid) {
         var ta = document.getElementById(tid);
         if (ta) ta.style.fontSize = (_baseFontSize * scale) + 'px';
+      }
+    }
+
+    function resetAllZoom() {
+      var sections = ['overview','eduword','confusing','referencing','functioning','institutional'];
+      for (var i = 0; i < sections.length; i++) {
+        var s = sections[i];
+        _zoomState[s] = 0;
+        var btn = document.getElementById('btnZoom' + s.charAt(0).toUpperCase() + s.slice(1));
+        if (btn) btn.textContent = '× 1.0';
+        var tid = getTextareaId(s);
+        if (tid) { var ta = document.getElementById(tid); if (ta) ta.style.fontSize = ''; }
       }
     }
 
@@ -3815,6 +3820,8 @@
 
       // 행 전환 시 열린 섹션 모두 닫기
       allSections.forEach(function(s) { collapseSection(s); });
+      // 행 전환 시 텍스트 줌 초기화
+      resetAllZoom();
 
       var d = allRowsCache[dataIndex];
       currentRow = d.row;
