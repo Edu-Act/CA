@@ -314,6 +314,10 @@
       background: #fff;
       outline: none;
     }
+    #apaNoListContainer::-webkit-scrollbar,
+    #apaAlphaListContainer::-webkit-scrollbar,
+    #vizPanelApaNo::-webkit-scrollbar,
+    #vizPanelApaAlpha::-webkit-scrollbar { display: none; }
     .ai-modal-value.ai-judgment {
       min-height: 24px;
       margin-bottom: 10px;
@@ -1860,20 +1864,20 @@
       <div id="rtDropdown" style="display:none; position:fixed; z-index:10001; background:#fff; border:1px solid #ddd; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,0.15); max-height:300px; overflow:auto; min-width:120px;">
       </div>
       <!-- 분석 연구물 목록(학술지별) Tab -->
-      <div id="vizPanelApaNo" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
-        <div style="flex-shrink:0; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
+      <div id="vizPanelApaNo" style="flex:1; overflow:auto; padding:32px 48px; display:none; flex-direction:column;">
+        <div style="flex-shrink:0; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
           <input type="text" id="apaNoSearch" placeholder="검색어를 입력하세요..." oninput="buildApaNoList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
           <span id="apaNoCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
         </div>
-        <div id="apaNoListContainer" style="flex:1; overflow:auto;"></div>
+        <div id="apaNoListContainer" style="flex:1; overflow:auto; scrollbar-width:none; -ms-overflow-style:none;"></div>
       </div>
       <!-- 분석 연구물 목록(APA) Tab -->
-      <div id="vizPanelApaAlpha" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
-        <div style="flex-shrink:0; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
+      <div id="vizPanelApaAlpha" style="flex:1; overflow:auto; padding:32px 48px; display:none; flex-direction:column; scrollbar-width:none; -ms-overflow-style:none;">
+        <div style="flex-shrink:0; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
           <input type="text" id="apaAlphaSearch" placeholder="검색어를 입력하세요..." oninput="buildApaAlphaList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
           <span id="apaAlphaCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
         </div>
-        <div id="apaAlphaListContainer" style="flex:1; overflow:auto;"></div>
+        <div id="apaAlphaListContainer" style="flex:1; overflow:auto; scrollbar-width:none; -ms-overflow-style:none;"></div>
       </div>
     </div>
   </div>
@@ -7115,11 +7119,10 @@
       var keyword = (document.getElementById('apaNoSearch').value || '').trim().toLowerCase();
       var listDiv = document.getElementById('apaNoListContainer');
       listDiv.innerHTML = '';
-      // Collect rows with colL
       var items = [];
       for (var i = 0; i < allRowsCache.length; i++) {
         var r = allRowsCache[i];
-        if (!r.colL || !String(r.colL).trim()) continue;
+        if (String(r.colK || '').trim() !== 'Analyzed!!') continue;
         var apa = String(r.colH || '').trim();
         if (!apa) continue;
         items.push({ no: parseInt(String(r.colA || '0'), 10) || 0, apa: apa, journal: String(r.colB || '').trim(), idx: i });
@@ -7161,7 +7164,7 @@
       var items = [];
       for (var i = 0; i < allRowsCache.length; i++) {
         var r = allRowsCache[i];
-        if (!r.colL || !String(r.colL).trim()) continue;
+        if (String(r.colK || '').trim() !== 'Analyzed!!') continue;
         var apa = String(r.colH || '').trim();
         if (!apa) continue;
         items.push({ apa: apa, journal: String(r.colB || '').trim(), idx: i });
