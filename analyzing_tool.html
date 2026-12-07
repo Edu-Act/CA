@@ -128,6 +128,7 @@
     .btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+      pointer-events: none;
     }
 
     .btn-primary { background: #4a7cdf; color: #fff; }
@@ -160,7 +161,7 @@
       transition: background 0.2s;
     }
     .btn-ai-section:hover:not(:disabled) { background: #e0f0e2; }
-    .btn-ai-section:disabled { opacity: 0.4; cursor: default; }
+    .btn-ai-section:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
     .btn-zoom-section {
       background: #f3f0fa;
       color: #6c5ce7;
@@ -176,7 +177,7 @@
       text-align: center;
     }
     .btn-zoom-section:hover:not(:disabled) { background: #e3ddf7; }
-    .btn-zoom-section:disabled { opacity: 0.35; cursor: default; }
+    .btn-zoom-section:disabled { opacity: 0.35; cursor: default; pointer-events: none; }
     .btn-note-section {
       background: #fff8e1;
       color: #f57f17;
@@ -227,8 +228,11 @@
       justify-content: center;
       align-items: center;
     }
-    .nav-confirm-overlay.active { display: flex; }
+    .nav-confirm-overlay.active { display: block; }
     .nav-confirm-box {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
       background: #fff;
       border-radius: 12px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.18);
@@ -236,6 +240,7 @@
       min-width: 300px;
       max-width: 420px;
       text-align: center;
+      z-index: 10001;
     }
     .nav-confirm-msg {
       font-size: 14px;
@@ -325,7 +330,7 @@
       flex-shrink: 0;
     }
     .ai-modal-close {
-      padding: 8px 28px;
+      padding: 11px 28px;
       background: #e0e0e0;
       border: none;
       border-radius: 6px;
@@ -335,7 +340,7 @@
     }
     .ai-modal-close:hover { background: #ccc; }
     .ai-modal-apply {
-      padding: 8px 28px;
+      padding: 11px 28px;
       background: #4a7cdf;
       color: #fff;
       border: none;
@@ -1079,7 +1084,7 @@
       border: none;
       border-top: none;
       padding: 10px 16px;
-      font-size: 15px;
+      font-size: 15.75px;
       font-family: inherit;
       resize: none;
       background: #fafbfc;
@@ -1550,7 +1555,7 @@
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" id="btnIaOverview" onclick="event.stopPropagation(); showAiModal('overview');">IA</button><button class="btn-zoom-section" id="btnZoomOverview" onclick="event.stopPropagation(); cycleZoom('overview');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="event.stopPropagation(); saveSection('overview');" disabled>Save</button>
+          <button class="btn-note-section" onclick="event.stopPropagation(); openMemoPopup();">N</button><button class="btn-ai-section" id="btnIaOverview" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('overview');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomOverview" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('overview');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveOverview" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('overview');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="overviewTextField" placeholder="연구의 개요를 입력하세요..." spellcheck="false"></textarea>
@@ -1569,7 +1574,7 @@
               <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaEduword" onclick="event.stopPropagation(); showAiModal('eduword');">IA</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="event.stopPropagation(); cycleZoom('eduword');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaEduword" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('eduword');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('eduword');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
@@ -1586,7 +1591,7 @@
               <span class="section-check" id="checkConfusing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaConfusing" onclick="event.stopPropagation(); showAiModal('confusing');">IA</button><button class="btn-zoom-section" id="btnZoomConfusing" onclick="event.stopPropagation(); cycleZoom('confusing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaConfusing" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('confusing');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomConfusing" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('confusing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveConfusing" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('confusing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="confusingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1618,80 +1623,32 @@
               <span class="section-check" id="checkReferencing" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaReferencing" onclick="event.stopPropagation(); showAiModal('referencing');">IA</button><button class="btn-zoom-section" id="btnZoomReferencing" onclick="event.stopPropagation(); cycleZoom('referencing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaReferencing" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('referencing');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomReferencing" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('referencing');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveReferencing" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('referencing');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="referencingTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
           <div id="commonCatRow" style="display:none; margin-top:6px; margin-bottom:6px; padding-left:10px; align-items:center; gap:6px;">
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative;">
-              <select id="commonCat1Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing');"><option value="" disabled>하위 영역 선택</option><option value="상식" selected>상식</option></select>
-              <div class="dropup-wrapper">
-                <div class="dropup-trigger" id="commonCat1Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('commonCat1');">상식</div>
-                <div class="dropup-list" id="commonCat1List"></div>
-              </div>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('commonCat1');">+
-                <div class="add-popover" id="addPopoverCommonCat1">
-                  <p>새로운 하위 영역 입력</p>
-                  <input type="text" id="addPopInputCommonCat1" placeholder="하위 영역을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" />
-                  <div class="popover-buttons">
-                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('commonCat1');">취소</button>
-                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('commonCat1');">추가</button>
-                  </div>
-                </div>
-              </span>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative; align-items:center;">
+              <span id="commonCat1ChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); startChipEdit('commonCat1');" style="display:inline-block; background:transparent; color:#2e7d32; border:1.5px solid #c0c4c8; border-radius:12px; padding:6px 10px; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+              <input type="text" id="commonCat1ChipInput" style="display:none; border:1px solid #c0c4c8; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation();" />
+              <select id="commonCat1Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing'); updateRefChip('commonCat1');"><option value="" disabled>하위 영역 선택</option><option value="상식" selected>상식</option></select>
             </span>
-            <span class="inline-dropdown-group" id="commonCat2Group" style="display:inline-flex; margin-left:34px; position:relative;">
-              <select id="commonCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing');"><option value="" disabled selected>참조 이론 선택</option></select>
-              <div class="dropup-wrapper">
-                <div class="dropup-trigger" id="commonCat2Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('commonCat2');">상식</div>
-                <div class="dropup-list" id="commonCat2List"></div>
-              </div>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('commonCat2');">+
-                <div class="add-popover" id="addPopoverCommonCat2">
-                  <p>새로운 참조 이론 입력</p>
-                  <input type="text" id="addPopInputCommonCat2" placeholder="참조 이론을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" />
-                  <div class="popover-buttons">
-                    <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('commonCat2');">취소</button>
-                    <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('commonCat2');">추가</button>
-                  </div>
-                </div>
-              </span>
+            <span class="inline-dropdown-group" id="commonCat2Group" style="display:inline-flex; margin-left:34px; position:relative; align-items:center;">
+              <span id="commonCat2ChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); startChipEdit('commonCat2');" style="display:inline-block; background:transparent; color:#2e7d32; border:1.5px solid #c0c4c8; border-radius:12px; padding:6px 10px; font-size:14px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+              <input type="text" id="commonCat2ChipInput" style="display:none; border:1px solid #c0c4c8; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation();" />
+              <select id="commonCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing'); updateRefChip('commonCat2');"><option value="" disabled selected>참조 이론 선택</option></select>
             </span>
           </div>
           <div id="refCatRow" style="display:none; margin-top:6px; margin-bottom:6px; padding-left:10px; align-items:center; gap:6px;">
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative;">
-              <div class="add-popover" id="addPopoverRefCat1">
-                <p>새로운 하위 영역 입력</p>
-                <input type="text" id="addPopInputRefCat1" placeholder="하위 영역을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" onfocus="showExistingItemsHint('refCat1');" onblur="setTimeout(function(){hideExistingItemsHint('refCat1');},200);" />
-                <div class="popover-buttons">
-                  <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat1');">취소</button>
-                  <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat1');">추가</button>
-                </div>
-                <div class="existing-items-hint" id="existingHintRefCat1"></div>
-              </div>
-              <select id="refCat1Dropdown" style="display:none;" onchange="onRefCat1Change();"><option value="" disabled selected>하위 영역 선택</option></select>
-              <div class="dropup-wrapper">
-                <div class="dropup-trigger placeholder" id="refCat1Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('refCat1');">하위 영역 선택</div>
-                <div class="dropup-list" id="refCat1List"></div>
-              </div>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat1');">+</span>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:0; position:relative; align-items:center;">
+              <span id="refCat1ChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); startChipEdit('refCat1');" style="display:inline-block; background:transparent; color:#2e7d32; border:1.5px solid #c0c4c8; border-radius:12px; padding:5px 10px; font-size:14px; font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+              <input type="text" id="refCat1ChipInput" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation();" />
+              <select id="refCat1Dropdown" style="display:none;" onchange="onRefCat1Change(); updateRefChip('refCat1');"><option value="" disabled selected>하위 영역 선택</option></select>
             </span>
-            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:34px; position:relative;">
-              <div class="add-popover" id="addPopoverRefCat2">
-                <p>새로운 참조 이론 입력</p>
-                <input type="text" id="addPopInputRefCat2" placeholder="참조 이론을 입력하세요..." autocomplete="off" onclick="event.stopPropagation(); event.preventDefault();" onfocus="showExistingItemsHint('refCat2');" onblur="setTimeout(function(){hideExistingItemsHint('refCat2');},200);" />
-                <div class="popover-buttons">
-                  <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('refCat2');">취소</button>
-                  <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('refCat2');">추가</button>
-                </div>
-                <div class="existing-items-hint" id="existingHintRefCat2"></div>
-              </div>
-              <select id="refCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing');"><option value="" disabled selected>참조 이론 선택</option></select>
-              <div class="dropup-wrapper">
-                <div class="dropup-trigger placeholder" id="refCat2Trigger" onmousedown="event.stopPropagation();" onclick="toggleDropup('refCat2');">참조 이론 선택</div>
-                <div class="dropup-list" id="refCat2List"></div>
-              </div>
-              <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('refCat2');">+</span>
+            <span class="inline-dropdown-group" style="display:inline-flex; margin-left:34px; position:relative; align-items:center;">
+              <span id="refCat2ChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); startChipEdit('refCat2');" style="display:inline-block; background:transparent; color:#2e7d32; border:1.5px solid #c0c4c8; border-radius:12px; padding:5px 10px; font-size:14px; font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+              <input type="text" id="refCat2ChipInput" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation();" />
+              <select id="refCat2Dropdown" style="display:none;" onchange="updateSaveButtonState('referencing'); updateRefChip('refCat2');"><option value="" disabled selected>참조 이론 선택</option></select>
             </span>
           </div>
         </div>
@@ -1706,23 +1663,15 @@
                 <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
                 [교육적] 어휘에 내포된 기능
                 <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
-                  → <select id="funcDropdown" onchange="updateSaveButtonState('functioning');"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
-                  <span class="add-btn" onclick="event.stopPropagation(); event.preventDefault(); showAddPopover('func');">+
-                    <div class="add-popover" id="addPopoverFunc">
-                      <p>새로운 결과/기능 항목 입력</p>
-                      <input type="text" id="addPopInputFunc" placeholder="항목명을 입력하세요..." onclick="event.stopPropagation(); event.preventDefault();" />
-                      <div class="popover-buttons">
-                        <button class="pop-cancel" onclick="event.stopPropagation(); event.preventDefault(); hideAddPopover('func');">취소</button>
-                        <button class="pop-confirm" onclick="event.stopPropagation(); event.preventDefault(); confirmAddPopover('func');">추가</button>
-                      </div>
-                    </div>
-                  </span>
+                  → <span id="funcChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); event.preventDefault(); startChipEdit('func');" style="display:inline-block; background:#e0f2f1; color:#00695c; border-radius:12px; padding:6px 10px; font-size:14px; font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+                  <input type="text" id="funcChipInput" style="display:none; border:1px solid #009688; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation(); event.preventDefault();" />
+                  <select id="funcDropdown" onchange="updateSaveButtonState('functioning'); updateFuncChip();" style="display:none;"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
                 </span>
               </label>
               <span class="section-check" id="checkFunctioning" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaFunctioning" onclick="event.stopPropagation(); showAiModal('functioning');">IA</button><button class="btn-zoom-section" id="btnZoomFunctioning" onclick="event.stopPropagation(); cycleZoom('functioning');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaFunctioning" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('functioning');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomFunctioning" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('functioning');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveFunctioning" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('functioning');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1739,7 +1688,7 @@
               <span class="section-check" id="checkInstitutional" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaInstitutional" onclick="event.stopPropagation(); showAiModal('institutional');">IA</button><button class="btn-zoom-section" id="btnZoomInstitutional" onclick="event.stopPropagation(); cycleZoom('institutional');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaInstitutional" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('institutional');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomInstitutional" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('institutional');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveInstitutional" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('institutional');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="institutionalTextField" placeholder="판정 근거를 입력하세요..." spellcheck="false"></textarea>
@@ -1759,19 +1708,19 @@
         <div style="display:flex; flex:1; flex-direction:column; gap:0; min-height:0;">
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#ffe0b2; color:#e65100; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">교육학적?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="교육학적? 에 대한 메모..." spellcheck="false"></textarea>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea0" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; line-height:1.6;" placeholder="교육학적? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#c8e6c9; color:#2e7d32; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">내포 기능?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="내포 기능? 에 대한 메모..." spellcheck="false"></textarea>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea1" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; line-height:1.6;" placeholder="내포 기능? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px; border-bottom:1px solid #e0e0e0;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#bbdefb; color:#1565c0; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">참조 분야?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="참조 분야? 에 대한 메모..." spellcheck="false"></textarea>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea2" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; line-height:1.6;" placeholder="참조 분야? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
           <div class="memo-row" style="flex:1; display:flex; min-height:80px;">
             <div class="memo-vlabel" style="writing-mode:vertical-rl; text-orientation:upright; background:#fce4ec; color:#c62828; font-weight:700; font-size:13px; padding:8px 6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; letter-spacing:2px; min-width:32px;">개념?</div>
-            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; font-size:13px; line-height:1.6;" placeholder="개념? 에 대한 메모..." spellcheck="false"></textarea>
+            <textarea class="form-textarea memo-textarea" id="memoTextarea3" style="flex:1; border:none; border-radius:0; background:#fff; resize:none; padding:10px; line-height:1.6;" placeholder="개념? 에 대한 메모..." spellcheck="false"></textarea>
           </div>
         </div>
       </div>
@@ -1932,18 +1881,22 @@
         <div id="aiModalField1Row">
           <div style="font-size:14px; color:#555; font-weight:700; margin-bottom:6px;" id="aiModalField1Label">필드 1</div>
           <div id="aiModalField1Wrapper" style="display:flex; gap:6px; margin-bottom:12px;">
-            <div class="ai-modal-value ai-judgment" id="aiModalField1" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; flex:1;">-</div>
+            <div class="ai-modal-value ai-judgment" id="aiModalField1" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; flex:1; outline:none; letter-spacing:0.6px;">-</div>
             <div id="aiModalExtra1" style="display:none; flex:1; min-width:0;">
-              <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666;">-</div>
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666; outline:none; letter-spacing:0.6px;">-</div>
             </div>
             <div id="aiModalExtra2" style="display:none; flex:1; min-width:0;">
-              <div class="ai-modal-value ai-judgment" id="aiModalExtraField2" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666;">-</div>
+              <div class="ai-modal-value ai-judgment" id="aiModalExtraField2" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:15px; color:#666; outline:none; letter-spacing:0.6px;">-</div>
             </div>
           </div>
         </div>
         <div id="aiModalField2Row" style="flex:1; display:flex; flex-direction:column; min-height:0;">
-          <div style="font-size:14px; color:#555; font-weight:700; margin-bottom:6px;" id="aiModalField2Label">필드 2</div>
-          <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalField2" style="flex:1; overflow-y:auto; white-space:pre-wrap; font-size:15px; margin-bottom:0; letter-spacing:0.3px; line-height:1.7;">-</div>
+          <div style="display:flex; align-items:center; margin-bottom:6px;">
+            <div style="font-size:14px; color:#555; font-weight:700;" id="aiModalField2Label">필드 2</div>
+            <button class="btn-zoom-section" id="btnLineHAiModal" onclick="cycleAiModalLineH();" style="margin-left:auto; padding:6px 10px; font-size:13px; min-width:56px;">↕ × 1.0</button>
+            <button class="btn-zoom-section" id="btnZoomAiModal" onclick="cycleAiModalZoom();" style="margin-left:6px; padding:6px 10px; font-size:13px; min-width:56px;">Aa × 1.1</button>
+          </div>
+          <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalField2" contenteditable="true" spellcheck="false" style="flex:1; overflow-y:auto; white-space:pre-wrap; font-size:15px; margin-bottom:0; letter-spacing:0.3px; line-height:2.0; outline:none;">-</div>
         </div>
       </div>
       <div class="ai-modal-bottom-btns">
@@ -2086,22 +2039,65 @@
       var modalBox = document.getElementById('aiModalBox');
       var pdfPanel = document.getElementById('pdfPanel');
 
-      var modalW = window.innerWidth * 0.4;
-      var modalH = window.innerHeight * 0.6;
-      modalW = Math.max(400, Math.min(modalW, window.innerWidth - 40));
-      modalH = Math.max(400, Math.min(modalH, window.innerHeight - 40));
+      var modalW = window.innerWidth * 0.532;
+      var modalH = window.innerHeight * 0.897;
+      modalW = Math.max(500, Math.min(modalW, window.innerWidth - 40));
+      modalH = Math.max(500, Math.min(modalH, window.innerHeight - 40));
 
       modalBox.style.width = modalW + 'px';
       modalBox.style.height = modalH + 'px';
       modalBox.style.left = ((window.innerWidth - modalW) / 2) + 'px';
       modalBox.style.top = ((window.innerHeight - modalH) / 2) + 'px';
 
+      // 줌/줄간격 초기값 적용
+      _aiModalZoomIdx = 1;
+      var zBtn = document.getElementById('btnZoomAiModal');
+      if (zBtn) zBtn.textContent = 'Aa × 1.1';
+      var f2 = document.getElementById('aiModalField2');
+      if (f2) { f2.style.fontSize = (_aiModalBaseFontSize * 1.1) + 'px'; f2.style.lineHeight = '2.0'; }
+      _aiModalLineHIdx = 0;
+      var lhBtn2 = document.getElementById('btnLineHAiModal');
+      if (lhBtn2) lhBtn2.textContent = '↕ × 1.0';
+
       overlay.classList.add('active');
     }
 
+    // AI 모달 텍스트 줌
+    var _aiModalZoomIdx = 1;
+    var _aiModalZoomLevels = [1.0, 1.1, 1.2, 1.3];
+    var _aiModalBaseFontSize = 15;
+    function cycleAiModalZoom() {
+      _aiModalZoomIdx = (_aiModalZoomIdx + 1) % _aiModalZoomLevels.length;
+      var scale = _aiModalZoomLevels[_aiModalZoomIdx];
+      var btn = document.getElementById('btnZoomAiModal');
+      if (btn) btn.textContent = 'Aa × ' + scale.toFixed(1);
+      var field2 = document.getElementById('aiModalField2');
+      if (field2) field2.style.fontSize = (_aiModalBaseFontSize * scale) + 'px';
+    }
+    // AI 모달 줄간격
+    var _aiModalLineHIdx = 0;
+    var _aiModalLineHLevels = [1.0, 1.1, 1.2, 1.3];
+    var _aiModalBaseLineH = 2.0;
+    function cycleAiModalLineH() {
+      _aiModalLineHIdx = (_aiModalLineHIdx + 1) % _aiModalLineHLevels.length;
+      var scale = _aiModalLineHLevels[_aiModalLineHIdx];
+      var btn = document.getElementById('btnLineHAiModal');
+      if (btn) btn.textContent = '↕ × ' + scale.toFixed(1);
+      var field2 = document.getElementById('aiModalField2');
+      if (field2) field2.style.lineHeight = (_aiModalBaseLineH * scale).toFixed(2);
+    }
     function closeAiModal() {
       document.getElementById('aiModalOverlay').classList.remove('active');
       currentAiSection = null;
+      // 줌/줄간격 초기화
+      _aiModalZoomIdx = 1;
+      var btn = document.getElementById('btnZoomAiModal');
+      if (btn) btn.textContent = 'Aa × 1.1';
+      var field2 = document.getElementById('aiModalField2');
+      if (field2) { field2.style.fontSize = (_aiModalBaseFontSize * 1.1) + 'px'; field2.style.lineHeight = '2.0'; }
+      _aiModalLineHIdx = 0;
+      var lhBtn = document.getElementById('btnLineHAiModal');
+      if (lhBtn) lhBtn.textContent = '↕ × 1.0';
     }
 
     // 모달 드래그 이동
@@ -2141,8 +2137,8 @@
       var map = aiSectionMap[currentAiSection];
       if (!map) return;
 
-      var field1Val = document.getElementById('aiModalField1').textContent || '';
-      var field2Val = document.getElementById('aiModalField2').textContent || '';
+      var field1Val = document.getElementById('aiModalField1').innerText || '';
+      var field2Val = document.getElementById('aiModalField2').innerText || '';
       if (field1Val === '-') field1Val = '';
       if (field2Val === '-') field2Val = '';
 
@@ -2157,6 +2153,7 @@
         var applyBtnId = 'btnSave' + currentAiSection.charAt(0).toUpperCase() + currentAiSection.slice(1);
         var applyBtn = document.getElementById(applyBtnId);
         if (applyBtn) applyBtn.disabled = false;
+        updateZoomBtnState(currentAiSection);
         closeAiModal();
         return;
       }
@@ -2242,8 +2239,8 @@
 
       // Extra columns (referencing cat1/cat2) → set dropdowns based on radio selection
       if (map.hasExtraCols) {
-        var extraVal1 = document.getElementById('aiModalExtraField1').textContent || '';
-        var extraVal2 = document.getElementById('aiModalExtraField2').textContent || '';
+        var extraVal1 = document.getElementById('aiModalExtraField1').innerText || '';
+        var extraVal2 = document.getElementById('aiModalExtraField2').innerText || '';
         if (extraVal1 === '-') extraVal1 = '';
         if (extraVal2 === '-') extraVal2 = '';
         // Determine which set of dropdowns to use
@@ -2257,8 +2254,7 @@
           } else {
             var cc2Apply = document.getElementById('commonCat2Dropdown');
             if (cc2Apply) cc2Apply.value = '';
-            var cc2tApply = document.getElementById('commonCat2Trigger');
-            if (cc2tApply) { cc2tApply.textContent = '참조 이론 선택'; cc2tApply.classList.add('placeholder'); }
+            updateRefChip('commonCat2');
           }
         } else {
           setDropdownValue('refCat1Dropdown', extraVal1);
@@ -2271,6 +2267,7 @@
       var applyBtnId2 = 'btnSave' + currentAiSection.charAt(0).toUpperCase() + currentAiSection.slice(1);
       var applyBtn2 = document.getElementById(applyBtnId2);
       if (applyBtn2) applyBtn2.disabled = false;
+      updateZoomBtnState(currentAiSection);
       closeAiModal();
     }
 
@@ -2569,12 +2566,29 @@
     var pendingNavTarget = null;
     var pendingNavType = null; // 'expand' or 'ai'
 
+    function positionOnTextarea(box, section) {
+      var tid = getTextareaId(section);
+      var ta = tid ? document.getElementById(tid) : null;
+      if (ta) {
+        var r = ta.getBoundingClientRect();
+        var bw = box.offsetWidth || 300;
+        var bh = box.offsetHeight || 100;
+        box.style.position = 'fixed';
+        box.style.transform = 'none';
+        box.style.left = Math.max(10, r.left + r.width / 2 - bw / 2) + 'px';
+        box.style.top = Math.max(10, r.top + r.height / 2 - bh / 2) + 'px';
+      }
+    }
+
     function tryExpandSection(section, navType) {
       var active = getActiveSection();
       if (active && active !== section && isSectionDirty(active)) {
         pendingNavTarget = section;
         pendingNavType = navType || 'expand';
-        document.getElementById('navConfirmOverlay').classList.add('active');
+        var overlay = document.getElementById('navConfirmOverlay');
+        var box = overlay.querySelector('.nav-confirm-box');
+        overlay.classList.add('active');
+        requestAnimationFrame(function() { positionOnTextarea(box, active); });
         return;
       }
       doExpandSection(section);
@@ -2622,7 +2636,10 @@
       if (btn) btn.disabled = !isSectionDirty(section);
       takeSnapshot(section);
       updateSectionEmptyStates();
-      updateZoomBtnState(section);
+      setTimeout(function() { updateZoomBtnState(section); }, 500);
+      var iaBtn = document.getElementById('btnIa' + section.charAt(0).toUpperCase() + section.slice(1));
+      if (iaBtn) iaBtn.disabled = false;
+      if (section === 'functioning') updateFuncChip();
       // 텍스트박스 높이를 PDF viewer 경계에 맞춰 즉시 조절
       requestAnimationFrame(function() { adjustTextareaHeight(section); });
     }
@@ -2669,7 +2686,10 @@
       var btnId = 'btnSave' + section.charAt(0).toUpperCase() + section.slice(1);
       var btn = document.getElementById(btnId);
       if (btn) btn.disabled = true;
+      var iaBtn = document.getElementById('btnIa' + section.charAt(0).toUpperCase() + section.slice(1));
+      if (iaBtn) iaBtn.disabled = true;
       updateZoomBtnState(section);
+      if (section === 'functioning') { document.getElementById('funcDropdown').style.display = 'none'; updateFuncChip(); }
     }
 
     // ── 네비게이션 확인 모달 핸들러 ──
@@ -2682,15 +2702,17 @@
         pendingNavTarget = null;
         pendingNavType = null;
 
-        // 저장 중 오버레이 표시
+        // 저장 중 오버레이 표시 (confirmSaveModal과 동일 스타일)
         var savingOverlay = document.createElement('div');
         savingOverlay.id = 'navSavingOverlay';
-        savingOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.25);z-index:9998;display:flex;align-items:center;justify-content:center;';
+        savingOverlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.35);z-index:9998;';
         var savingBox = document.createElement('div');
-        savingBox.style.cssText = 'background:#fff;border-radius:12px;padding:24px 40px;box-shadow:0 8px 30px rgba(0,0,0,0.2);font-size:15px;font-weight:600;color:#4a7cdf;';
-        savingBox.textContent = '저장 중...';
+        savingBox.id = 'navSavingBox';
+        savingBox.style.cssText = 'position:fixed;background:#fff;border-radius:12px;padding:24px 28px;box-shadow:0 8px 32px rgba(0,0,0,0.18);min-width:300px;max-width:420px;text-align:center;z-index:9999;';
+        savingBox.innerHTML = '<p style="text-align:center;color:#4a7cdf;font-weight:600;margin:0 0 12px 0;">자료를 저장 중입니다...</p><div style="display:flex;justify-content:center;"><button style="padding:8px 18px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:default;background:#4a7cdf;color:#fff;opacity:0.5;" disabled>저장 중...</button></div>';
         savingOverlay.appendChild(savingBox);
         document.body.appendChild(savingOverlay);
+        positionOnTextarea(savingBox, active);
 
         // doSave 직접 호출 (confirmSaveModal 없이)
         _unsavedSaveCallback = function() {
@@ -2751,7 +2773,10 @@
       var dirtySec = getAnySectionDirty();
       if (dirtySec) {
         pendingUnsavedAction = callback;
-        document.getElementById('unsavedWarningOverlay').classList.add('active');
+        var uwOverlay = document.getElementById('unsavedWarningOverlay');
+        var uwBox = uwOverlay.querySelector('.nav-confirm-box');
+        uwOverlay.classList.add('active');
+        requestAnimationFrame(function() { positionOnTextarea(uwBox, dirtySec); });
         return;
       }
       callback();
@@ -2768,8 +2793,8 @@
         showConfirmSaveLoading();
         var modal = document.getElementById('confirmSaveModal');
         var modalBox = modal.querySelector('.modal-box');
-        positionModalOnFormPanel(modal, modalBox);
         modal.classList.add('show');
+        requestAnimationFrame(function() { positionOnTextarea(modalBox, dirtySec); });
         // doSave 내부에서 완료 시 showConfirmSaveDone 호출 → 그 후 콜백 실행
         _unsavedSaveCallback = cb;
         doSave(dirtySec);
@@ -2851,22 +2876,176 @@
         ddGroup.style.display = '';
         if (catRow) catRow.style.display = 'flex';
         if (commonCatRow) commonCatRow.style.display = 'none';
+        updateRefChip('refCat1'); updateRefChip('refCat2');
       } else {
         ddGroup.style.display = 'none';
         if (catRow) catRow.style.display = 'none';
         if (commonCatRow) commonCatRow.style.display = 'flex';
-        // Set defaults: commonCat1=상식, commonCat2 visible
         setDropdownValue('commonCat1Dropdown', '상식');
-        syncDropupTrigger('commonCat1Dropdown');
         var cc2g = document.getElementById('commonCat2Group');
         if (cc2g) cc2g.style.display = 'inline-flex';
+        updateRefChip('commonCat1'); updateRefChip('commonCat2');
       }
     }
 
     // ── Section 4: 기대 결과/기능 → 드롭다운 표시 ──
     function onFunctioningChange() {
       document.getElementById('funcDropdownGroup').style.display = '';
+      updateFuncChip();
     }
+    function updateFuncChip() {
+      var sel = document.getElementById('funcDropdown');
+      var chip = document.getElementById('funcChipLabel');
+      if (!sel || !chip) return;
+      var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+      if (!sel.value || sel.selectedIndex === 0) val = '';
+      var el = getSectionEl('functioning');
+      var isActive = el && el.classList.contains('active');
+      if (val) {
+        chip.innerHTML = (isActive ? '<i class="ti ti-click"></i> ' : '') + escapeHtml(val);
+        chip.style.cursor = isActive ? 'pointer' : 'default';
+      } else {
+        chip.innerHTML = '';
+        chip.style.cursor = 'default';
+      }
+      chip.style.maxWidth = '';
+      requestAnimationFrame(function() {
+        var aiBtn = document.querySelector('#sectionFunctioning .btn-ai-section');
+        if (!aiBtn || !chip.parentElement) return;
+        var chipRect = chip.getBoundingClientRect();
+        var aiLeft = aiBtn.getBoundingClientRect().left;
+        if (chipRect.right > aiLeft - 8) {
+          var avail = aiLeft - chipRect.left - 12;
+          if (avail > 30) chip.style.maxWidth = avail + 'px';
+        }
+      });
+    }
+    // ── 칩 인라인 편집 (category 칩과 동일 패턴) ──
+    var _chipEditing = {};
+    function startChipEdit(type) {
+      if (_chipEditing[type]) return;
+      // func 칩은 섹션이 열려있을 때만 편집 가능
+      if (type === 'func') {
+        var el = getSectionEl('functioning');
+        if (!el || !el.classList.contains('active')) return;
+      }
+      _chipEditing[type] = true;
+      var chip = document.getElementById(type + 'ChipLabel');
+      var input = document.getElementById(type + 'ChipInput');
+      var sel = document.getElementById(type + 'Dropdown');
+      if (!chip || !input) return;
+      // func 칩: 왼쪽은 칩 위치, 오른쪽은 IA 버튼 왼쪽에서 한글자(~16px) 여백
+      if (type === 'func') {
+        var aiBtn = document.querySelector('#sectionFunctioning .btn-ai-section');
+        if (aiBtn) {
+          var chipRect = chip.getBoundingClientRect();
+          var aiLeft = aiBtn.getBoundingClientRect().left;
+          var w = aiLeft - chipRect.left - 16;
+          if (w > 60) input.style.width = w + 'px';
+        }
+      } else {
+        var chipW = chip.offsetWidth;
+        if (chipW > 40) input.style.width = chipW + 'px';
+      }
+      // 현재 select 값 가져오기
+      var curVal = '';
+      if (sel && sel.selectedIndex > 0 && sel.options[sel.selectedIndex]) {
+        curVal = sel.options[sel.selectedIndex].textContent;
+      }
+      input.value = curVal;
+      chip.style.display = 'none';
+      input.style.display = '';
+      input.focus();
+      input.select();
+    }
+    function finishChipEdit(type, save) {
+      if (!_chipEditing[type]) return;
+      _chipEditing[type] = false;
+      var chip = document.getElementById(type + 'ChipLabel');
+      var input = document.getElementById(type + 'ChipInput');
+      var sel = document.getElementById(type + 'Dropdown');
+      if (!chip || !input) return;
+      var newVal = input.value.trim();
+      input.style.display = 'none';
+      chip.style.display = '';
+      if (save && sel) {
+        // 옵션에 없으면 추가
+        if (newVal) {
+          var found = false;
+          for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].value === newVal || sel.options[i].textContent === newVal) {
+              sel.selectedIndex = i; found = true; break;
+            }
+          }
+          if (!found) {
+            var opt = document.createElement('option');
+            opt.value = newVal; opt.textContent = newVal;
+            sel.appendChild(opt);
+            sel.value = newVal;
+          }
+        } else {
+          sel.selectedIndex = 0;
+        }
+        sel.dispatchEvent(new Event('change'));
+      }
+      // 칩 갱신
+      if (type === 'func') updateFuncChip();
+      else updateRefChip(type);
+      updateSaveButtonState(type === 'func' ? 'functioning' : 'referencing');
+    }
+    // 각 칩 input에 이벤트 바인딩
+    document.addEventListener('DOMContentLoaded', function() {
+      ['func','commonCat1','commonCat2','refCat1','refCat2'].forEach(function(type) {
+        var input = document.getElementById(type + 'ChipInput');
+        if (!input) return;
+        input.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); finishChipEdit(type, true); }
+          if (e.key === 'Escape') { finishChipEdit(type, false); }
+        });
+        input.addEventListener('blur', function() { finishChipEdit(type, true); });
+      });
+    });
+
+    // 참조 영역 하위 칩 업데이트
+    function updateRefChip(type) {
+      var sel = document.getElementById(type + 'Dropdown');
+      var chip = document.getElementById(type + 'ChipLabel');
+      if (!sel || !chip) return;
+      var val = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].textContent : '';
+      if (!sel.value || sel.selectedIndex === 0) val = '';
+      if (val) {
+        chip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(val);
+      } else {
+        var placeholders = {commonCat1:'하위 영역', commonCat2:'참조 이론', refCat1:'하위 영역', refCat2:'참조 이론'};
+        chip.innerHTML = '<i class="ti ti-click"></i> ' + (placeholders[type] || '');
+        chip.style.opacity = '0.5';
+      }
+      if (val) chip.style.opacity = '1';
+      // commonCat1: max-width = 섹션 너비의 50%
+      // commonCat2: 오른쪽 경계가 섹션을 넘지 않도록
+      if (type === 'commonCat1' || type === 'commonCat2') {
+        chip.style.maxWidth = '';
+        requestAnimationFrame(function() {
+          var section = document.getElementById('sectionReferencing');
+          if (!section) return;
+          var sRect = section.getBoundingClientRect();
+          if (type === 'commonCat1') {
+            chip.style.maxWidth = (sRect.width / 2) + 'px';
+          } else {
+            var cRect = chip.getBoundingClientRect();
+            var sRight = sRect.right - 10;
+            if (cRect.right > sRight) {
+              var avail = sRight - cRect.left;
+              if (avail > 40) chip.style.maxWidth = avail + 'px';
+            }
+          }
+        });
+      }
+    }
+    function updateAllRefChips() {
+      ['commonCat1','commonCat2','refCat1','refCat2'].forEach(function(t) { updateRefChip(t); });
+    }
+    // onRefChipClick removed — replaced by startChipEdit
 
     // ── 드롭다운에 값 설정 (옵션이 없으면 추가) ──
     function autoResizeSelect(sel) {
@@ -2900,12 +3079,17 @@
       sel.style.width = fullW + 'px';
     }
 
+    var _chipDropdowns = {'funcDropdown':1,'commonCat1Dropdown':1,'commonCat2Dropdown':1,'refCat1Dropdown':1,'refCat2Dropdown':1};
+    function _updateChipAfterSet(selectId) {
+      if (selectId==='funcDropdown') updateFuncChip();
+      else if (_chipDropdowns[selectId]) { var t=selectId.replace('Dropdown',''); updateRefChip(t); }
+    }
     function setDropdownValue(selectId, val) {
       var sel = document.getElementById(selectId);
-      if (!val) { sel.selectedIndex = 0; syncDropupTrigger(selectId); autoResizeSelect(sel); return; }
+      if (!val) { sel.selectedIndex = 0; syncDropupTrigger(selectId); autoResizeSelect(sel); _updateChipAfterSet(selectId); return; }
       for (var i = 0; i < sel.options.length; i++) {
         if (sel.options[i].value === val || sel.options[i].textContent === val) {
-          sel.selectedIndex = i; syncDropupTrigger(selectId); autoResizeSelect(sel); return;
+          sel.selectedIndex = i; syncDropupTrigger(selectId); autoResizeSelect(sel); _updateChipAfterSet(selectId); return;
         }
       }
       var opt = document.createElement('option');
@@ -2914,6 +3098,7 @@
       sel.value = val;
       syncDropupTrigger(selectId);
       autoResizeSelect(sel);
+      _updateChipAfterSet(selectId);
     }
 
     function syncDropupTrigger(selectId) {
@@ -3287,6 +3472,10 @@
       var mBox = modal.querySelector('.modal-box');
       mBox.style.marginTop = '';
       mBox.style.marginLeft = '';
+      mBox.style.position = '';
+      mBox.style.left = '';
+      mBox.style.top = '';
+      mBox.style.transform = '';
       pendingSaveType = null;
       // 취소 시 modify 모드 복원 (저장 완료 후에는 이미 finish됨)
       if (type === 'pdf' && isModifyMode) {
@@ -3846,6 +4035,7 @@
       allSections.forEach(function(s) { collapseSection(s); });
       // 행 전환 시 텍스트 줌 초기화
       resetAllZoom();
+      _memoLoaded = false;
 
       var d = allRowsCache[dataIndex];
       currentRow = d.row;
@@ -4045,8 +4235,7 @@
           } else {
             var cc2Load = document.getElementById('commonCat2Dropdown');
             if (cc2Load) cc2Load.value = '';
-            var cc2tLoad = document.getElementById('commonCat2Trigger');
-            if (cc2tLoad) { cc2tLoad.textContent = '참조 이론 선택'; cc2tLoad.classList.add('placeholder'); }
+            updateRefChip('commonCat2');
           }
         } else {
           document.getElementById('radioRefAcademic').checked = true; document.getElementById('radioRefAcademic').dataset.wasChecked = 'true';
@@ -4890,6 +5079,7 @@
     var memoCacheKeys = ['col_memo_confusing', 'col_memo_functioning', 'col_memo_referencing', 'col_memo_institutional'];
     var memoTabLabels = ['교육학적?', '내포 기능?', '참조 분야?', '개념?'];
 
+    var _memoLoaded = false;
     function toggleMemoMode() {
       isMemoMode = !isMemoMode;
       var btn = document.getElementById('memoToggleBtn');
@@ -4899,7 +5089,7 @@
         btn.textContent = 'Analysis';
         analysisDiv.style.display = 'none';
         memoDiv.style.display = 'flex';
-        loadMemoData();
+        if (!_memoLoaded) { loadMemoData(); _memoLoaded = true; }
       } else {
         btn.textContent = 'Memo';
         analysisDiv.style.display = '';
@@ -5296,20 +5486,15 @@
       overlay.style.bottom = '0';
       overlay.style.background = 'rgba(0,0,0,0.25)';
       overlay.style.zIndex = '9998';
-      overlay.style.display = 'flex';
-      overlay.style.alignItems = 'center';
-      overlay.style.justifyContent = 'center';
+      overlay.style.display = 'block';
 
       var box = document.createElement('div');
       box.className = 'section-modal-box';
 
       // Position centered on the textarea
-      var rect = targetEl.getBoundingClientRect();
+      var rect = targetEl ? targetEl.getBoundingClientRect() : {left:0,top:0,width:window.innerWidth,height:window.innerHeight};
       var centerX = rect.left + rect.width / 2;
       var centerY = rect.top + rect.height / 2;
-
-      overlay.style.alignItems = 'flex-start';
-      overlay.style.justifyContent = 'flex-start';
 
       var p = document.createElement('p');
       p.textContent = msg;
@@ -5529,6 +5714,8 @@
       setTimeout(function() {
         setupRadioChangeConfirmation();
       }, 500);
+
+      // disabled 버튼은 pointer-events:none으로 클릭이 부모 헤더로 전파됨
 
       // textarea input → Save 버튼 dirty 체크
       var sectionTextareas = {
@@ -6083,7 +6270,7 @@
 
     function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
-    function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:100,levelH:85,
+    function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:70,levelH:85,
     customSort:function(LA){
       // Sort each level: non-상식 first (left), 상식 last (right)
       for(var li=1;li<LA.length;li++){
@@ -6190,9 +6377,9 @@
       }
       _RED=ed;return{levelNodes:ln,edges:ed};}});}
 
-    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
+    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:91,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
-    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'기능',color:'#009688'},{label:'참조 이론',color:'#6DC8EC'},{label:'참조 분야',color:'#9270CA'},{label:'참조 분과',color:'#5AD8A6'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:140,levelH:80,customSort:function(LA){
+    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'기능',color:'#009688'},{label:'참조 이론',color:'#6DC8EC'},{label:'참조 분야',color:'#9270CA'},{label:'참조 분과',color:'#5AD8A6'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:70,levelH:120,customSort:function(LA){
       // Level 5: 교육적??? left, 교육(학)적??? right
       if(LA[5])LA[5].sort(function(a,b){var aE=(a.name==='교육적???')?0:(a.name==='교육(학)적???')?1:2;var bE=(b.name==='교육적???')?0:(b.name==='교육(학)적???')?1:2;if(aE!==bE)return aE-bE;return(a._sortKey||0)-(b._sortKey||0);});
     },
@@ -6216,23 +6403,25 @@
         // Sort by target x
         items.sort(function(a2,b2){return a2.tx-b2.tx;});
         // Place at target x, then push apart to ensure min spacing
+        var curSp = (li === 5) ? sp * 2.5 : sp; // level 5(혼동 여부): 간격 2.5배
         var pos=[];
         for(var n=0;n<items.length;n++) pos.push(items[n].tx);
         // Forward pass: ensure min spacing
         for(var n=1;n<pos.length;n++){
-          if(pos[n]<pos[n-1]+sp) pos[n]=pos[n-1]+sp;
+          if(pos[n]<pos[n-1]+curSp) pos[n]=pos[n-1]+curSp;
         }
         // Backward pass: pull back toward target where possible
         for(var n=pos.length-2;n>=0;n--){
           var ideal=items[n].tx;
-          var maxAllowed=pos[n+1]-sp;
+          var maxAllowed=pos[n+1]-curSp;
           pos[n]=Math.min(maxAllowed,Math.max(pos[n],ideal));
         }
         // Center the group
         var gMin=pos[0],gMax=pos[pos.length-1];
         var shift=VW/2-(gMin+gMax)/2;
+        var yPos = (li === 5) ? ly(li) + 120 : ly(li); // level 5: 추가로 아래로
         for(var n=0;n<items.length;n++){
-          NP[li][items[n].nd.name]={x:pos[n]+shift, y:ly(li)};
+          NP[li][items[n].nd.name]={x:pos[n]+shift, y:yPos};
         }
       }
       // Recalc VW
@@ -6281,7 +6470,7 @@
         var k45=l4+'→'+l5;if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0};ed[4][k45].count++;
       }_CED=ed;return{levelNodes:ln,edges:ed};}});}
 
-    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:200,levelH:100,dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}return{levelNodes:ln,edges:ed};}});}
+    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:130,levelH:100,dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}return{levelNodes:ln,edges:ed};}});}
 
     var _currentVizSvgId = '';
 
@@ -6319,35 +6508,69 @@
       }
 
       // Build hierarchy with + splitting
-      function splitP2(s){var t=s.trim();if(!t)return['(미분류)'];if(t.indexOf(']+[')!==-1){var a=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});return a.filter(function(x){return x;}).map(function(v){return'['+v+']';});}if(/^\[.*\]$/.test(t)){var inner=t.slice(1,-1);var a2=inner.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return a2.length>0?a2.map(function(v){return'['+v+']';}):['(미분류)'];}var a3=t.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return a3.length?a3:['(미분류)'];}
+      // splitP2: flat list (그룹 경계 무시, 모든 +를 분리)
+      function splitP2(s){var t=s.trim();if(!t)return['(미분류)'];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{groups=[t];}var result=[];for(var g=0;g<groups.length;g++){var subs=groups[g].split('+').map(function(x){return x.trim();}).filter(function(x){return x;});for(var s2=0;s2<subs.length;s2++) result.push(subs[s2]);}return result.length?result:['(미분류)'];}
+      // splitGroups2: 그룹 구조 유지 [[a,b],[c]] — ]+[ 로 그룹 분리, 그룹 내 +로 개별 분리
+      function splitGroups2(s){var t=s.trim();if(!t)return[['(미분류)']];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{groups=[t];}return groups.filter(function(x){return x;}).map(function(g){var subs=g.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return subs.length?subs:['(미분류)'];});}
       var tree = {};
       for (var i = 0; i < rows.length; i++) {
         var r = rows[i];
-        var lv1 = String(r.col_ref_cat1 || '').trim() || '(미분류)';
+        var lv1raw = String(r.col_ref_cat1 || '').trim() || '(미분류)';
         var l2raw = String(r.col_ref_cat2 || '').trim() || '(미분류)';
         var l3raw = String(r.colQ || '').trim() || '(미분류)';
         var func = String(r.colS || '').trim();
-        var l2arr = splitP2(l2raw), l3arr = splitP2(l3raw);
-        var isCommonLv1 = (lv1 === '상식 참조' || lv1 === '상식');
-        if (!tree[lv1]) tree[lv1] = { count: 0, children: {} };
-        tree[lv1].count++;
-        for (var a2 = 0; a2 < l2arr.length; a2++) {
-          var lv2 = l2arr[a2];
-          if (!tree[lv1].children[lv2]) tree[lv1].children[lv2] = { count: 0, children: {}, funcs: {} };
-          tree[lv1].children[lv2].count++;
-          // 긍정적 변화인 경우에만 기능 표시
-          if (isCommonLv1 && lv2.indexOf('긍정적 변화') !== -1 && func) {
-            if (!tree[lv1].children[lv2].funcs[func]) tree[lv1].children[lv2].funcs[func] = 0;
-            tree[lv1].children[lv2].funcs[func]++;
+        var isCommonLv1 = (lv1raw === '상식 참조' || lv1raw === '상식');
+        // 상식: lv1은 그대로, lv2/lv3는 splitP2로 분리
+        // 학적 지식: lv1/lv2/lv3 모두 splitP2로 분리, 위치 기반 1:1:1 매칭
+        // 그룹 구조: ]+[ 로 그룹 분리, 그룹 내 + 로 개별 분리
+        var lv1groups = isCommonLv1 ? [[lv1raw]] : splitGroups2(lv1raw);
+        var l2groups = splitGroups2(l2raw), l3groups = splitGroups2(l3raw);
+        // 그룹 수 정규화: 한쪽이 1그룹 N항목이고 다른 쪽이 N그룹이면 펼침
+        var targetGrpLen = Math.max(lv1groups.length, l2groups.length, l3groups.length);
+        function expandSingleGroup(grps, target) {
+          if (grps.length === 1 && grps[0].length === target && target > 1) {
+            return grps[0].map(function(x) { return [x]; });
           }
-          // Match 참조 이론 positionally
-          var matched = [];
-          if (l2arr.length === 1) { matched = l3arr; }
-          else if (a2 < l3arr.length) { matched = [l3arr[a2]]; if (a2 === l2arr.length - 1) for (var ex = l2arr.length; ex < l3arr.length; ex++) matched.push(l3arr[ex]); }
-          for (var t = 0; t < matched.length; t++) {
-            var lv3 = matched[t];
-            if (!tree[lv1].children[lv2].children[lv3]) tree[lv1].children[lv2].children[lv3] = { count: 0 };
-            tree[lv1].children[lv2].children[lv3].count++;
+          return grps;
+        }
+        lv1groups = expandSingleGroup(lv1groups, targetGrpLen);
+        l2groups = expandSingleGroup(l2groups, targetGrpLen);
+        l3groups = expandSingleGroup(l3groups, targetGrpLen);
+        // 그룹 단위 위치 매칭: n번째 그룹끼리 연결
+        var maxGrp = Math.max(lv1groups.length, l2groups.length, l3groups.length);
+        for (var g = 0; g < maxGrp; g++) {
+          var g1 = lv1groups[Math.min(g, lv1groups.length - 1)];
+          var g2 = l2groups[Math.min(g, l2groups.length - 1)];
+          var g3 = l3groups[Math.min(g, l3groups.length - 1)];
+          // 그룹 내: 상위가 1개이면 하위 전체에 연결 (1:n), 같은 개수면 1:1
+          for (var s1 = 0; s1 < g1.length; s1++) {
+            var lv1 = g1[s1];
+            if (!tree[lv1]) tree[lv1] = { count: 0, children: {}, _rows: {} };
+            tree[lv1]._rows[i] = 1;
+            tree[lv1].count = Object.keys(tree[lv1]._rows).length;
+          }
+          // lv2 각각에 대해 lv1 매칭
+          for (var s2 = 0; s2 < g2.length; s2++) {
+            var lv1 = g1[Math.min(s2, g1.length - 1)];
+            var lv2 = g2[s2];
+            if (!tree[lv1].children[lv2]) tree[lv1].children[lv2] = { count: 0, children: {}, funcs: {}, _rows: {} };
+            tree[lv1].children[lv2]._rows[i] = 1;
+            tree[lv1].children[lv2].count = Object.keys(tree[lv1].children[lv2]._rows).length;
+            if (isCommonLv1 && lv2.indexOf('긍정적 변화') !== -1 && func) {
+              if (!tree[lv1].children[lv2].funcs[func]) tree[lv1].children[lv2].funcs[func] = 0;
+              tree[lv1].children[lv2].funcs[func]++;
+            }
+          }
+          // lv3 각각에 대해 lv2 매칭
+          for (var s3 = 0; s3 < g3.length; s3++) {
+            var lv2 = g2[Math.min(s3, g2.length - 1)];
+            var lv1 = g1[Math.min(Math.min(s3, g2.length - 1), g1.length - 1)];
+            var lv3 = g3[s3];
+            if (tree[lv1] && tree[lv1].children[lv2]) {
+              if (!tree[lv1].children[lv2].children[lv3]) tree[lv1].children[lv2].children[lv3] = { count: 0, _rows: {} };
+              tree[lv1].children[lv2].children[lv3]._rows[i] = 1;
+              tree[lv1].children[lv2].children[lv3].count = Object.keys(tree[lv1].children[lv2].children[lv3]._rows).length;
+            }
           }
         }
       }
