@@ -6527,6 +6527,25 @@
         }
       }
       matchSpan(7,6);
+      // Level 7: 부모(Level 6) x순서와 일치하도록 재정렬 (선 꼬임 방지)
+      if(LA[7]&&LA[7].length>=2){
+        var l7items=[];
+        for(var n7=0;n7<LA[7].length;n7++){
+          var nd7=LA[7][n7];var parentX=0,pw=0;
+          for(var ek in _CED[6]||{}){var e=_CED[6][ek];
+            if(e.to===nd7.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){parentX+=NP[e.fromLvl][e.from].x;pw++;}
+          }
+          l7items.push({name:nd7.name, parentX:pw>0?parentX/pw:NP[7][nd7.name].x, curX:NP[7][nd7.name].x});
+        }
+        // 부모 x순으로 정렬
+        l7items.sort(function(a,b){return a.parentX-b.parentX;});
+        // 현재 x좌표들을 정렬된 순서로 재할당
+        var xSlots=l7items.map(function(it){return it.curX;});
+        xSlots.sort(function(a,b){return a-b;});
+        for(var i=0;i<l7items.length;i++){
+          NP[7][l7items[i].name].x=xSlots[i];
+        }
+      }
       // Level 7→8: 부모별 자식 그룹핑 후 배치, 범위를 Level 7에 맞춤
       if(LA[8]&&LA[8].length>0){
         var parentChildren={};
