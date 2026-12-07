@@ -193,7 +193,7 @@
     .btn-note-section:hover { background: #fff0b3; }
     .viz-zoom-controls {
       position: absolute; top: 10px; right: 14px; z-index: 10;
-      display: flex; gap: 4px; background: rgba(255,255,255,0.9);
+      display: none; gap: 4px; background: rgba(255,255,255,0.9);
       border-radius: 6px; padding: 3px; box-shadow: 0 1px 6px rgba(0,0,0,0.15);
     }
     .viz-zoom-controls button {
@@ -1737,8 +1737,8 @@
           <button id="vizTabConfusing" class="viz-tab viz-tab-active" onclick="switchVizTab('confusing')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e67e22; color:#fff;">교육(학)적?</button>
           <button id="vizTabRefAll" class="viz-tab" onclick="switchVizTab('refall')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 영역</button>
           <button id="vizTabFunctioning" class="viz-tab" onclick="switchVizTab('functioning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">기능 일람</button>
-          <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
+          <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
           <button id="vizTabResult" class="viz-tab" onclick="switchVizTab('result')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">연구물별 현황</button>
           <button id="vizTabApaNo" class="viz-tab" onclick="switchVizTab('apano')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(학술지별)</button>
@@ -6118,6 +6118,7 @@
       if (config.postLayout) {
         var plResult = config.postLayout(NP, LA, VW, sp, ly);
         if (plResult && plResult.VW) VW = plResult.VW;
+        if (plResult && plResult.VH) VH = plResult.VH;
       }
 
       // === Setup SVG — responsive, fits container ===
@@ -6161,7 +6162,8 @@
         p.setAttribute('d','M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2);
         p.setAttribute('fill','none');p.setAttribute('stroke',col);
         p.setAttribute('stroke-width',Math.max(1,Math.min(3,e.count*0.5)));
-        p.setAttribute('stroke-opacity','0.4');
+        p.setAttribute('stroke-opacity', e.edgeDash ? '0.6' : '0.4');
+        if(e.edgeDash) p.setAttribute('stroke-dasharray', e.edgeDash);
         svgEl.appendChild(p);
       }
 
@@ -6171,7 +6173,7 @@
         if(!pos) continue;
         var col=nd.meta.color||config.levels[li].color;
         var r=nd.count>=2?Math.max(7,Math.min(12,4+nd.count*0.8)):Math.min(10,4+nd.count*0.5);
-        var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel;
+        var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel, isBold=nd.meta.boldLabel;
         var dName=isRoot?nd.name:nd.name.replace(/[\[\]]/g,'');
 
         var cc=document.createElementNS(NS,'circle');
@@ -6214,7 +6216,7 @@
             for(var lni=0;lni<lines.length;lni++){
               var ml=document.createElementNS(NS,'text');
               ml.setAttribute('x',pos.x);ml.setAttribute('y',pos.y+r+10+lni*lh2);
-              ml.setAttribute('text-anchor','middle');ml.setAttribute('font-size',fs);ml.setAttribute('fill','#555');
+              ml.setAttribute('text-anchor','middle');ml.setAttribute('font-size',fs);ml.setAttribute('fill',isBold?'#333':'#555');if(isBold)ml.setAttribute('font-weight','700');
               ml.textContent=lines[lni];svgEl.appendChild(ml);
             }
             // Count: in circle if >=2, else below multi-line label
@@ -6222,7 +6224,7 @@
           } else {
           var sl=document.createElementNS(NS,'text');
           sl.setAttribute('x',pos.x);sl.setAttribute('y',pos.y+r+12);
-          sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size','10');sl.setAttribute('fill','#555');
+          sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size','10');sl.setAttribute('fill',isBold?'#333':'#555');if(isBold)sl.setAttribute('font-weight','700');
           sl.textContent=dName;svgEl.appendChild(sl);
           // Count: in circle if >=2, else (1) below label
           if(nd.count>=2){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(9,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;svgEl.appendChild(ct2);}
@@ -6379,52 +6381,174 @@
 
     function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:91,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
-    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'기능',color:'#009688'},{label:'참조 이론',color:'#6DC8EC'},{label:'참조 분야',color:'#9270CA'},{label:'참조 분과',color:'#5AD8A6'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:70,levelH:120,customSort:function(LA){
-      // Level 5: 교육적??? left, 교육(학)적??? right
-      if(LA[5])LA[5].sort(function(a,b){var aE=(a.name==='교육적???')?0:(a.name==='교육(학)적???')?1:2;var bE=(b.name==='교육적???')?0:(b.name==='교육(학)적???')?1:2;if(aE!==bE)return aE-bE;return(a._sortKey||0)-(b._sortKey||0);});
+    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#009688'},{label:'meaning',color:'#FF9845'},{label:'category',color:'#5B8FF9'},{label:'교육의 의미',color:'#E8A87C'}],nodeSpacing:120,levelH:113,customSort:function(LA){
+      // Level 1: 교육적??? left, 교육(학)적??? right
+      if(LA[1])LA[1].sort(function(a,b){var aE=(a.name==='교육적???')?0:(a.name==='교육(학)적???')?1:2;var bE=(b.name==='교육적???')?0:(b.name==='교육(학)적???')?1:2;if(aE!==bE)return aE-bE;return(a._sortKey||0)-(b._sortKey||0);});
+      // Level 2: 상식 맨 왼쪽
+      if(LA[2])LA[2].sort(function(a,b){var aC=(a.name==='상식'||a.name==='상식 참조')?0:1;var bC=(b.name==='상식'||b.name==='상식 참조')?0:1;if(aC!==bC)return aC-bC;return(a._sortKey||0)-(b._sortKey||0);});
     },
     postLayout:function(NP,LA,VW,sp,ly){
       if(!_CED)return null;
-      for(var li=1;li<LA.length;li++){
-        var a=LA[li];if(!a||a.length<=1)continue;
-        // Calculate target x for each child = weighted avg of parent x
+      // 부모 기반 위치 배치 헬퍼
+      function placeLevel(li,forceSp){
+        var a=LA[li];if(!a||a.length===0)return;
         var items=[];
         for(var n=0;n<a.length;n++){
           var nd=a[n],sumX=0,sumW=0;
           for(var ei=0;ei<_CED.length;ei++)for(var ek in _CED[ei]){
             var e=_CED[ei][ek];
-            if(e.toLvl===li&&e.to===nd.name){
-              var px=NP[e.fromLvl]&&NP[e.fromLvl][e.from]?NP[e.fromLvl][e.from].x:VW/2;
-              sumX+=px*e.count;sumW+=e.count;
+            if(e.toLvl===li&&e.to===nd.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){
+              sumX+=NP[e.fromLvl][e.from].x*e.count;sumW+=e.count;
             }
           }
-          items.push({nd:nd,tx:sumW>0?sumX/sumW:VW/2});
+          items.push({nd:nd,tx:sumW>0?sumX/sumW:(NP[li][nd.name]?NP[li][nd.name].x:VW/2)});
         }
-        // Sort by target x
         items.sort(function(a2,b2){return a2.tx-b2.tx;});
-        // Place at target x, then push apart to ensure min spacing
-        var curSp = (li === 5) ? sp * 2.5 : sp; // level 5(혼동 여부): 간격 2.5배
+        // Level 2: 상식을 맨 왼쪽으로 강제 배치
+        if(li===2){
+          for(var ci=0;ci<items.length;ci++){
+            if(items[ci].nd.name==='상식'||items[ci].nd.name==='상식 참조'){
+              var cmItem=items.splice(ci,1)[0];
+              items.unshift(cmItem);
+              break;
+            }
+          }
+        }
+        var useSp=forceSp||sp;
         var pos=[];
         for(var n=0;n<items.length;n++) pos.push(items[n].tx);
-        // Forward pass: ensure min spacing
-        for(var n=1;n<pos.length;n++){
-          if(pos[n]<pos[n-1]+curSp) pos[n]=pos[n-1]+curSp;
-        }
-        // Backward pass: pull back toward target where possible
-        for(var n=pos.length-2;n>=0;n--){
-          var ideal=items[n].tx;
-          var maxAllowed=pos[n+1]-curSp;
-          pos[n]=Math.min(maxAllowed,Math.max(pos[n],ideal));
-        }
-        // Center the group
+        for(var n=1;n<pos.length;n++){if(pos[n]<pos[n-1]+useSp)pos[n]=pos[n-1]+useSp;}
+        for(var n=pos.length-2;n>=0;n--){var id2=items[n].tx;var mx2=pos[n+1]-useSp;pos[n]=Math.min(mx2,Math.max(pos[n],id2));}
         var gMin=pos[0],gMax=pos[pos.length-1];
         var shift=VW/2-(gMin+gMax)/2;
-        var yPos = (li === 5) ? ly(li) + 120 : ly(li); // level 5: 추가로 아래로
         for(var n=0;n<items.length;n++){
-          NP[li][items[n].nd.name]={x:pos[n]+shift, y:yPos};
+          NP[li][items[n].nd.name]={x:pos[n]+shift, y:ly(li)};
         }
       }
-      // Recalc VW
+      // Level 3~8: 부모 기반 위치 (Level 4는 간격 절반)
+      for(var li=3;li<LA.length;li++) placeLevel(li, li===4 ? sp/2 : undefined);
+      // 헬퍼: 레벨의 min/max x
+      function getSpan(li){var keys=Object.keys(NP[li]||{});if(keys.length<2)return 0;var mn=Infinity,mx=-Infinity;for(var k=0;k<keys.length;k++){var x=NP[li][keys[k]].x;if(x<mn)mn=x;if(x>mx)mx=x;}return mx-mn;}
+      function getMinMax(li){var keys=Object.keys(NP[li]||{});var mn=Infinity,mx=-Infinity;for(var k=0;k<keys.length;k++){var x=NP[li][keys[k]].x;if(x<mn)mn=x;if(x>mx)mx=x;}return{min:mn,max:mx};}
+      // 헬퍼: childLvl의 범위를 parentLvl의 범위에 맞춤
+      function matchSpan(childLvl, parentLvl){
+        var ck=Object.keys(NP[childLvl]||{});var pk=Object.keys(NP[parentLvl]||{});
+        if(ck.length<2||pk.length<2)return;
+        var pm=getMinMax(parentLvl),cm=getMinMax(childLvl);
+        if(cm.max<=cm.min)return;
+        var ratio=(pm.max-pm.min)/(cm.max-cm.min);
+        var items=[];for(var i=0;i<ck.length;i++)items.push({name:ck[i],x:NP[childLvl][ck[i]].x});
+        items.sort(function(a,b){return a.x-b.x;});
+        for(var i=0;i<items.length;i++){
+          NP[childLvl][items[i].name].x=pm.min+(items[i].x-cm.min)*ratio;
+        }
+        // 겹침 해소
+        items.sort(function(a,b){return NP[childLvl][a.name].x-NP[childLvl][b.name].x;});
+        var minG=sp*0.5;
+        for(var i=1;i<items.length;i++){
+          var prev=NP[childLvl][items[i-1].name].x;
+          if(NP[childLvl][items[i].name].x<prev+minG) NP[childLvl][items[i].name].x=prev+minG;
+        }
+      }
+      // Level 5 범위 = Level 4 범위
+      matchSpan(5,4);
+      // Level 6 범위 = Level 5 범위
+      matchSpan(6,5);
+      // Level 6→7: 1:1이면 직선, 그 후 범위를 Level 6에 맞춤
+      if(LA[7]&&LA[7].length>0){
+        for(var n7=0;n7<LA[7].length;n7++){
+          var nd7=LA[7][n7];var parentCount=0;
+          for(var ek in _CED[6]||{}){var e=_CED[6][ek];if(e.to===nd7.name)parentCount++;}
+          if(parentCount===1){
+            for(var ek in _CED[6]||{}){var e=_CED[6][ek];if(e.to===nd7.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){NP[7][nd7.name].x=NP[e.fromLvl][e.from].x;}}
+          }
+        }
+      }
+      matchSpan(7,6);
+      // Level 7→8: 부모별 자식 그룹핑 후 배치, 범위를 Level 7에 맞춤
+      if(LA[8]&&LA[8].length>0){
+        var parentChildren={};
+        for(var n8=0;n8<LA[8].length;n8++){
+          var nd8=LA[8][n8];
+          for(var ek in _CED[7]||{}){var e=_CED[7][ek];
+            if(e.to===nd8.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){
+              if(!parentChildren[e.from])parentChildren[e.from]=[];
+              if(parentChildren[e.from].indexOf(nd8.name)===-1) parentChildren[e.from].push(nd8.name);
+            }
+          }
+        }
+        // 부모를 x순으로 정렬
+        var sortedParents=[];
+        for(var pName in parentChildren){
+          // 각 부모의 자식도 기존 x순서로 정렬
+          var ch=parentChildren[pName].slice();
+          ch.sort(function(a,b){return (NP[8][a]?NP[8][a].x:0)-(NP[8][b]?NP[8][b].x:0);});
+          sortedParents.push({name:pName, x:NP[7][pName]?NP[7][pName].x:VW/2, children:ch});
+        }
+        sortedParents.sort(function(a,b){return a.x-b.x;});
+        // 부모 x순서대로 자식을 순차 배치 (왼쪽부터 오른쪽으로)
+        var nextX=0; // will be set by first parent
+        var firstParent=true;
+        var childSp8=sp*0.7;
+        for(var pi=0;pi<sortedParents.length;pi++){
+          var sp2=sortedParents[pi];
+          var px=sp2.x;
+          if(sp2.children.length===1){
+            var cx=Math.max(firstParent?-Infinity:nextX, px);
+            NP[8][sp2.children[0]].x=cx;
+            nextX=cx+childSp8;
+          } else {
+            // 여러 자식: 부모 중심으로 균등 배치하되, 이전 자식과 겹치지 않게
+            var totalW=childSp8*(sp2.children.length-1);
+            var idealStart=px-totalW/2;
+            var startX=Math.max(firstParent?-Infinity:nextX, idealStart);
+            for(var ci=0;ci<sp2.children.length;ci++){
+              NP[8][sp2.children[ci]].x=startX+ci*childSp8;
+            }
+            nextX=startX+(sp2.children.length)*childSp8;
+          }
+          firstParent=false;
+        }
+        // 중앙 정렬
+        var allL8=[];
+        for(var k8 in NP[8]) allL8.push({name:k8, x:NP[8][k8].x});
+        if(allL8.length>1){
+          allL8.sort(function(a,b){return a.x-b.x;});
+          var l8ctr=(allL8[0].x+allL8[allL8.length-1].x)/2;
+          var l8shift=VW/2-l8ctr;
+          for(var ci=0;ci<allL8.length;ci++) NP[8][allL8[ci].name].x=allL8[ci].x+l8shift;
+        }
+      }
+      // Level 3의 span 계산
+      var span3=getSpan(3);
+      // Level 2: span = Level 3의 절반
+      var targetSpan2=span3/2;
+      placeLevel(2);
+      var curSpan2=getSpan(2);
+      if(curSpan2>0&&targetSpan2>0){
+        var ratio2=targetSpan2/curSpan2;var cx2=VW/2;
+        var k2=Object.keys(NP[2]);for(var ki=0;ki<k2.length;ki++){NP[2][k2[ki]].x=cx2+(NP[2][k2[ki]].x-cx2)*ratio2;}
+      }
+      // Level 1: span = Level 2의 절반
+      var span2=getSpan(2);var targetSpan1=span2/2;
+      var k1=Object.keys(NP[1]||{});
+      if(k1.length>=2&&targetSpan1>0){
+        var curSpan1=getSpan(1);
+        if(curSpan1>0){var ratio1=targetSpan1/curSpan1;var cx1=VW/2;
+        for(var ki=0;ki<k1.length;ki++){NP[1][k1[ki]].x=cx1+(NP[1][k1[ki]].x-cx1)*ratio1;}}
+      }
+      // Level 3→4, 4→5: 기본의 225%, Level 5→6: 기본의 150%
+      var lhGap=ly(1)-ly(0); // = lh (levelH)
+      var bonus34=lhGap*1.25; // Level 3→4: +125% = 225% of base
+      var bonus56=lhGap*0.5;  // Level 5→6: +50% = 150% of base
+      // Level 4+: bonus34 한번, Level 5+: bonus34 두번, Level 6+: bonus34 두번 + bonus56
+      for(var li=4;li<LA.length;li++){
+        var shift=bonus34; // Level 3→4
+        if(li>=5) shift+=bonus34; // Level 4→5
+        if(li>=6) shift+=bonus56; // Level 5→6
+        for(var k in NP[li]) NP[li][k].y+=shift;
+      }
+      // VW 재계산
       var mnX=Infinity,mxX=-Infinity;
       for(var li=0;li<LA.length;li++)for(var k in NP[li]){
         if(NP[li][k].x<mnX)mnX=NP[li][k].x;
@@ -6433,41 +6557,92 @@
       var nVW=Math.max(400,mxX-mnX+160);
       var sh=nVW/2-(mnX+mxX)/2;
       for(var li=0;li<LA.length;li++)for(var k in NP[li])NP[li][k].x+=sh;
-      return{VW:nVW};
-    },dataFn:function(rows){
-      function splitGrpC(s){var t=s.trim();if(!t)return[['(미분류)']];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{return[[t||'(미분류)']];}return groups.filter(function(x){return x;}).map(function(g){var subs=g.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return subs.length?subs:['(미분류)'];});}
-      var ln=[{},{},{},{},{},{}],ed=[{},{},{},{},{}];ln[0]['[교육적]']={count:rows.length};
+      // VH 재계산: 모든 노드의 최대 y + 여백
+      var maxY=0;
+      for(var li=0;li<LA.length;li++)for(var k in NP[li]){if(NP[li][k].y>maxY)maxY=NP[li][k].y;}
+      var nVH=maxY+90;
+      return{VW:nVW, VH:nVH};
+    },
+    dataFn:function(rows){
+      function splitGrpC(s){var t=s.trim();if(!t)return[['(미분류)']];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{groups=[t];}return groups.filter(function(x){return x;}).map(function(g){var subs=g.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return subs.length?subs:['(미분류)'];});}
+      // Levels: 0=[교육적], 1=혼동여부(M), 2=참조분과(R), 3=참조분야(S), 4=참조이론(T), 5=기능(V), 6=meaning(AQ), 7=category(H), 8=교육의의미(X)
+      var ln=[{},{},{},{},{},{},{},{},{}],ed=[{},{},{},{},{},{},{},{}];ln[0]['[교육적]']={count:rows.length};
       for(var i=0;i<rows.length;i++){var r=rows[i];
-        var l1=String(r.colS||'').trim()||'(미분류)';
-        var l4=String(r.col_ref_cat1||'').trim()||'(미분류)';
-        var raw5=String(r.colL||'').trim();
-        var l5=(raw5==='교육≠교육학'||raw5==='교육적≠교육학적')?'교육적???':(raw5==='교육=교육학'||raw5==='교육≈교육학'||raw5==='교육적≈교육학적')?'교육(학)적???':raw5;
+        // Level 1: 혼동 여부 (M열 = colL)
+        var raw1=String(r.colL||'').trim();
+        var l1=(raw1==='교육≠교육학'||raw1==='교육적≠교육학적')?'교육적???':(raw1==='교육=교육학'||raw1==='교육≈교육학'||raw1==='교육적≈교육학적')?'교육(학)적???':raw1;
+        if(!l1) l1='(미분류)';
+        // Level 2: 참조 분과 (R열 = col_ref_cat1)
+        var l2raw=String(r.col_ref_cat1||'').trim()||'(미분류)';
+        // Level 3: 참조 분야 (S열 = col_ref_cat2)
         var l3groups=splitGrpC(String(r.col_ref_cat2||'').trim()||'(미분류)');
-        var l2groups=splitGrpC(String(r.colQ||'').trim()||'(미분류)');
-        if(!ln[1][l1])ln[1][l1]={count:0,_rows:{}};ln[1][l1].count++;ln[1][l1]._rows[i]=1;
-        if(!ln[4][l4])ln[4][l4]={count:0,_rows:{}};ln[4][l4].count++;ln[4][l4]._rows[i]=1;
-        if(!ln[5][l5])ln[5][l5]={count:0,meta:{bigLabel:true},_rows:{}};ln[5][l5].count++;ln[5][l5]._rows[i]=1;
+        // Level 4: 참조 이론 (T열 = colQ)
+        var l4groups=splitGrpC(String(r.colQ||'').trim()||'(미분류)');
+        // Level 5: 기능 (V열 = colS)
+        var l5=String(r.colS||'').trim()||'(미분류)';
+        // Level 6: meaning (AQ열 = col_meaning_edu)
+        var l6=String(r.col_meaning_edu||'').trim();
+
+        if(!ln[1][l1])ln[1][l1]={count:0,meta:{bigLabel:true},_rows:{}};ln[1][l1]._rows[i]=1;ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
         var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]',to:l1,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;
-        // For each 참조 이론 group (level 2 in concept plot)
-        for(var a2=0;a2<l2groups.length;a2++){
-          var l2subs=l2groups[a2];
-          // Match 참조 분야 group positionally
-          var l3subs=[];
-          if(l2groups.length===1){for(var gi=0;gi<l3groups.length;gi++)for(var si=0;si<l3groups[gi].length;si++)l3subs.push(l3groups[gi][si]);}
-          else if(a2<l3groups.length){l3subs=l3groups[a2];if(a2===l2groups.length-1)for(var gx=l2groups.length;gx<l3groups.length;gx++)for(var sx=0;sx<l3groups[gx].length;sx++)l3subs.push(l3groups[gx][sx]);}
-          for(var s2=0;s2<l2subs.length;s2++){
-            var l2=l2subs[s2];
-            if(!ln[2][l2])ln[2][l2]={count:0,_rows:{}};ln[2][l2]._rows[i]=1;ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
-            var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;
-            for(var t=0;t<l3subs.length;t++){
-              var l3=l3subs[t];
-              if(!ln[3][l3])ln[3][l3]={count:0,_rows:{}};ln[3][l3]._rows[i]=1;ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
-              var k23=l2+'→'+l3;if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;
-              var k34b=l3+'→a→'+l4;if(!ed[3][k34b])ed[3][k34b]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0};ed[3][k34b].count++;
-            }
+
+        // R열도 +로 분리 가능
+        var l2groups=splitGrpC(l2raw);
+        // 그룹 수 정규화
+        var maxGrp=Math.max(l2groups.length,l3groups.length,l4groups.length);
+        function expGrp(g,t){if(g.length===1&&g[0].length===t&&t>1)return g[0].map(function(x){return[x];});return g;}
+        l2groups=expGrp(l2groups,maxGrp);l3groups=expGrp(l3groups,maxGrp);l4groups=expGrp(l4groups,maxGrp);
+        maxGrp=Math.max(l2groups.length,l3groups.length,l4groups.length);
+
+        for(var g=0;g<maxGrp;g++){
+          var g2=l2groups[Math.min(g,l2groups.length-1)];
+          var g3=l3groups[Math.min(g,l3groups.length-1)];
+          var g4=l4groups[Math.min(g,l4groups.length-1)];
+          // lv2 each
+          for(var s2=0;s2<g2.length;s2++){
+            var lv2=g2[s2];
+            if(!ln[2][lv2])ln[2][lv2]={count:0,_rows:{}};ln[2][lv2]._rows[i]=1;ln[2][lv2].count=Object.keys(ln[2][lv2]._rows).length;
+            var k12=l1+'→'+lv2;if(!ed[1][k12])ed[1][k12]={from:l1,to:lv2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;
+          }
+          // lv3 each → lv2 positional
+          for(var s3=0;s3<g3.length;s3++){
+            var lv3=g3[s3];
+            var lv2p=g2[Math.min(s3,g2.length-1)];
+            if(!ln[3][lv3])ln[3][lv3]={count:0,_rows:{}};ln[3][lv3]._rows[i]=1;ln[3][lv3].count=Object.keys(ln[3][lv3]._rows).length;
+            var k23=lv2p+'→'+lv3;if(!ed[2][k23])ed[2][k23]={from:lv2p,to:lv3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;
+          }
+          // lv4 each → lv3 positional
+          for(var s4=0;s4<g4.length;s4++){
+            var lv4=g4[s4];
+            var lv3p=g3[Math.min(s4,g3.length-1)];
+            if(!ln[4][lv4])ln[4][lv4]={count:0,_rows:{}};ln[4][lv4]._rows[i]=1;ln[4][lv4].count=Object.keys(ln[4][lv4]._rows).length;
+            var k34=lv3p+'→'+lv4;if(!ed[3][k34])ed[3][k34]={from:lv3p,to:lv4,fromLvl:3,toLvl:4,count:0};ed[3][k34].count++;
           }
         }
-        var k45=l4+'→'+l5;if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0};ed[4][k45].count++;
+        // Level 5: 기능 — 모든 참조 이론에 연결
+        if(!ln[5][l5])ln[5][l5]={count:0,_rows:{}};ln[5][l5]._rows[i]=1;ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
+        for(var fg=0;fg<l4groups.length;fg++){var fg4=l4groups[fg];for(var fs=0;fs<fg4.length;fs++){
+          var k45=fg4[fs]+'→f→'+l5;if(!ed[4][k45])ed[4][k45]={from:fg4[fs],to:l5,fromLvl:4,toLvl:5,count:0};ed[4][k45].count++;
+        }}
+        // Level 6: meaning (AQ열)
+        if(l6){
+          if(!ln[6][l6])ln[6][l6]={count:0,meta:{boldLabel:true},_rows:{}};ln[6][l6]._rows[i]=1;ln[6][l6].count=Object.keys(ln[6][l6]._rows).length;
+          var k56=l5+'→'+l6;if(!ed[5][k56])ed[5][k56]={from:l5,to:l6,fromLvl:5,toLvl:6,count:0};ed[5][k56].count++;
+        }
+        // Level 7: category (H열 = colG)
+        var l7=String(r.colG||'').trim();
+        if(l7){
+          if(!ln[7][l7])ln[7][l7]={count:0,_rows:{}};ln[7][l7]._rows[i]=1;ln[7][l7].count=Object.keys(ln[7][l7]._rows).length;
+          var fromL7=l6||l5;var fromLvl7=l6?6:5;
+          var k67=fromL7+'→c→'+l7;if(!ed[6][k67])ed[6][k67]={from:fromL7,to:l7,fromLvl:fromLvl7,toLvl:7,count:0,edgeDash:'6,3'};ed[6][k67].count++;
+        }
+        // Level 8: 교육의 의미 (X열 = colJ)
+        var l8=String(r.colJ||'').trim();
+        if(l8){
+          if(!ln[8][l8])ln[8][l8]={count:0,_rows:{}};ln[8][l8]._rows[i]=1;ln[8][l8].count=Object.keys(ln[8][l8]._rows).length;
+          var fromL8=l7||l6||l5;var fromLvl8=l7?7:(l6?6:5);
+          var k78=fromL8+'→m→'+l8;if(!ed[7][k78])ed[7][k78]={from:fromL8,to:l8,fromLvl:fromLvl8,toLvl:8,count:0};ed[7][k78].count++;
+        }
       }_CED=ed;return{levelNodes:ln,edges:ed};}});}
 
     function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:130,levelH:100,dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}return{levelNodes:ln,edges:ed};}});}
