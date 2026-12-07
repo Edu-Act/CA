@@ -308,6 +308,11 @@
       padding: 10px 12px;
       white-space: pre-wrap;
       word-break: break-word;
+      text-align: justify;
+    }
+    .ai-modal-value:focus {
+      background: #fff;
+      outline: none;
     }
     .ai-modal-value.ai-judgment {
       min-height: 24px;
@@ -2099,6 +2104,59 @@
       var lhBtn = document.getElementById('btnLineHAiModal');
       if (lhBtn) lhBtn.textContent = '↕ × 1.0';
     }
+
+
+    // 커서 멈춤 감지 → 해당 줄 밑줄 표시 (aiModalField2)
+    (function(){
+      var hlDiv=null, timer=null;
+      function showHL(){
+        var el=document.getElementById('aiModalField2');
+        if(!el||document.activeElement!==el){removeHL();return;}
+        var sel=window.getSelection();
+        if(!sel||sel.rangeCount===0){removeHL();return;}
+        try{
+          var range=sel.getRangeAt(0);
+          var rect=range.getBoundingClientRect();
+          var elRect=el.getBoundingClientRect();
+          if(rect.height===0&&rect.width===0){
+            var tmp=document.createElement('span');
+            tmp.textContent='​';
+            range.insertNode(tmp);
+            rect=tmp.getBoundingClientRect();
+            tmp.parentNode.removeChild(tmp);
+            sel.removeAllRanges();sel.addRange(range);
+          }
+          if(!hlDiv){
+            hlDiv=document.createElement('div');
+            hlDiv.style.cssText='position:absolute;left:10px;right:10px;pointer-events:none;background:transparent;border-bottom:0.5px dotted #666;transition:opacity 0.15s;z-index:1;opacity:0;';
+            el.style.position='relative';
+            el.appendChild(hlDiv);
+          }
+          var lh=parseFloat(getComputedStyle(el).lineHeight)||24;
+          var top=rect.top-elRect.top+el.scrollTop;
+          hlDiv.style.top=(top-5)+'px';
+          hlDiv.style.height=lh+'px';
+          hlDiv.style.opacity='1';
+        }catch(e){removeHL();}
+      }
+      function removeHL(){if(hlDiv){hlDiv.style.opacity='0';}}
+      function destroyHL(){if(hlDiv&&hlDiv.parentNode){hlDiv.parentNode.removeChild(hlDiv);hlDiv=null;}}
+      function onMove(){
+        removeHL();
+        clearTimeout(timer);
+        timer=setTimeout(showHL,300);
+      }
+      document.addEventListener('selectionchange',function(){
+        var el=document.getElementById('aiModalField2');
+        if(el&&document.activeElement===el) onMove();
+      });
+      document.addEventListener('keydown',function(){
+        var el=document.getElementById('aiModalField2');
+        if(el&&document.activeElement===el) onMove();
+      });
+      var origClose=closeAiModal;
+      closeAiModal=function(){clearTimeout(timer);destroyHL();origClose();};
+    })();
 
     // 모달 드래그 이동
     (function() {
