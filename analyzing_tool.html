@@ -2131,6 +2131,18 @@
     // 커서 멈춤 감지 → 해당 줄 밑줄 표시 (aiModalField2)
     (function(){
       var hlDiv=null, timer=null;
+      function ensureHL(el){
+        // hlDiv가 없거나 DOM에서 분리된 경우 재생성
+        if(!hlDiv||!hlDiv.parentNode||hlDiv.parentNode!==el){
+          if(hlDiv&&hlDiv.parentNode) hlDiv.parentNode.removeChild(hlDiv);
+          hlDiv=document.createElement('div');
+          hlDiv.style.cssText='position:absolute;left:10px;right:10px;pointer-events:none;background:transparent;border-bottom:0.5px dotted #666;transition:opacity 0.15s;z-index:1;opacity:0;';
+          hlDiv.setAttribute('data-hl','1');
+          el.style.position='relative';
+          el.appendChild(hlDiv);
+        }
+        return hlDiv;
+      }
       function showHL(){
         var el=document.getElementById('aiModalField2');
         if(!el||document.activeElement!==el){removeHL();return;}
@@ -2148,20 +2160,15 @@
             tmp.parentNode.removeChild(tmp);
             sel.removeAllRanges();sel.addRange(range);
           }
-          if(!hlDiv){
-            hlDiv=document.createElement('div');
-            hlDiv.style.cssText='position:absolute;left:10px;right:10px;pointer-events:none;background:transparent;border-bottom:0.5px dotted #666;transition:opacity 0.15s;z-index:1;opacity:0;';
-            el.style.position='relative';
-            el.appendChild(hlDiv);
-          }
+          var div=ensureHL(el);
           var lh=parseFloat(getComputedStyle(el).lineHeight)||24;
           var top=rect.top-elRect.top+el.scrollTop;
-          hlDiv.style.top=(top-5)+'px';
-          hlDiv.style.height=lh+'px';
-          hlDiv.style.opacity='1';
+          div.style.top=(top-5)+'px';
+          div.style.height=lh+'px';
+          div.style.opacity='1';
         }catch(e){removeHL();}
       }
-      function removeHL(){if(hlDiv){hlDiv.style.opacity='0';}}
+      function removeHL(){if(hlDiv&&hlDiv.parentNode){hlDiv.style.opacity='0';}}
       function destroyHL(){if(hlDiv&&hlDiv.parentNode){hlDiv.parentNode.removeChild(hlDiv);hlDiv=null;}}
       function onMove(){
         removeHL();
@@ -2173,6 +2180,11 @@
         if(el&&document.activeElement===el) onMove();
       });
       document.addEventListener('keydown',function(){
+        var el=document.getElementById('aiModalField2');
+        if(el&&document.activeElement===el) onMove();
+      });
+      // input 이벤트도 감지 (텍스트 편집 시)
+      document.addEventListener('input',function(e){
         var el=document.getElementById('aiModalField2');
         if(el&&document.activeElement===el) onMove();
       });
@@ -4084,7 +4096,20 @@
         var st = String(allRowsCache[i].colK || '').trim().toLowerCase();
         if (st.indexOf('process') !== -1) return i;
       }
-      // 2순위: 마지막 Analyzed!! 다음의 Ready for Analysis 항목
+      // 2순위: Analyzed!!가 아닌 항목 중 no.(colA)가 가장 작은 것 (빈 행 제외)
+      var bestIdx = -1;
+      var bestNo = Infinity;
+      for (var i = 0; i < allRowsCache.length; i++) {
+        var row = allRowsCache[i];
+        var noVal = parseInt(String(row.colA || '0'), 10);
+        if (!noVal || noVal <= 0) continue; // no.가 없는 빈 행 제외
+        var status = String(row.colK || '').trim().toLowerCase();
+        if (status.indexOf('analyzed') === -1) {
+          if (noVal < bestNo) { bestNo = noVal; bestIdx = i; }
+        }
+      }
+      if (bestIdx !== -1) return bestIdx;
+      // 모두 Analyzed!!인 경우: 마지막 Analyzed!! 항목의 다음 인덱스
       var lastAnalyzedIdx = -1;
       for (var i = 0; i < allRowsCache.length; i++) {
         var status = String(allRowsCache[i].colK || '').trim().toLowerCase();
