@@ -1761,8 +1761,15 @@
         <button onclick="closeVizModal()" style="position:absolute; right:40px; background:#c0c4c8; border:none; cursor:pointer; font-size:14px; color:#333; padding:7px 18px; border-radius:6px; font-weight:600;">닫기</button>
       </div>
       <!-- 개념 지형도 (Treemap) Tab -->
-      <div id="vizPanelTreemap" style="flex:1; overflow:auto; padding:16px; display:flex; align-items:center; justify-content:center; position:relative;">
-        <div id="treemapContainer" style="position:relative; min-width:600px; min-height:400px; width:100%; height:100%;"></div>
+      <div id="vizPanelTreemap" style="flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; position:relative;">
+        <div id="treemapZoomBar" style="flex-shrink:0; display:flex; gap:0; margin-bottom:8px; align-items:center; justify-content:flex-end;">
+          <button onclick="stepTreemapZoom(-0.1)" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px 0 0 4px; cursor:pointer; background:#f5f5f5; color:#333; font-weight:600;">◀</button>
+          <span id="treemapZoomLabel" style="padding:4px 14px; font-size:13px; border-top:1px solid #ccc; border-bottom:1px solid #ccc; background:#fff; color:#333; font-weight:700; min-width:48px; text-align:center; user-select:none;">1.0×</span>
+          <button onclick="stepTreemapZoom(0.1)" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:0 4px 4px 0; cursor:pointer; background:#f5f5f5; color:#333; font-weight:600;">▶</button>
+        </div>
+        <div id="treemapScrollWrap" style="flex:1; overflow:auto; position:relative;">
+          <div id="treemapContainer" style="position:relative; min-width:600px; min-height:400px; width:100%; height:100%;"></div>
+        </div>
       </div>
       <!-- 교육(학)적? Tab -->
       <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
@@ -3609,6 +3616,8 @@
         rl.style.background = '#e8f4e8'; rl.style.color = '#2e6b3a';
       } else if (t.indexOf('process') !== -1) {
         rl.style.background = '#fff8e1'; rl.style.color = '#b8860b';
+      } else if (t.indexOf('not ready') !== -1) {
+        rl.style.background = 'transparent'; rl.style.color = '#b8860b';
       } else {
         rl.style.background = '#ededed'; rl.style.color = '#888';
       }
@@ -6235,12 +6244,23 @@
         if(!pos) continue;
         var col=nd.meta.color||config.levels[li].color;
         var r=nd.count>=2?Math.max(7,Math.min(12,4+nd.count*0.8)):Math.min(10,4+nd.count*0.5);
-        var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel, isBold=nd.meta.boldLabel;
+        var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel, isBold=nd.meta.boldLabel, isAbove=nd.meta.aboveLabel, isBracket=nd.meta.bracketLabel;
         var dName=isRoot?nd.name:nd.name.replace(/[\[\]]/g,'');
+        if(isBracket) dName='['+dName+']';
 
-        var cc=document.createElementNS(NS,'circle');
-        cc.setAttribute('cx',pos.x);cc.setAttribute('cy',pos.y);cc.setAttribute('r',r);
-        cc.setAttribute('fill',col);cc.setAttribute('stroke','#fff');cc.setAttribute('stroke-width','1.5');
+        var isLastLevel=(li===NL-1&&config.lastLevelTriangle);
+        if(isLastLevel){
+          // 역삼각형 (▽)
+          var ts=r*1.4;
+          var triPoints=(pos.x-ts)+','+( pos.y-ts*0.7)+' '+(pos.x+ts)+','+(pos.y-ts*0.7)+' '+pos.x+','+(pos.y+ts*0.8);
+          var cc=document.createElementNS(NS,'polygon');
+          cc.setAttribute('points',triPoints);
+          cc.setAttribute('fill',col);cc.setAttribute('stroke','#fff');cc.setAttribute('stroke-width','1.5');
+        } else {
+          var cc=document.createElementNS(NS,'circle');
+          cc.setAttribute('cx',pos.x);cc.setAttribute('cy',pos.y);cc.setAttribute('r',r);
+          cc.setAttribute('fill',col);cc.setAttribute('stroke','#fff');cc.setAttribute('stroke-width','1.5');
+        }
         svgEl.appendChild(cc);
 
         if(isRoot){
@@ -6261,23 +6281,24 @@
           if(nd.count>=2){var ctB=document.createElementNS(NS,'text');ctB.setAttribute('x',pos.x);ctB.setAttribute('y',pos.y+1);ctB.setAttribute('text-anchor','middle');ctB.setAttribute('dominant-baseline','middle');ctB.setAttribute('font-size',Math.min(9,r)+'');ctB.setAttribute('font-weight','700');ctB.setAttribute('fill','#fff');ctB.setAttribute('pointer-events','none');ctB.textContent=nd.count;svgEl.appendChild(ctB);}
         } else {
           // Normal: short label below
-          if(dName.length>8){
-            // Multi-line: split name into lines of ~8 chars at word/punctuation boundaries
+          var wrapAt=isBold?7:8;
+          if(dName.length>wrapAt){
+            // Multi-line: split name into lines
             var nm=dName,lines=[],cur='';
             for(var ci=0;ci<nm.length;ci++){
               cur+=nm[ci];
-              if(cur.length>=7&&ci<nm.length-1){
-                // try to split at punctuation or space
+              if(cur.length>=(wrapAt-1)&&ci<nm.length-1){
                 var canSplit=nm[ci+1]===' '||nm[ci]==='·'||nm[ci]==='('||nm[ci+1]==='('||nm[ci]===')'||nm[ci]===' ';
-                if(canSplit||cur.length>=10){lines.push(cur.trim());cur='';}
+                if(canSplit||cur.length>=(wrapAt+2)){lines.push(cur.trim());cur='';}
               }
             }
             if(cur.trim())lines.push(cur.trim());
-            var fs=lines.length>2?'7':'8';
-            var lh2=lines.length>2?9:10;
+            var fs=isBold?'12':(lines.length>2?'7':'8');
+            var lh2=isBold?14:(lines.length>2?9:10);
             for(var lni=0;lni<lines.length;lni++){
               var ml=document.createElementNS(NS,'text');
-              ml.setAttribute('x',pos.x);ml.setAttribute('y',pos.y+r+10+lni*lh2);
+              var mlY=isAbove ? (pos.y-r-8-(lines.length-1-lni)*lh2) : (pos.y+r+10+lni*lh2);
+              ml.setAttribute('x',pos.x);ml.setAttribute('y',mlY);
               ml.setAttribute('text-anchor','middle');ml.setAttribute('font-size',fs);ml.setAttribute('fill',isBold?'#333':'#555');if(isBold)ml.setAttribute('font-weight','700');
               ml.textContent=lines[lni];svgEl.appendChild(ml);
             }
@@ -6285,8 +6306,8 @@
             if(nd.count>=2){var ctM=document.createElementNS(NS,'text');ctM.setAttribute('x',pos.x);ctM.setAttribute('y',pos.y+1);ctM.setAttribute('text-anchor','middle');ctM.setAttribute('dominant-baseline','middle');ctM.setAttribute('font-size',Math.min(9,r)+'');ctM.setAttribute('font-weight','700');ctM.setAttribute('fill','#fff');ctM.setAttribute('pointer-events','none');ctM.textContent=nd.count;svgEl.appendChild(ctM);}
           } else {
           var sl=document.createElementNS(NS,'text');
-          sl.setAttribute('x',pos.x);sl.setAttribute('y',pos.y+r+12);
-          sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size','10');sl.setAttribute('fill',isBold?'#333':'#555');if(isBold)sl.setAttribute('font-weight','700');
+          sl.setAttribute('x',pos.x);sl.setAttribute('y',isAbove?(pos.y-r-8):(pos.y+r+12));
+          sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size',isBold?'12':'10');sl.setAttribute('fill',isBold?'#333':'#555');if(isBold)sl.setAttribute('font-weight','700');
           sl.textContent=dName;svgEl.appendChild(sl);
           // Count: in circle if >=2, else (1) below label
           if(nd.count>=2){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(9,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;svgEl.appendChild(ct2);}
@@ -6441,9 +6462,9 @@
       }
       _RED=ed;return{levelNodes:ln,edges:ed};}});}
 
-    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:91,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
+    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:60,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
-    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#009688'},{label:'meaning',color:'#FF9845'},{label:'category',color:'#5B8FF9'},{label:'교육의 의미',color:'#E8A87C'}],nodeSpacing:120,levelH:113,customSort:function(LA){
+    function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#009688'},{label:'meaning',color:'#FF9845'},{label:'category',color:'#5B8FF9'},{label:'교육의 의미',color:'#E8A87C'}],nodeSpacing:120,levelH:113,lastLevelTriangle:true,customSort:function(LA){
       // Level 1: 교육적??? left, 교육(학)적??? right
       if(LA[1])LA[1].sort(function(a,b){var aE=(a.name==='교육적???')?0:(a.name==='교육(학)적???')?1:2;var bE=(b.name==='교육적???')?0:(b.name==='교육(학)적???')?1:2;if(aE!==bE)return aE-bE;return(a._sortKey||0)-(b._sortKey||0);});
       // Level 2: 상식 맨 왼쪽
@@ -6488,7 +6509,7 @@
         }
       }
       // Level 3~8: 부모 기반 위치 (Level 4는 간격 절반)
-      for(var li=3;li<LA.length;li++) placeLevel(li, li===4 ? sp/2 : undefined);
+      for(var li=3;li<LA.length;li++) placeLevel(li, li===4 ? sp/2 : (li===6 ? sp*1.8 : undefined));
       // 헬퍼: 레벨의 min/max x
       function getSpan(li){var keys=Object.keys(NP[li]||{});if(keys.length<2)return 0;var mn=Infinity,mx=-Infinity;for(var k=0;k<keys.length;k++){var x=NP[li][keys[k]].x;if(x<mn)mn=x;if(x>mx)mx=x;}return mx-mn;}
       function getMinMax(li){var keys=Object.keys(NP[li]||{});var mn=Infinity,mx=-Infinity;for(var k=0;k<keys.length;k++){var x=NP[li][keys[k]].x;if(x<mn)mn=x;if(x>mx)mx=x;}return{min:mn,max:mx};}
@@ -6526,24 +6547,37 @@
           }
         }
       }
-      matchSpan(7,6);
-      // Level 7: 부모(Level 6) x순서와 일치하도록 재정렬 (선 꼬임 방지)
+      // Level 7: 부모(Level 6) x에 직접 배치 + 겹침 해소
       if(LA[7]&&LA[7].length>=2){
         var l7items=[];
         for(var n7=0;n7<LA[7].length;n7++){
           var nd7=LA[7][n7];var parentX=0,pw=0;
           for(var ek in _CED[6]||{}){var e=_CED[6][ek];
-            if(e.to===nd7.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){parentX+=NP[e.fromLvl][e.from].x;pw++;}
+            if(e.to===nd7.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){parentX+=NP[e.fromLvl][e.from].x*e.count;pw+=e.count;}
           }
-          l7items.push({name:nd7.name, parentX:pw>0?parentX/pw:NP[7][nd7.name].x, curX:NP[7][nd7.name].x});
+          var tx=pw>0?parentX/pw:NP[7][nd7.name].x;
+          l7items.push({name:nd7.name, targetX:tx});
         }
         // 부모 x순으로 정렬
-        l7items.sort(function(a,b){return a.parentX-b.parentX;});
-        // 현재 x좌표들을 정렬된 순서로 재할당
-        var xSlots=l7items.map(function(it){return it.curX;});
-        xSlots.sort(function(a,b){return a-b;});
-        for(var i=0;i<l7items.length;i++){
-          NP[7][l7items[i].name].x=xSlots[i];
+        l7items.sort(function(a,b){return a.targetX-b.targetX;});
+        // 부모 x에 배치하되 겹침 해소
+        for(var i=0;i<l7items.length;i++) NP[7][l7items[i].name].x=l7items[i].targetX;
+        var minSp7=sp*0.8;
+        for(var i=1;i<l7items.length;i++){
+          var prev=NP[7][l7items[i-1].name].x;
+          if(NP[7][l7items[i].name].x<prev+minSp7) NP[7][l7items[i].name].x=prev+minSp7;
+        }
+        // 중앙 정렬
+        var l7min=NP[7][l7items[0].name].x, l7max=NP[7][l7items[l7items.length-1].name].x;
+        var l7center=(l7min+l7max)/2;
+        // 부모 센터와 맞춤
+        var p6keys=Object.keys(NP[6]||{});
+        if(p6keys.length>0){
+          var p6min=Infinity,p6max=-Infinity;
+          for(var k=0;k<p6keys.length;k++){var px=NP[6][p6keys[k]].x;if(px<p6min)p6min=px;if(px>p6max)p6max=px;}
+          var p6center=(p6min+p6max)/2;
+          var shift7=p6center-l7center;
+          for(var i=0;i<l7items.length;i++) NP[7][l7items[i].name].x+=shift7;
         }
       }
       // Level 7→8: 부모별 자식 그룹핑 후 배치, 범위를 Level 7에 맞춤
@@ -6696,7 +6730,7 @@
           for(var s4=0;s4<g4.length;s4++){
             var lv4=g4[s4];
             var lv3p=g3[Math.min(s4,g3.length-1)];
-            if(!ln[4][lv4])ln[4][lv4]={count:0,_rows:{}};ln[4][lv4]._rows[i]=1;ln[4][lv4].count=Object.keys(ln[4][lv4]._rows).length;
+            if(!ln[4][lv4])ln[4][lv4]={count:0,meta:{aboveLabel:true},_rows:{}};ln[4][lv4]._rows[i]=1;ln[4][lv4].count=Object.keys(ln[4][lv4]._rows).length;
             var k34=lv3p+'→'+lv4;if(!ed[3][k34])ed[3][k34]={from:lv3p,to:lv4,fromLvl:3,toLvl:4,count:0};ed[3][k34].count++;
           }
         }
@@ -6707,13 +6741,13 @@
         }}
         // Level 6: meaning (AQ열)
         if(l6){
-          if(!ln[6][l6])ln[6][l6]={count:0,meta:{boldLabel:true},_rows:{}};ln[6][l6]._rows[i]=1;ln[6][l6].count=Object.keys(ln[6][l6]._rows).length;
+          if(!ln[6][l6])ln[6][l6]={count:0,meta:{boldLabel:true,aboveLabel:true},_rows:{}};ln[6][l6]._rows[i]=1;ln[6][l6].count=Object.keys(ln[6][l6]._rows).length;
           var k56=l5+'→'+l6;if(!ed[5][k56])ed[5][k56]={from:l5,to:l6,fromLvl:5,toLvl:6,count:0};ed[5][k56].count++;
         }
         // Level 7: category (H열 = colG)
         var l7=String(r.colG||'').trim();
         if(l7){
-          if(!ln[7][l7])ln[7][l7]={count:0,_rows:{}};ln[7][l7]._rows[i]=1;ln[7][l7].count=Object.keys(ln[7][l7]._rows).length;
+          if(!ln[7][l7])ln[7][l7]={count:0,meta:{bracketLabel:true},_rows:{}};ln[7][l7]._rows[i]=1;ln[7][l7].count=Object.keys(ln[7][l7]._rows).length;
           var fromL7=l6||l5;var fromLvl7=l6?6:5;
           var k67=fromL7+'→c→'+l7;if(!ed[6][k67])ed[6][k67]={from:fromL7,to:l7,fromLvl:fromLvl7,toLvl:7,count:0,edgeDash:'6,3'};ed[6][k67].count++;
         }
@@ -6722,11 +6756,49 @@
         if(l8){
           if(!ln[8][l8])ln[8][l8]={count:0,_rows:{}};ln[8][l8]._rows[i]=1;ln[8][l8].count=Object.keys(ln[8][l8]._rows).length;
           var fromL8=l7||l6||l5;var fromLvl8=l7?7:(l6?6:5);
-          var k78=fromL8+'→m→'+l8;if(!ed[7][k78])ed[7][k78]={from:fromL8,to:l8,fromLvl:fromLvl8,toLvl:8,count:0};ed[7][k78].count++;
+          var k78=fromL8+'→m→'+l8;if(!ed[7][k78])ed[7][k78]={from:fromL8,to:l8,fromLvl:fromLvl8,toLvl:8,count:0,edgeArrow:true};ed[7][k78].count++;
         }
       }_CED=ed;return{levelNodes:ln,edges:ed};}});}
 
-    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:130,levelH:100,dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}return{levelNodes:ln,edges:ed};}});}
+    var _cmEdges=null;
+    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:85,levelH:100,customSort:function(LA){
+      // Level 1: 큰 값 중앙, 작은 값 좌우 번갈아 배치
+      if(LA[1]&&LA[1].length>1){
+        var sorted=LA[1].slice().sort(function(a,b){return b.count-a.count;});
+        var result=new Array(sorted.length);
+        var left=Math.floor((sorted.length-1)/2), right=left+1;
+        for(var i=0;i<sorted.length;i++){
+          if(i===0){result[left]=sorted[i];}  // 가장 큰 값 중앙
+          else if(i%2===1){if(right<sorted.length){result[right]=sorted[i];right++;}} // 오른쪽
+          else {left--;if(left>=0){result[left]=sorted[i];}} // 왼쪽
+        }
+        // 빈 슬롯 방지
+        var final=[];for(var j=0;j<result.length;j++){if(result[j])final.push(result[j]);}
+        LA[1]=final;
+      }
+    },postLayout:function(NP,LA,VW,sp,ly){
+      // Level 2: 부모(Level 1) x순서에 맞게 재정렬
+      if(!_cmEdges||!LA[2]||LA[2].length<2) return null;
+      var l2items=[];
+      for(var n=0;n<LA[2].length;n++){
+        var nd=LA[2][n];var sumX=0,sumW=0;
+        for(var ek in _cmEdges[1]||{}){
+          var e=_cmEdges[1][ek];
+          if(e.to===nd.name&&NP[e.fromLvl]&&NP[e.fromLvl][e.from]){
+            sumX+=NP[e.fromLvl][e.from].x*e.count;sumW+=e.count;
+          }
+        }
+        l2items.push({name:nd.name, parentX:sumW>0?sumX/sumW:NP[2][nd.name].x, curX:NP[2][nd.name].x});
+      }
+      // 부모 x순으로 정렬하고, 현재 x슬롯을 그 순서로 재할당
+      l2items.sort(function(a,b){return a.parentX-b.parentX;});
+      var xSlots=l2items.map(function(it){return it.curX;});
+      xSlots.sort(function(a,b){return a-b;});
+      for(var i=0;i<l2items.length;i++){
+        NP[2][l2items[i].name].x=xSlots[i];
+      }
+      return null;
+    },dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}_cmEdges=ed;return{levelNodes:ln,edges:ed};}});}
 
     var _currentVizSvgId = '';
 
@@ -6746,6 +6818,54 @@
     }
 
     // ── 개념 지형도 (Treemap) ──
+    var _treemapZoom = 1;
+    // 트리맵 드래그 패닝
+    (function(){
+      var wrap,isDrag=false,startX,startY,scrollL,scrollT;
+      function getWrap(){return document.getElementById('treemapScrollWrap');}
+      document.addEventListener('mousedown',function(e){
+        wrap=getWrap();if(!wrap||_treemapZoom<=1)return;
+        if(!wrap.contains(e.target))return;
+        isDrag=true;startX=e.clientX;startY=e.clientY;
+        scrollL=wrap.scrollLeft;scrollT=wrap.scrollTop;
+        wrap.style.cursor='grabbing';wrap.style.userSelect='none';
+        e.preventDefault();
+      });
+      document.addEventListener('mousemove',function(e){
+        if(!isDrag||!wrap)return;
+        wrap.scrollLeft=scrollL-(e.clientX-startX);
+        wrap.scrollTop=scrollT-(e.clientY-startY);
+      });
+      document.addEventListener('mouseup',function(){
+        if(!isDrag)return;
+        isDrag=false;
+        if(wrap){wrap.style.cursor=_treemapZoom>1?'grab':'';wrap.style.userSelect='';}
+      });
+    })();
+    function stepTreemapZoom(delta) {
+      var nz = Math.round((_treemapZoom + delta) * 10) / 10;
+      nz = Math.max(1.0, Math.min(5.0, nz));
+      setTreemapZoom(nz);
+    }
+    function setTreemapZoom(z) {
+      _treemapZoom = z;
+      // 라벨 업데이트
+      var label = document.getElementById('treemapZoomLabel');
+      if (label) label.textContent = z.toFixed(1) + '×';
+      // 컨테이너 크기 조정 후 재빌드
+      var wrap = document.getElementById('treemapScrollWrap');
+      var container = document.getElementById('treemapContainer');
+      if (wrap && container) {
+        var baseW = wrap.clientWidth;
+        var baseH = wrap.clientHeight;
+        container.style.width = (baseW * z) + 'px';
+        container.style.height = (baseH * z) + 'px';
+        container.style.minWidth = (baseW * z) + 'px';
+        container.style.minHeight = (baseH * z) + 'px';
+        wrap.style.cursor = z > 1 ? 'grab' : '';
+      }
+      buildTreemapPlot();
+    }
     function buildTreemapPlot() {
       var container = document.getElementById('treemapContainer');
       container.innerHTML = '';
@@ -6954,9 +7074,17 @@
         document.body.appendChild(tt);
       }
 
-      function showTT(ev, text) {
+      function showTT(ev, text, childrenStr) {
         var tt = document.getElementById('treemapTooltip');
-        tt.textContent = text;
+        if(childrenStr){
+          tt.style.whiteSpace='pre-line';
+          tt.style.maxWidth='320px';
+          tt.innerHTML='<div style="margin-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:4px;">'+text+'</div><div style="font-size:12px; font-weight:400; color:#ccc; line-height:1.6;">'+childrenStr+'</div>';
+        } else {
+          tt.style.whiteSpace='nowrap';
+          tt.style.maxWidth='';
+          tt.textContent=text;
+        }
         tt.style.display = 'block';
         tt.style.left = (ev.clientX + 14) + 'px';
         tt.style.top = (ev.clientY - 10) + 'px';
@@ -6964,7 +7092,7 @@
       function hideTT() { document.getElementById('treemapTooltip').style.display = 'none'; }
 
       // Helper: render a cell with label
-      function makeCell(rx,ry,rw,rh,bg,borderW,borderColor,radius,name,count,fontSize,fontColor,fontWeight,parent,cellGap,centerLabel,hCenter){
+      function makeCell(rx,ry,rw,rh,bg,borderW,borderColor,radius,name,count,fontSize,fontColor,fontWeight,parent,cellGap,centerLabel,hCenter,childrenInfo){
         var displayName=name.replace(/[\[\]]/g,'');
         var g=cellGap||0;
         var d=document.createElement('div');
@@ -6972,7 +7100,8 @@
         d.style.left=(rx+g)+'px';d.style.top=(ry+g)+'px';d.style.width=Math.max(0,rw-g*2)+'px';d.style.height=Math.max(0,rh-g*2)+'px';
         d.style.background=bg;
         d.setAttribute('data-name',name);d.setAttribute('data-count',count);
-        d.addEventListener('mousemove',function(ev){ev.stopPropagation();showTT(ev,this.getAttribute('data-name')+' ('+this.getAttribute('data-count')+')');});
+        if(childrenInfo) d.setAttribute('data-children',childrenInfo);
+        d.addEventListener('mousemove',function(ev){ev.stopPropagation();showTT(ev,this.getAttribute('data-name')+' ('+this.getAttribute('data-count')+')',this.getAttribute('data-children')||'');});
         d.addEventListener('mouseleave',hideTT);
         var txt=displayName+(count&&!centerLabel?' ('+count+')':'');
         var pad=Math.max(8,parseFloat(borderW)+6);
