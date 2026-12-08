@@ -1757,7 +1757,6 @@
           <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
           <button id="vizTabResult" class="viz-tab" onclick="switchVizTab('result')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">연구물별 현황</button>
-          <button id="vizTabApaNo" class="viz-tab" onclick="switchVizTab('apano')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(학술지별)</button>
           <button id="vizTabApaAlpha" class="viz-tab" onclick="switchVizTab('apaalpha')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(APA)</button>
         </div>
         <button onclick="closeVizModal()" style="position:absolute; right:40px; background:#c0c4c8; border:none; cursor:pointer; font-size:14px; color:#333; padding:7px 18px; border-radius:6px; font-weight:600;">닫기</button>
@@ -1777,6 +1776,7 @@
       <!-- 교육(학)적? Tab -->
       <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConfusing">
+          <button class="nw-clear-btn" data-svg="confusingSvg" onclick="clearNwHighlight('confusingSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('confusing',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelConfusing">1.0×</span>
           <button onclick="stepVizZoom('confusing',0.1)">▶</button>
@@ -1792,6 +1792,7 @@
       <!-- 참조 영역(전체) Tab -->
       <div id="vizPanelRefAll" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlRefAll">
+          <button class="nw-clear-btn" data-svg="refallSvg" onclick="clearNwHighlight('refallSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('refall',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelRefAll">1.0×</span>
           <button onclick="stepVizZoom('refall',0.1)">▶</button>
@@ -1807,6 +1808,7 @@
       <!-- 기능 일람 Tab -->
       <div id="vizPanelFunctioning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlFunctioning">
+          <button class="nw-clear-btn" data-svg="functioningSvg" onclick="clearNwHighlight('functioningSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('functioning',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelFunctioning">1.0×</span>
           <button onclick="stepVizZoom('functioning',0.1)">▶</button>
@@ -1822,6 +1824,7 @@
       <!-- [교육적]의 개념 Tab -->
       <div id="vizPanelConcept" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConcept">
+          <button class="nw-clear-btn" data-svg="conceptSvg" onclick="clearNwHighlight('conceptSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('concept',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelConcept">1.0×</span>
           <button onclick="stepVizZoom('concept',0.1)">▶</button>
@@ -1837,6 +1840,7 @@
       <!-- "교육적 00"의 개념 Tab -->
       <div id="vizPanelCatMeaning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlCatMeaning">
+          <button class="nw-clear-btn" data-svg="catmeaningSvg" onclick="clearNwHighlight('catmeaningSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('catmeaning',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelCatMeaning">1.0×</span>
           <button onclick="stepVizZoom('catmeaning',0.1)">▶</button>
@@ -1852,8 +1856,10 @@
       <!-- Analysis Result Tab -->
       <div id="vizPanelResult" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
         <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; flex-shrink:0;">
+          <span style="font-size:13px; color:#555; font-weight:600;">분석된 연구물 목록(학술지별)</span>
           <span id="resultFilterLabel" style="font-size:13px; color:#555;"></span>
-          <span id="resultCount" style="font-size:13px; color:#888; margin-right:auto;"></span>
+          <span style="flex:1;"></span>
+          <span id="resultCount" style="font-size:13px; color:#888;"></span>
           <button onclick="printVizTab('result')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333;" title="인쇄">🖨️</button>
         </div>
         <div id="resultTableContainer" style="flex:1; overflow:auto;">
@@ -1878,15 +1884,6 @@
       </div>
       <!-- Result Table dropdown (same style as search modal) -->
       <div id="rtDropdown" style="display:none; position:fixed; z-index:10001; background:#fff; border:1px solid #ddd; border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,0.15); max-height:300px; overflow:auto; min-width:120px;">
-      </div>
-      <!-- 분석 연구물 목록(학술지별) Tab -->
-      <div id="vizPanelApaNo" style="flex:1; overflow:auto; padding:32px 48px; display:none; flex-direction:column;">
-        <div style="flex-shrink:0; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
-          <input type="text" id="apaNoSearch" placeholder="검색어를 입력하세요..." oninput="buildApaNoList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
-          <span id="apaNoCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
-          <button onclick="printVizTab('apano')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333; flex-shrink:0;" title="인쇄">🖨️</button>
-        </div>
-        <div id="apaNoListContainer" style="flex:1; overflow:auto; scrollbar-width:none; -ms-overflow-style:none;"></div>
       </div>
       <!-- 분석 연구물 목록(APA) Tab -->
       <div id="vizPanelApaAlpha" style="flex:1; overflow:auto; padding:32px 48px; display:none; flex-direction:column; scrollbar-width:none; -ms-overflow-style:none;">
@@ -5977,19 +5974,19 @@
 
     // ── Sankey Flow Diagram ──
     // ── Unified Viz Modal ──
-    var _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apano: false, apaalpha: false };
+    var _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
     function openVizModal(tab) {
       var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
       var box = document.getElementById('vizModalBox');
       if (box) { box.style.left = ''; box.style.top = ''; box.style.margin = 'auto'; }
-      _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apano: false, apaalpha: false };
+      _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
       _rtFilterCol = null; _rtFilterVal = null;
       var filterLabel = document.getElementById('resultFilterLabel');
       if (filterLabel) filterLabel.textContent = '';
 
       // 빌드 순서 (confusing 첫번째, 나머지 순차)
-      var buildOrder = ['confusing','refall','functioning','concept','catmeaning','treemap','result','apano','apaalpha'];
+      var buildOrder = ['confusing','refall','functioning','concept','catmeaning','treemap','result','apaalpha'];
       var tabBtnIds = { treemap:'vizTabTreemap', confusing:'vizTabConfusing', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
 
       // confusing 탭 먼저 보여주되 빌드는 지연
@@ -6032,14 +6029,14 @@
     function printVizTab(tab) {
       var panelIds={confusing:'vizPanelConfusing',refall:'vizPanelRefAll',functioning:'vizPanelFunctioning',
         concept:'vizPanelConcept',catmeaning:'vizPanelCatMeaning',treemap:'vizPanelTreemap',
-        result:'vizPanelResult',apano:'vizPanelApaNo',apaalpha:'vizPanelApaAlpha'};
+        result:'vizPanelResult',apaalpha:'vizPanelApaAlpha'};
       var panelId=panelIds[tab];
       if(!panelId) return;
       var panel=document.getElementById(panelId);
       if(!panel) return;
       var tabNames={confusing:'교육(학)적?',refall:'참조 영역',functioning:'기능 일람',
         concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
-        result:'연구물별 현황',apano:'목록(학술지별)',apaalpha:'목록(APA)'};
+        result:'연구물별 현황',apaalpha:'목록(APA)'};
       var content=panel.innerHTML;
       var w=window.open('','_blank');
       w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+escapeHtml(tabNames[tab]||tab)+'</title>');
@@ -6155,7 +6152,7 @@
     })();
     var _vizLoadingTab = null;
     function switchVizTab(tab, skipBuild) {
-      var tabs = ['treemap', 'confusing', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apano', 'apaalpha'];
+      var tabs = ['treemap', 'confusing', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
       var tabColors = { treemap: '#2196F3', confusing: '#e67e22', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
       var panelIds = { treemap: 'vizPanelTreemap', confusing: 'vizPanelConfusing', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
       var tabBtnIds = { treemap: 'vizTabTreemap', confusing: 'vizTabConfusing', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
@@ -6187,7 +6184,6 @@
           else if (tab === 'concept') buildConceptPlot();
           else if (tab === 'catmeaning') buildCatMeaningPlot();
           else if (tab === 'result') buildResultTable();
-          else if (tab === 'apano') buildApaNoList();
           else if (tab === 'apaalpha') buildApaAlphaList();
           if (buildPanel) buildPanel.style.visibility = '';
         }, 100);
@@ -6438,22 +6434,156 @@
         p.setAttribute('stroke-width',Math.max(1,Math.min(3,e.count*0.5)));
         p.setAttribute('stroke-opacity', e.edgeDash ? '0.6' : '0.4');
         if(e.edgeDash) p.setAttribute('stroke-dasharray', e.edgeDash);
+        p.setAttribute('data-from', e.from);
+        p.setAttribute('data-to', e.to);
+        p.setAttribute('data-from-lvl', e.fromLvl);
+        p.setAttribute('data-to-lvl', e.toLvl);
+        p.classList.add('nw-edge');
+        p.style.cursor='pointer';
         svgEl.appendChild(p);
+        // 넓은 히트 영역 (투명, 클릭용)
+        var ph=document.createElementNS(NS,'path');
+        ph.setAttribute('d','M'+x1+','+y1+' C'+x1+','+my+' '+x2+','+my+' '+x2+','+y2);
+        ph.setAttribute('fill','none');ph.setAttribute('stroke','transparent');
+        ph.setAttribute('stroke-width','10');ph.style.cursor='pointer';
+        ph.classList.add('nw-edge');
+        ph.setAttribute('data-from', e.from);ph.setAttribute('data-to', e.to);
+        ph.setAttribute('data-from-lvl', e.fromLvl);ph.setAttribute('data-to-lvl', e.toLvl);
+        ph.dataset.hitArea='1';
+        svgEl.appendChild(ph);
       }
 
+      // === Edge highlight on dblclick (row-based path tracing via _rows) ===
+      (function(svg, NL, ED, svgId, LN){
+        svg.addEventListener('dblclick', function(evt){
+          var tgtEdge = evt.target.closest('.nw-edge');
+          var tgtNode = evt.target.closest('.nw-node');
+          if (!tgtEdge && !tgtNode) return;
+          // 1. 선택된 노드의 _rows (행 번호) 수집
+          var selectedRows = {};
+          if (tgtEdge) {
+            // 엣지의 from과 to 양쪽의 _rows 교집합
+            var fromName = tgtEdge.dataset.from, toName = tgtEdge.dataset.to;
+            var fromLvl = parseInt(tgtEdge.dataset.fromLvl), toLvl = parseInt(tgtEdge.dataset.toLvl);
+            var fromRows = (LN[fromLvl] && LN[fromLvl][fromName] && LN[fromLvl][fromName]._rows) || {};
+            var toRows = (LN[toLvl] && LN[toLvl][toName] && LN[toLvl][toName]._rows) || {};
+            for (var rk in fromRows) { if (toRows[rk]) selectedRows[rk] = true; }
+            // _rows가 없는 간단한 플롯의 경우 fallback
+            if (Object.keys(fromRows).length === 0 && Object.keys(toRows).length === 0) {
+              selectedRows = null; // row 기반 불가 → 전체 연결 추적
+            }
+          } else {
+            var clickLvl = parseInt(tgtNode.dataset.lvl);
+            var clickName = tgtNode.dataset.name;
+            var nodeRows = (LN[clickLvl] && LN[clickLvl][clickName] && LN[clickLvl][clickName]._rows) || {};
+            for (var rk in nodeRows) selectedRows[rk] = true;
+            if (Object.keys(nodeRows).length === 0) selectedRows = null;
+          }
+          // 2. connNodes 구축: selectedRows에 포함된 행이 거치는 모든 노드
+          var connNodes = {};
+          for (var lv=0;lv<NL;lv++) connNodes[lv] = {};
+          if (selectedRows) {
+            // row 기반 후보: 각 레벨에서 _rows가 selectedRows와 겹치는 노드
+            var candNodes = {};
+            for (var lv=0;lv<NL;lv++) candNodes[lv] = {};
+            for (var lv=0;lv<NL;lv++) {
+              for (var nk in LN[lv]) {
+                var nr = LN[lv][nk]._rows;
+                if (!nr) { candNodes[lv][nk] = true; continue; } // 루트 등
+                for (var rk in nr) {
+                  if (selectedRows[rk]) { candNodes[lv][nk] = true; break; }
+                }
+              }
+            }
+            // 엣지 연결 검증: top-down으로 실제 연결 가능한 노드만 확정
+            // Level 0부터 시작
+            for (var nk in candNodes[0]) connNodes[0][nk] = true;
+            for (var lv=0;lv<NL-1;lv++) {
+              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                var e = ED[ei][ek];
+                if (e.fromLvl === lv && connNodes[lv][e.from] && candNodes[e.toLvl] && candNodes[e.toLvl][e.to]) {
+                  connNodes[e.toLvl][e.to] = true;
+                }
+              }
+            }
+            // bottom-up: 선택 노드 레벨 기준으로 하위 연결이 있는 상위만 남김
+            var selLvl = tgtEdge ? Math.max(parseInt(tgtEdge.dataset.fromLvl), parseInt(tgtEdge.dataset.toLvl)) : parseInt(tgtNode.dataset.lvl);
+            var finalNodes = {};
+            for (var lv=0;lv<NL;lv++) finalNodes[lv] = {};
+            // 선택 레벨 이하는 그대로 유지
+            for (var lv=selLvl;lv<NL;lv++) for (var nk in connNodes[lv]) finalNodes[lv][nk] = true;
+            // 선택 레벨 위로: 하위와 엣지 연결된 것만
+            for (var lv=selLvl-1;lv>=0;lv--) {
+              for (var nk in connNodes[lv]) {
+                for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                  var e = ED[ei][ek];
+                  if (e.fromLvl === lv && e.from === nk && finalNodes[e.toLvl] && finalNodes[e.toLvl][e.to]) { finalNodes[lv][nk] = true; break; }
+                }
+              }
+            }
+            connNodes = finalNodes;
+          } else {
+            // _rows가 없는 간단한 플롯: 엣지 체인 추적 fallback
+            if (tgtEdge) {
+              connNodes[fromLvl][fromName] = true;
+              connNodes[toLvl][toName] = true;
+            } else {
+              connNodes[clickLvl][clickName] = true;
+            }
+            var startLvl = tgtEdge ? Math.min(fromLvl, toLvl) : clickLvl;
+            var endLvl = tgtEdge ? Math.max(fromLvl, toLvl) : clickLvl;
+            for (var lv = startLvl; lv > 0; lv--) {
+              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                var e = ED[ei][ek]; if (e.toLvl === lv && connNodes[lv][e.to]) connNodes[e.fromLvl][e.from] = true;
+              }
+            }
+            for (var lv = endLvl; lv < NL - 1; lv++) {
+              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                var e = ED[ei][ek]; if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
+              }
+            }
+          }
+          // 연결된 엣지 강조, 비연결 엣지 흐리게
+          var paths = svg.querySelectorAll('.nw-edge');
+          for (var i=0;i<paths.length;i++){
+            var p = paths[i];
+            if (p.dataset.hitArea) continue;
+            if (!p.dataset.origSw) { p.dataset.origSw = p.getAttribute('stroke-width'); p.dataset.origOp = p.getAttribute('stroke-opacity'); }
+            var pFrom = p.dataset.from, pTo = p.dataset.to;
+            var pFromLvl = parseInt(p.dataset.fromLvl), pToLvl = parseInt(p.dataset.toLvl);
+            if (connNodes[pFromLvl] && connNodes[pFromLvl][pFrom] && connNodes[pToLvl] && connNodes[pToLvl][pTo]) {
+              p.setAttribute('stroke-width', '3.5');
+              p.setAttribute('stroke-opacity', '1');
+            } else {
+              p.setAttribute('stroke-width', p.dataset.origSw);
+              p.setAttribute('stroke-opacity', '0.015');
+            }
+          }
+          // 선택 취소 버튼 표시
+          _nwHighlighted[svgId] = true;
+          updateNwClearBtn();
+        });
+      })(svgEl, NL, ED, config.svgId, LN);
+
       // === Draw nodes ===
+      var _totalCount = (LA[0].length===1) ? LA[0][0].count : rows.length;
       for (var li=0;li<NL;li++) for (var n=0;n<LA[li].length;n++){
         var nd=LA[li][n],pos=NP[li][nd.name];
         if(!pos) continue;
         var col=nd.meta.color||config.levels[li].color;
         var r=nd.count>=2?Math.max(7,Math.min(12,4+nd.count*0.8)):Math.min(10,4+nd.count*0.5);
         var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel, isBold=nd.meta.boldLabel, isAbove=nd.meta.aboveLabel, isBracket=nd.meta.bracketLabel;
+        var _pct = _totalCount>0 ? Math.round(nd.count/_totalCount*100) : 0;
         var dName=isRoot?nd.name:nd.name.replace(/[\[\]]/g,'');
         if(isBracket) dName='['+dName+']';
 
         var isLastLevel=(li===NL-1&&config.lastLevelTriangle);
+        // 노드 그룹 (하이라이트용)
+        var ng=document.createElementNS(NS,'g');
+        ng.classList.add('nw-node');
+        ng.dataset.lvl=li;
+        ng.dataset.name=nd.name;
         if(isLastLevel){
-          // 역삼각형 (▽)
           var ts=r*1.4;
           var triPoints=(pos.x-ts)+','+( pos.y-ts*0.7)+' '+(pos.x+ts)+','+(pos.y-ts*0.7)+' '+pos.x+','+(pos.y+ts*0.8);
           var cc=document.createElementNS(NS,'polygon');
@@ -6464,7 +6594,8 @@
           cc.setAttribute('cx',pos.x);cc.setAttribute('cy',pos.y);cc.setAttribute('r',r);
           cc.setAttribute('fill',col);cc.setAttribute('stroke','#fff');cc.setAttribute('stroke-width','1.5');
         }
-        svgEl.appendChild(cc);
+        ng.appendChild(cc);
+        svgEl.appendChild(ng);
 
         if(isRoot){
           // Root: label ABOVE, count in circle
@@ -6472,16 +6603,17 @@
           rl.setAttribute('x',pos.x);rl.setAttribute('y',pos.y-r-8);
           rl.setAttribute('text-anchor','middle');rl.setAttribute('font-size','13');
           rl.setAttribute('font-weight','700');rl.setAttribute('fill','#333');
-          rl.textContent=dName;svgEl.appendChild(rl);
-          if(r>=6){var ct=document.createElementNS(NS,'text');ct.setAttribute('x',pos.x);ct.setAttribute('y',pos.y+1);ct.setAttribute('text-anchor','middle');ct.setAttribute('dominant-baseline','middle');ct.setAttribute('font-size',Math.min(8,r)+'');ct.setAttribute('font-weight','700');ct.setAttribute('fill','#fff');ct.setAttribute('pointer-events','none');ct.textContent=nd.count;svgEl.appendChild(ct);}
+          rl.textContent=dName;ng.appendChild(rl);
+          if(r>=6){var ct=document.createElementNS(NS,'text');ct.setAttribute('x',pos.x);ct.setAttribute('y',pos.y+1);ct.setAttribute('text-anchor','middle');ct.setAttribute('dominant-baseline','middle');ct.setAttribute('font-size',Math.min(8,r)+'');ct.setAttribute('font-weight','700');ct.setAttribute('fill','#fff');ct.setAttribute('pointer-events','none');ct.textContent=nd.count;ng.appendChild(ct);}
         } else if(isBig){
-          // Big: full label below, count below that
           var bl=document.createElementNS(NS,'text');
           bl.setAttribute('x',pos.x);bl.setAttribute('y',pos.y+r+14);
           bl.setAttribute('text-anchor','middle');bl.setAttribute('font-size','12');
           bl.setAttribute('font-weight','700');bl.setAttribute('fill','#333');
-          bl.textContent=dName;svgEl.appendChild(bl);
-          if(nd.count>=2){var ctB=document.createElementNS(NS,'text');ctB.setAttribute('x',pos.x);ctB.setAttribute('y',pos.y+1);ctB.setAttribute('text-anchor','middle');ctB.setAttribute('dominant-baseline','middle');ctB.setAttribute('font-size',Math.min(9,r)+'');ctB.setAttribute('font-weight','700');ctB.setAttribute('fill','#fff');ctB.setAttribute('pointer-events','none');ctB.textContent=nd.count;svgEl.appendChild(ctB);}
+          bl.textContent=dName;ng.appendChild(bl);
+          // % 표시 (bigLabel)
+          var pctTxt=document.createElementNS(NS,'text');pctTxt.setAttribute('x',pos.x);pctTxt.setAttribute('y',pos.y+r+28);pctTxt.setAttribute('text-anchor','middle');pctTxt.setAttribute('font-size','9');pctTxt.setAttribute('fill','#999');pctTxt.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctTxt);
+          if(nd.count>=2){var ctB=document.createElementNS(NS,'text');ctB.setAttribute('x',pos.x);ctB.setAttribute('y',pos.y+1);ctB.setAttribute('text-anchor','middle');ctB.setAttribute('dominant-baseline','middle');ctB.setAttribute('font-size',Math.min(9,r)+'');ctB.setAttribute('font-weight','700');ctB.setAttribute('fill','#fff');ctB.setAttribute('pointer-events','none');ctB.textContent=nd.count;ng.appendChild(ctB);}
         } else {
           // Normal: short label below
           var wrapAt=isBold?7:8;
@@ -6503,17 +6635,21 @@
               var mlY=isAbove ? (pos.y-r-8-(lines.length-1-lni)*lh2) : (pos.y+r+10+lni*lh2);
               ml.setAttribute('x',pos.x);ml.setAttribute('y',mlY);
               ml.setAttribute('text-anchor','middle');ml.setAttribute('font-size',fs);ml.setAttribute('fill',isBold?'#333':'#555');if(isBold)ml.setAttribute('font-weight','700');
-              ml.textContent=lines[lni];svgEl.appendChild(ml);
+              ml.textContent=lines[lni];ng.appendChild(ml);
             }
             // Count: in circle if >=2, else below multi-line label
-            if(nd.count>=2){var ctM=document.createElementNS(NS,'text');ctM.setAttribute('x',pos.x);ctM.setAttribute('y',pos.y+1);ctM.setAttribute('text-anchor','middle');ctM.setAttribute('dominant-baseline','middle');ctM.setAttribute('font-size',Math.min(9,r)+'');ctM.setAttribute('font-weight','700');ctM.setAttribute('fill','#fff');ctM.setAttribute('pointer-events','none');ctM.textContent=nd.count;svgEl.appendChild(ctM);}
+            if(nd.count>=2){var ctM=document.createElementNS(NS,'text');ctM.setAttribute('x',pos.x);ctM.setAttribute('y',pos.y+1);ctM.setAttribute('text-anchor','middle');ctM.setAttribute('dominant-baseline','middle');ctM.setAttribute('font-size',Math.min(9,r)+'');ctM.setAttribute('font-weight','700');ctM.setAttribute('fill','#fff');ctM.setAttribute('pointer-events','none');ctM.textContent=nd.count;ng.appendChild(ctM);}
+            // % 표시 (multi-line)
+            var mlLastY=isAbove ? (pos.y-r-8) : (pos.y+r+10+(lines.length-1)*lh2);
+            var pctM=document.createElementNS(NS,'text');pctM.setAttribute('x',pos.x);pctM.setAttribute('y',isAbove?(pos.y-r-8-(lines.length)*lh2):(mlLastY+lh2));pctM.setAttribute('text-anchor','middle');pctM.setAttribute('font-size','8');pctM.setAttribute('fill','#999');pctM.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctM);
           } else {
           var sl=document.createElementNS(NS,'text');
           sl.setAttribute('x',pos.x);sl.setAttribute('y',isAbove?(pos.y-r-8):(pos.y+r+12));
           sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size',isBold?'12':'10');sl.setAttribute('fill',isBold?'#333':'#555');if(isBold)sl.setAttribute('font-weight','700');
-          sl.textContent=dName;svgEl.appendChild(sl);
-          // Count: in circle if >=2, else (1) below label
-          if(nd.count>=2){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(9,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;svgEl.appendChild(ct2);}
+          sl.textContent=dName;ng.appendChild(sl);
+          // % 표시 (single-line)
+          var pctS=document.createElementNS(NS,'text');pctS.setAttribute('x',pos.x);pctS.setAttribute('y',isAbove?(pos.y-r-20):(pos.y+r+23));pctS.setAttribute('text-anchor','middle');pctS.setAttribute('font-size','8');pctS.setAttribute('fill','#999');pctS.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctS);
+          if(nd.count>=2){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(9,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;ng.appendChild(ct2);}
           }
         }
         // Hover
@@ -6524,7 +6660,7 @@
         hr.setAttribute('data-name',nd.name);hr.setAttribute('data-count',nd.count);
         hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
         hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
-        svgEl.appendChild(hr);
+        ng.appendChild(hr);
       }
 
       // Right legend
@@ -7683,6 +7819,30 @@
       s.scale = Math.max(0.3, Math.min(5, s.scale + delta));
       vizApplyTransform(tab);
       updateVizZoomLabel(tab);
+    }
+
+    // === Network plot highlight state ===
+    var _nwHighlighted = {};
+    function updateNwClearBtn() {
+      var btns = document.querySelectorAll('.nw-clear-btn');
+      for (var i = 0; i < btns.length; i++) {
+        var svgId = btns[i].dataset.svg;
+        btns[i].style.display = _nwHighlighted[svgId] ? '' : 'none';
+      }
+    }
+    function clearNwHighlight(svgId) {
+      var svg = document.getElementById(svgId);
+      if (!svg) return;
+      var paths = svg.querySelectorAll('.nw-edge');
+      for (var i = 0; i < paths.length; i++) {
+        if (paths[i].dataset.hitArea) continue;
+        if (paths[i].dataset.origSw) {
+          paths[i].setAttribute('stroke-width', paths[i].dataset.origSw);
+          paths[i].setAttribute('stroke-opacity', paths[i].dataset.origOp);
+        }
+      }
+      _nwHighlighted[svgId] = false;
+      updateNwClearBtn();
     }
     function stepVizZoom(tab, delta) {
       vizZoom(tab, delta);
