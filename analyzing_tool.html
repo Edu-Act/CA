@@ -5981,16 +5981,53 @@
     function openVizModal(tab) {
       var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
-      // Reset position
       var box = document.getElementById('vizModalBox');
       if (box) { box.style.left = ''; box.style.top = ''; box.style.margin = 'auto'; }
       _vizBuilt = { treemap: false, confusing: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apano: false, apaalpha: false };
-      // Reset column filter
-      _rtFilterCol = null;
-      _rtFilterVal = null;
+      _rtFilterCol = null; _rtFilterVal = null;
       var filterLabel = document.getElementById('resultFilterLabel');
       if (filterLabel) filterLabel.textContent = '';
-      switchVizTab(tab || 'confusing');
+
+      // 빌드 순서 (confusing 첫번째, 나머지 순차)
+      var buildOrder = ['confusing','refall','functioning','concept','catmeaning','treemap','result','apano','apaalpha'];
+      var tabBtnIds = { treemap:'vizTabTreemap', confusing:'vizTabConfusing', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
+
+      // confusing 탭 먼저 보여주되 빌드는 지연
+      switchVizTab('confusing', true);
+
+      // confusing 제외 모든 탭 버튼 비활성화
+      for (var bi = 1; bi < buildOrder.length; bi++) {
+        var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
+        if (btn) { btn.style.opacity = '0.35'; btn.style.pointerEvents = 'none'; }
+      }
+
+      // confusing 패널에 로딩 오버레이 표시
+      var emEl = document.getElementById('confusingEmpty');
+      if (emEl) { emEl.style.cssText = 'display:flex;align-items:center;justify-content:center;position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;'; emEl.innerHTML = '<div style="text-align:center;"><div style="font-size:15px;color:#888;margin-bottom:12px;">데이터를 불러오는 중...</div><div style="font-size:12px;color:#aaa;" id="vizLoadProgress">Analyzed 자료 수집 중</div></div>'; }
+      var svgEl = document.getElementById('confusingSvg');
+      if (svgEl) svgEl.style.display = 'none';
+
+      // confusing 플롯만 먼저 빌드, 완료 후 나머지 탭 활성화 (각 탭은 클릭 시 개별 빌드)
+      setTimeout(function() {
+        var prog = document.getElementById('vizLoadProgress');
+        var cnt = 0;
+        for (var i = 0; i < allRowsCache.length; i++) {
+          if (String(allRowsCache[i].colK || '').trim() === 'Analyzed!!') cnt++;
+        }
+        if (prog) prog.textContent = 'Analyzed 자료 ' + cnt + '건 수집 완료';
+        setTimeout(function() {
+          if (prog) prog.textContent = '교육(학)적? 플롯 생성 중...';
+          setTimeout(function() {
+            _vizBuilt['confusing'] = true;
+            buildConfusingPlot();
+            // 나머지 탭 버튼 모두 활성화
+            for (var bi = 1; bi < buildOrder.length; bi++) {
+              var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
+              if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+            }
+          }, 150);
+        }, 300);
+      }, 200);
     }
     function printVizTab(tab) {
       var panelIds={confusing:'vizPanelConfusing',refall:'vizPanelRefAll',functioning:'vizPanelFunctioning',
@@ -6116,7 +6153,8 @@
         if(dragEl){var hdr=document.getElementById('vizModalHeader');if(hdr)hdr.style.cursor='grab';dragEl=null;}
       });
     })();
-    function switchVizTab(tab) {
+    var _vizLoadingTab = null;
+    function switchVizTab(tab, skipBuild) {
       var tabs = ['treemap', 'confusing', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apano', 'apaalpha'];
       var tabColors = { treemap: '#2196F3', confusing: '#e67e22', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
       var panelIds = { treemap: 'vizPanelTreemap', confusing: 'vizPanelConfusing', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
@@ -6135,9 +6173,12 @@
           btn.style.color = '#555';
         }
       }
-      // Build on first visit
-      if (!_vizBuilt[tab]) {
+      // Build on first visit (skip if openVizModal handles it)
+      if (!_vizBuilt[tab] && !skipBuild) {
         _vizBuilt[tab] = true;
+        // 빌드 중 패널 숨김 → 완료 후 표시
+        var buildPanel = document.getElementById(panelIds[tab]);
+        if (buildPanel) buildPanel.style.visibility = 'hidden';
         setTimeout(function() {
           if (tab === 'treemap') buildTreemapPlot();
           else if (tab === 'confusing') buildConfusingPlot();
@@ -6148,7 +6189,7 @@
           else if (tab === 'result') buildResultTable();
           else if (tab === 'apano') buildApaNoList();
           else if (tab === 'apaalpha') buildApaAlphaList();
-          // No auto fit-to-view — SVGs are self-sizing via viewBox
+          if (buildPanel) buildPanel.style.visibility = '';
         }, 100);
       }
       // Track current SVG
