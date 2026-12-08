@@ -193,16 +193,23 @@
     .btn-note-section:hover { background: #fff0b3; }
     .viz-zoom-controls {
       position: absolute; top: 10px; right: 14px; z-index: 10;
-      display: none; gap: 4px; background: rgba(255,255,255,0.9);
+      display: none; gap: 0; background: rgba(255,255,255,0.9);
       border-radius: 6px; padding: 3px; box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+      align-items: center;
     }
     .viz-zoom-controls button {
-      width: 30px; height: 30px; border: 1px solid #ccc; border-radius: 4px;
-      background: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; color: #333;
+      border: 1px solid #ccc; background: #f5f5f5; cursor: pointer;
+      font-size: 13px; font-weight: 600; color: #333; padding: 4px 10px;
       transition: background 0.15s;
     }
+    .viz-zoom-controls button:first-child { border-radius: 4px 0 0 4px; }
+    .viz-zoom-controls button:last-child { border-radius: 0 4px 4px 0; }
     .viz-zoom-controls button:hover { background: #e8f0fe; }
+    .viz-zoom-controls .zoom-label {
+      padding: 4px 12px; font-size: 13px; font-weight: 700; color: #333;
+      border-top: 1px solid #ccc; border-bottom: 1px solid #ccc;
+      background: #fff; min-width: 44px; text-align: center; user-select: none;
+    }
     .btn-close-section {
       background: transparent;
       color: #555;
@@ -1753,11 +1760,6 @@
           <button id="vizTabApaNo" class="viz-tab" onclick="switchVizTab('apano')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(학술지별)</button>
           <button id="vizTabApaAlpha" class="viz-tab" onclick="switchVizTab('apaalpha')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(APA)</button>
         </div>
-        <span id="modalZoomControls" style="position:absolute; right:120px; display:inline-flex; gap:4px;">
-          <button onclick="vizModalZoom(0.1)" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:16px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:700;">+</button>
-          <button onclick="vizModalZoom(-0.1)" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:16px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:700;">−</button>
-          <button onclick="vizModalZoomReset()" style="background:#e3f2fd; border:1px solid #90caf9; cursor:pointer; font-size:14px; color:#1565c0; padding:4px 10px; border-radius:6px; font-weight:600;">⟲</button>
-        </span>
         <button onclick="closeVizModal()" style="position:absolute; right:40px; background:#c0c4c8; border:none; cursor:pointer; font-size:14px; color:#333; padding:7px 18px; border-radius:6px; font-weight:600;">닫기</button>
       </div>
       <!-- 개념 지형도 (Treemap) Tab -->
@@ -1766,6 +1768,7 @@
           <button onclick="stepTreemapZoom(-0.1)" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px 0 0 4px; cursor:pointer; background:#f5f5f5; color:#333; font-weight:600;">◀</button>
           <span id="treemapZoomLabel" style="padding:4px 14px; font-size:13px; border-top:1px solid #ccc; border-bottom:1px solid #ccc; background:#fff; color:#333; font-weight:700; min-width:48px; text-align:center; user-select:none;">1.0×</span>
           <button onclick="stepTreemapZoom(0.1)" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:0 4px 4px 0; cursor:pointer; background:#f5f5f5; color:#333; font-weight:600;">▶</button>
+          <button onclick="printVizTab('treemap')" style="margin-left:8px; padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333;" title="인쇄">🖨️</button>
         </div>
         <div id="treemapScrollWrap" style="flex:1; overflow:auto; position:relative;">
           <div id="treemapContainer" style="position:relative; min-width:600px; min-height:400px; width:100%; height:100%;"></div>
@@ -1774,9 +1777,10 @@
       <!-- 교육(학)적? Tab -->
       <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConfusing">
-          <button onclick="vizZoom('confusing', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('confusing', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('confusing')" title="초기화">⟲</button>
+          <button onclick="stepVizZoom('confusing',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelConfusing">1.0×</span>
+          <button onclick="stepVizZoom('confusing',0.1)">▶</button>
+          <button onclick="printVizTab('confusing')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerConfusing" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapConfusing" style="transform-origin:0 0; display:inline-block;">
@@ -1788,9 +1792,10 @@
       <!-- 참조 영역(전체) Tab -->
       <div id="vizPanelRefAll" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlRefAll">
-          <button onclick="vizZoom('refall', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('refall', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('refall')" title="초기화">⟲</button>
+          <button onclick="stepVizZoom('refall',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelRefAll">1.0×</span>
+          <button onclick="stepVizZoom('refall',0.1)">▶</button>
+          <button onclick="printVizTab('refall')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerRefAll" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapRefAll" style="transform-origin:0 0; display:inline-block;">
@@ -1802,9 +1807,10 @@
       <!-- 기능 일람 Tab -->
       <div id="vizPanelFunctioning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlFunctioning">
-          <button onclick="vizZoom('functioning', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('functioning', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('functioning')" title="초기화">⟲</button>
+          <button onclick="stepVizZoom('functioning',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelFunctioning">1.0×</span>
+          <button onclick="stepVizZoom('functioning',0.1)">▶</button>
+          <button onclick="printVizTab('functioning')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerFunctioning" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapFunctioning" style="transform-origin:0 0; display:inline-block;">
@@ -1816,9 +1822,10 @@
       <!-- [교육적]의 개념 Tab -->
       <div id="vizPanelConcept" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConcept">
-          <button onclick="vizZoom('concept', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('concept', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('concept')" title="초기화">⟲</button>
+          <button onclick="stepVizZoom('concept',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelConcept">1.0×</span>
+          <button onclick="stepVizZoom('concept',0.1)">▶</button>
+          <button onclick="printVizTab('concept')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerConcept" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapConcept" style="transform-origin:0 0; display:inline-block;">
@@ -1830,9 +1837,10 @@
       <!-- "교육적 00"의 개념 Tab -->
       <div id="vizPanelCatMeaning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlCatMeaning">
-          <button onclick="vizZoom('catmeaning', 0.05)" title="확대">+</button>
-          <button onclick="vizZoom('catmeaning', -0.05)" title="축소">−</button>
-          <button onclick="vizZoomReset('catmeaning')" title="초기화">⟲</button>
+          <button onclick="stepVizZoom('catmeaning',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelCatMeaning">1.0×</span>
+          <button onclick="stepVizZoom('catmeaning',0.1)">▶</button>
+          <button onclick="printVizTab('catmeaning')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerCatMeaning" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapCatMeaning" style="transform-origin:0 0; display:inline-block;">
@@ -1845,7 +1853,8 @@
       <div id="vizPanelResult" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
         <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; flex-shrink:0;">
           <span id="resultFilterLabel" style="font-size:13px; color:#555;"></span>
-          <span id="resultCount" style="font-size:13px; color:#888;"></span>
+          <span id="resultCount" style="font-size:13px; color:#888; margin-right:auto;"></span>
+          <button onclick="printVizTab('result')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333;" title="인쇄">🖨️</button>
         </div>
         <div id="resultTableContainer" style="flex:1; overflow:auto;">
           <table id="resultTable" style="width:100%; border-collapse:collapse; font-size:13px;">
@@ -1875,6 +1884,7 @@
         <div style="flex-shrink:0; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
           <input type="text" id="apaNoSearch" placeholder="검색어를 입력하세요..." oninput="buildApaNoList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
           <span id="apaNoCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
+          <button onclick="printVizTab('apano')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333; flex-shrink:0;" title="인쇄">🖨️</button>
         </div>
         <div id="apaNoListContainer" style="flex:1; overflow:auto; scrollbar-width:none; -ms-overflow-style:none;"></div>
       </div>
@@ -1883,6 +1893,7 @@
         <div style="flex-shrink:0; margin-bottom:24px; display:flex; align-items:center; gap:12px;">
           <input type="text" id="apaAlphaSearch" placeholder="검색어를 입력하세요..." oninput="buildApaAlphaList()" style="flex:1; height:34px; padding:0 12px; border:1px solid #ccc; border-radius:6px; font-size:14px; box-sizing:border-box;" />
           <span id="apaAlphaCount" style="font-size:13px; color:#888; white-space:nowrap; flex-shrink:0;"></span>
+          <button onclick="printVizTab('apaalpha')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333; flex-shrink:0;" title="인쇄">🖨️</button>
         </div>
         <div id="apaAlphaListContainer" style="flex:1; overflow:auto; scrollbar-width:none; -ms-overflow-style:none;"></div>
       </div>
@@ -5956,6 +5967,103 @@
       if (filterLabel) filterLabel.textContent = '';
       switchVizTab(tab || 'confusing');
     }
+    function printVizTab(tab) {
+      var panelIds={confusing:'vizPanelConfusing',refall:'vizPanelRefAll',functioning:'vizPanelFunctioning',
+        concept:'vizPanelConcept',catmeaning:'vizPanelCatMeaning',treemap:'vizPanelTreemap',
+        result:'vizPanelResult',apano:'vizPanelApaNo',apaalpha:'vizPanelApaAlpha'};
+      var panelId=panelIds[tab];
+      if(!panelId) return;
+      var panel=document.getElementById(panelId);
+      if(!panel) return;
+      var tabNames={confusing:'교육(학)적?',refall:'참조 영역',functioning:'기능 일람',
+        concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
+        result:'연구물별 현황',apano:'목록(학술지별)',apaalpha:'목록(APA)'};
+      var content=panel.innerHTML;
+      var w=window.open('','_blank');
+      w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+escapeHtml(tabNames[tab]||tab)+'</title>');
+      w.document.write('<style>');
+      w.document.write('@page{size:letter landscape;margin:0.5in;}');
+      w.document.write('body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:10px;background:#fff;}');
+      w.document.write('.viz-zoom-controls,.viz-pan-container{overflow:visible!important;cursor:default!important;}');
+      w.document.write('.viz-zoom-controls{display:none!important;}');
+      w.document.write('.viz-transform-wrapper{transform:none!important;display:flex;align-items:center;justify-content:center;}');
+      w.document.write('svg{width:100%!important;height:auto!important;max-height:calc(100vh - 1.5in)!important;}');
+      w.document.write('#treemapZoomBar{display:none!important;}');
+      w.document.write('#treemapScrollWrap{overflow:visible!important;}');
+      w.document.write('#treemapContainer{width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;}');
+      w.document.write('button:not(#saveResultBtn){display:none!important;}');
+      w.document.write('input[type="text"]{display:none!important;}');
+      if(tab==='result'){
+        w.document.write('table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;}');
+        w.document.write('th,td{border-top:1px solid #ddd;border-bottom:1px solid #ddd;border-left:none!important;border-right:none!important;padding:4px 8px;text-align:left;word-break:break-word!important;white-space:normal!important;overflow:hidden;}');
+        w.document.write('th{background:#f0f0f0;font-weight:700;}');
+        w.document.write('td:nth-child(2),th:nth-child(2),td:nth-child(10),th:nth-child(10){text-align:center!important;}');
+        w.document.write('#saveResultBtn{position:fixed;top:10px;right:16px;padding:6px 16px;font-size:13px;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:#4CAF50;color:#fff;font-weight:600;z-index:100;}');
+        w.document.write('@media print{#saveResultBtn{display:none!important;}}');
+      } else {
+        w.document.write('table{width:100%;border-collapse:collapse;font-size:11px;}');
+        w.document.write('th,td{border:1px solid #ddd;padding:4px 8px;text-align:left;}');
+        w.document.write('th{background:#f0f0f0;font-weight:700;}');
+      }
+      w.document.write('@media print{body{padding:0;}}');
+      w.document.write('</style></head><body>');
+      var plotTabs=['confusing','refall','functioning','concept','catmeaning','treemap'];
+      var isPlot=plotTabs.indexOf(tab)!==-1;
+      var titleHtml='<div style="text-align:center;margin:8px 0;font-size:13px;font-weight:700;color:#555;">'+escapeHtml(tabNames[tab]||tab)+'</div>';
+      if(isPlot){
+        w.document.write('<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 1in);">');
+        w.document.write(content);
+        w.document.write(titleHtml);
+        w.document.write('</div>');
+      } else {
+        if(tab==='result') w.document.write('<button id="saveResultBtn" onclick="saveAsHtml()">Save</button>');
+        w.document.write(titleHtml);
+        w.document.write(content);
+      }
+      if(tab==='result'){
+        // Save 버튼 + 셀 글자 축소 스크립트
+        w.document.write('<script>');
+        w.document.write('function saveAsHtml(){');
+        w.document.write('  var btn=document.getElementById("saveResultBtn");if(btn)btn.style.display="none";');
+        w.document.write('  var cells=document.querySelectorAll("td");');
+        w.document.write('  for(var i=0;i<cells.length;i++){');
+        w.document.write('    var c=cells[i];c.style.whiteSpace="nowrap";c.style.overflow="hidden";c.style.textOverflow="ellipsis";');
+        w.document.write('    var fs=11;c.style.fontSize=fs+"px";');
+        w.document.write('    while(c.scrollWidth>c.clientWidth&&fs>6){fs-=0.5;c.style.fontSize=fs+"px";}');
+        w.document.write('  }');
+        w.document.write('  var html="<!DOCTYPE html><html><head><meta charset=\\"utf-8\\"><title>연구물별 현황</title></head><body>"+document.body.innerHTML+"</body></html>";');
+        w.document.write('  var blob=new Blob([html],{type:"text/html;charset=utf-8"});');
+        w.document.write('  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="연구물별 현황.html";a.click();');
+        w.document.write('  if(btn)btn.style.display="";');
+        w.document.write('  for(var i=0;i<cells.length;i++){cells[i].style.whiteSpace="normal";cells[i].style.overflow="";cells[i].style.textOverflow="";cells[i].style.fontSize="";}');
+        w.document.write('}');
+        w.document.write('<\/script>');
+      }
+      // 플롯: 인쇄 전 SVG를 용지 전체에 맞게 확대 (preserveAspectRatio 제거)
+      if(isPlot){
+        w.document.write('<script>');
+        w.document.write('setTimeout(function(){');
+        w.document.write('  var svgs=document.querySelectorAll("svg");');
+        w.document.write('  for(var i=0;i<svgs.length;i++){');
+        w.document.write('    var s=svgs[i];if(s.style.display==="none")continue;');
+        w.document.write('    s.setAttribute("preserveAspectRatio","xMidYMid meet");');
+        w.document.write('    s.style.width="100%";');
+        w.document.write('    s.style.height="calc(100vh - 1.5in)";');
+        w.document.write('    s.style.maxHeight="none";');
+        w.document.write('    s.style.display="block";');
+        w.document.write('  }');
+        w.document.write('  var wraps=document.querySelectorAll(".viz-transform-wrapper");');
+        w.document.write('  for(var j=0;j<wraps.length;j++){wraps[j].style.width="100%";wraps[j].style.height="calc(100vh - 1.5in)";}');
+        w.document.write('  var pans=document.querySelectorAll(".viz-pan-container");');
+        w.document.write('  for(var j=0;j<pans.length;j++){pans[j].style.width="100%";pans[j].style.height="calc(100vh - 1.5in)";pans[j].style.display="flex";pans[j].style.alignItems="center";pans[j].style.justifyContent="center";}');
+        w.document.write('  setTimeout(function(){window.print();},300);');
+        w.document.write('},200);');
+        w.document.write('<\/script>');
+      }
+      w.document.write('</body></html>');
+      w.document.close();
+      if(!isPlot) setTimeout(function(){w.print();},500);
+    }
     function closeVizModal() {
       document.getElementById('vizModalOverlay').style.display = 'none';
     }
@@ -6244,7 +6352,7 @@
       var panel=svgEl.closest('[id^="vizPanel"]');
       if(panel){
         panel.style.display='flex'; panel.style.flexDirection='column';
-        var zc=panel.querySelector('.viz-zoom-controls'); if(zc) zc.style.display='';
+        var zc=panel.querySelector('.viz-zoom-controls'); if(zc) zc.style.display='inline-flex';
       }
 
       // === Draw edges ===
@@ -6384,7 +6492,7 @@
 
     function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
-    function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:70,levelH:85,
+    function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:70,levelH:170,
     customSort:function(LA){
       // Sort each level: non-상식 first (left), 상식 last (right)
       for(var li=1;li<LA.length;li++){
@@ -6453,45 +6561,47 @@
       // Split into groups by ]+[, then each group's internal + into sub-items
       function splitGroups(s){var t=s.trim();if(!t)return[['(미분류)']];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{return[[t||'(미분류)']];}return groups.filter(function(x){return x;}).map(function(g){var subs=g.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return subs.length?subs:['(미분류)'];});}
       var ln=[{},{},{},{},{}],ed=[{},{},{},{}];ln[0]['[교육적]?']={count:rows.length};
+      var _refColors={},_refHueIdx=0,_refHues=[210,25,145,330,55,185,270,100,350,75];
+      function getRefColor(name){if(!_refColors[name])_refColors[name]='hsl('+_refHues[_refHueIdx++%_refHues.length]+',60%,50%)';return _refColors[name];}
       for(var i=0;i<rows.length;i++){var r=rows[i];
         var l1=String(r.col_ref_cat1||'').trim()||'(미분류)';
         var isCommon=(l1==='상식 참조'||l1==='상식');
+        var rc=getRefColor(l1);
         var l2groups=splitGroups(String(r.col_ref_cat2||'').trim()||'(미분류)');
         var l3groups=splitGroups(String(r.colQ||'').trim()||'(미분류)');
         // Level 1
-        if(!ln[1][l1])ln[1][l1]={count:0,meta:{isCommon:isCommon},_rows:{}};ln[1][l1]._rows[i]=1;ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
-        var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;
+        if(!ln[1][l1])ln[1][l1]={count:0,meta:{isCommon:isCommon,color:rc},_rows:{}};ln[1][l1]._rows[i]=1;ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
+        var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,edgeColor:rc};ed[0][k01].count++;
         // For each 참조 분야 group
         for(var a=0;a<l2groups.length;a++){
           var l2subs=l2groups[a];
-          // Match 참조 이론 group positionally
           var l3subs=[];
           if(l2groups.length===1){for(var gi=0;gi<l3groups.length;gi++)for(var si=0;si<l3groups[gi].length;si++)l3subs.push(l3groups[gi][si]);}
           else if(a<l3groups.length){l3subs=l3groups[a];if(a===l2groups.length-1)for(var gx=l2groups.length;gx<l3groups.length;gx++)for(var sx=0;sx<l3groups[gx].length;sx++)l3subs.push(l3groups[gx][sx]);}
-          // Create nodes for each sub-item in this 분야 group
           for(var s2=0;s2<l2subs.length;s2++){
             var l2=l2subs[s2];
-            if(!ln[2][l2])ln[2][l2]={count:0,meta:{isCommon:isCommon},_rows:{}};ln[2][l2]._rows[i]=1;ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
-            var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;
-            // Each 분야 sub connects to all matched 이론 subs
+            // 상식인 경우 Level 2(참조 분야)별로 다른 색상 부여
+            var ec=isCommon?getRefColor(l1+'→'+l2):rc;
+            if(!ln[2][l2])ln[2][l2]={count:0,meta:{isCommon:isCommon,color:ec},_rows:{}};ln[2][l2]._rows[i]=1;ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
+            var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,edgeColor:ec};ed[1][k12].count++;
             for(var t=0;t<l3subs.length;t++){
               var l3=l3subs[t];
-              if(!ln[3][l3])ln[3][l3]={count:0,meta:{isCommon:isCommon},_rows:{}};ln[3][l3]._rows[i]=1;ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
-              var k23=l2+'→'+l3;if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;
+              if(!ln[3][l3])ln[3][l3]={count:0,meta:{isCommon:isCommon,color:ec},_rows:{}};ln[3][l3]._rows[i]=1;ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
+              var k23=l2+'→'+l3;if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0,edgeColor:ec};ed[2][k23].count++;
             }
             // 기능: only for 긍정적 변화
             if(isCommon&&l2.indexOf('긍정적 변화')!==-1){
               var l4=String(r.colS||'').trim()||'(미분류)';
               if(!ln[4][l4])ln[4][l4]={count:0,_rows:{}};ln[4][l4]._rows[i]=1;ln[4][l4].count=Object.keys(ln[4][l4]._rows).length;
-              if(l3subs.length>0){for(var mt=0;mt<l3subs.length;mt++){var k34=l3subs[mt]+'→f→'+l4;if(!ed[3][k34])ed[3][k34]={from:l3subs[mt],to:l4,fromLvl:3,toLvl:4,count:0,edgeColor:'#FF9845'};ed[3][k34].count++;}}
-              else{var k34b=l2+'→f→'+l4;if(!ed[3][k34b])ed[3][k34b]={from:l2,to:l4,fromLvl:2,toLvl:4,count:0,edgeColor:'#FF9845'};ed[3][k34b].count++;}
+              if(l3subs.length>0){for(var mt=0;mt<l3subs.length;mt++){var l3c=getRefColor('l3→'+l3subs[mt]);var k34=l3subs[mt]+'→f→'+l4;if(!ed[3][k34])ed[3][k34]={from:l3subs[mt],to:l4,fromLvl:3,toLvl:4,count:0,edgeColor:l3c};ed[3][k34].count++;}}
+              else{var l2c=getRefColor('l3→'+l2);var k34b=l2+'→f→'+l4;if(!ed[3][k34b])ed[3][k34b]={from:l2,to:l4,fromLvl:2,toLvl:4,count:0,edgeColor:l2c};ed[3][k34b].count++;}
             }
           }
         }
       }
       _RED=ed;return{levelNodes:ln,edges:ed};}});}
 
-    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:60,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
+    function buildFunctioningPlot(){buildNetworkPlot({svgId:'functioningSvg',emptyId:'functioningEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'기능',color:'#009688'}],nodeSpacing:60,levelH:260,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var v=String(rows[i].colS||'').trim()||'(미분류)';if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
     function buildConceptPlot(){var _CED=null;buildNetworkPlot({svgId:'conceptSvg',emptyId:'conceptEmpty',levels:[{label:'[교육적]',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#009688'},{label:'meaning',color:'#FF9845'},{label:'category',color:'#5B8FF9'},{label:'교육의 의미',color:'#E8A87C'}],nodeSpacing:120,levelH:113,lastLevelTriangle:true,customSort:function(LA){
       // Level 1: 교육적??? left, 교육(학)적??? right
@@ -6711,6 +6821,8 @@
       function splitGrpC(s){var t=s.trim();if(!t)return[['(미분류)']];var groups;if(t.indexOf(']+[')!==-1){groups=t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();});}else if(/^\[.*\]$/.test(t)){groups=[t.slice(1,-1)];}else{groups=[t];}return groups.filter(function(x){return x;}).map(function(g){var subs=g.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});return subs.length?subs:['(미분류)'];});}
       // Levels: 0=[교육적], 1=혼동여부(M), 2=참조분과(R), 3=참조분야(S), 4=참조이론(T), 5=기능(V), 6=meaning(AQ), 7=category(H), 8=교육의의미(X)
       var ln=[{},{},{},{},{},{},{},{},{}],ed=[{},{},{},{},{},{},{},{}];ln[0]['[교육적]']={count:rows.length};
+      var _cpColors={},_cpHueIdx=0,_cpHues=[210,25,145,330,55,185,270,100,350,75,240,10,160,300,70,200,40,120,280,90];
+      function cpColor(key){if(!_cpColors[key])_cpColors[key]='hsl('+_cpHues[_cpHueIdx++%_cpHues.length]+',55%,50%)';return _cpColors[key];}
       for(var i=0;i<rows.length;i++){var r=rows[i];
         // Level 1: 혼동 여부 (M열 = colL)
         var raw1=String(r.colL||'').trim();
@@ -6746,51 +6858,51 @@
           for(var s2=0;s2<g2.length;s2++){
             var lv2=g2[s2];
             if(!ln[2][lv2])ln[2][lv2]={count:0,_rows:{}};ln[2][lv2]._rows[i]=1;ln[2][lv2].count=Object.keys(ln[2][lv2]._rows).length;
-            var k12=l1+'→'+lv2;if(!ed[1][k12])ed[1][k12]={from:l1,to:lv2,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;
+            var k12=l1+'→'+lv2;if(!ed[1][k12])ed[1][k12]={from:l1,to:lv2,fromLvl:1,toLvl:2,count:0,edgeColor:cpColor('l2→'+lv2)};ed[1][k12].count++;
           }
           // lv3 each → lv2 positional
           for(var s3=0;s3<g3.length;s3++){
             var lv3=g3[s3];
             var lv2p=g2[Math.min(s3,g2.length-1)];
             if(!ln[3][lv3])ln[3][lv3]={count:0,_rows:{}};ln[3][lv3]._rows[i]=1;ln[3][lv3].count=Object.keys(ln[3][lv3]._rows).length;
-            var k23=lv2p+'→'+lv3;if(!ed[2][k23])ed[2][k23]={from:lv2p,to:lv3,fromLvl:2,toLvl:3,count:0};ed[2][k23].count++;
+            var k23=lv2p+'→'+lv3;if(!ed[2][k23])ed[2][k23]={from:lv2p,to:lv3,fromLvl:2,toLvl:3,count:0,edgeColor:cpColor('l3→'+lv3)};ed[2][k23].count++;
           }
           // lv4 each → lv3 positional
           for(var s4=0;s4<g4.length;s4++){
             var lv4=g4[s4];
             var lv3p=g3[Math.min(s4,g3.length-1)];
             if(!ln[4][lv4])ln[4][lv4]={count:0,meta:{aboveLabel:true},_rows:{}};ln[4][lv4]._rows[i]=1;ln[4][lv4].count=Object.keys(ln[4][lv4]._rows).length;
-            var k34=lv3p+'→'+lv4;if(!ed[3][k34])ed[3][k34]={from:lv3p,to:lv4,fromLvl:3,toLvl:4,count:0};ed[3][k34].count++;
+            var k34=lv3p+'→'+lv4;if(!ed[3][k34])ed[3][k34]={from:lv3p,to:lv4,fromLvl:3,toLvl:4,count:0,edgeColor:cpColor('l4→'+lv4)};ed[3][k34].count++;
           }
         }
         // Level 5: 기능 — 모든 참조 이론에 연결
         if(!ln[5][l5])ln[5][l5]={count:0,_rows:{}};ln[5][l5]._rows[i]=1;ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
         for(var fg=0;fg<l4groups.length;fg++){var fg4=l4groups[fg];for(var fs=0;fs<fg4.length;fs++){
-          var k45=fg4[fs]+'→f→'+l5;if(!ed[4][k45])ed[4][k45]={from:fg4[fs],to:l5,fromLvl:4,toLvl:5,count:0};ed[4][k45].count++;
+          var k45=fg4[fs]+'→f→'+l5;if(!ed[4][k45])ed[4][k45]={from:fg4[fs],to:l5,fromLvl:4,toLvl:5,count:0,edgeColor:cpColor('l5→'+l5)};ed[4][k45].count++;
         }}
         // Level 6: meaning (AQ열)
         if(l6){
           if(!ln[6][l6])ln[6][l6]={count:0,meta:{boldLabel:true,aboveLabel:true},_rows:{}};ln[6][l6]._rows[i]=1;ln[6][l6].count=Object.keys(ln[6][l6]._rows).length;
-          var k56=l5+'→'+l6;if(!ed[5][k56])ed[5][k56]={from:l5,to:l6,fromLvl:5,toLvl:6,count:0};ed[5][k56].count++;
+          var k56=l5+'→'+l6;if(!ed[5][k56])ed[5][k56]={from:l5,to:l6,fromLvl:5,toLvl:6,count:0,edgeColor:cpColor('l6→'+l6)};ed[5][k56].count++;
         }
         // Level 7: category (H열 = colG)
         var l7=String(r.colG||'').trim();
         if(l7){
           if(!ln[7][l7])ln[7][l7]={count:0,meta:{bracketLabel:true},_rows:{}};ln[7][l7]._rows[i]=1;ln[7][l7].count=Object.keys(ln[7][l7]._rows).length;
           var fromL7=l6||l5;var fromLvl7=l6?6:5;
-          var k67=fromL7+'→c→'+l7;if(!ed[6][k67])ed[6][k67]={from:fromL7,to:l7,fromLvl:fromLvl7,toLvl:7,count:0,edgeDash:'6,3'};ed[6][k67].count++;
+          var k67=fromL7+'→c→'+l7;if(!ed[6][k67])ed[6][k67]={from:fromL7,to:l7,fromLvl:fromLvl7,toLvl:7,count:0,edgeDash:'6,3',edgeColor:cpColor('l7→'+l7)};ed[6][k67].count++;
         }
         // Level 8: 교육의 의미 (X열 = colJ)
         var l8=String(r.colJ||'').trim();
         if(l8){
           if(!ln[8][l8])ln[8][l8]={count:0,_rows:{}};ln[8][l8]._rows[i]=1;ln[8][l8].count=Object.keys(ln[8][l8]._rows).length;
           var fromL8=l7||l6||l5;var fromLvl8=l7?7:(l6?6:5);
-          var k78=fromL8+'→m→'+l8;if(!ed[7][k78])ed[7][k78]={from:fromL8,to:l8,fromLvl:fromLvl8,toLvl:8,count:0,edgeArrow:true};ed[7][k78].count++;
+          var k78=fromL8+'→m→'+l8;if(!ed[7][k78])ed[7][k78]={from:fromL8,to:l8,fromLvl:fromLvl8,toLvl:8,count:0,edgeArrow:true,edgeColor:cpColor('l8→'+l8)};ed[7][k78].count++;
         }
       }_CED=ed;return{levelNodes:ln,edges:ed};}});}
 
     var _cmEdges=null;
-    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:85,levelH:100,customSort:function(LA){
+    function buildCatMeaningPlot(){buildNetworkPlot({svgId:'catmeaningSvg',emptyId:'catmeaningEmpty',levels:[{label:'"교육적 00"?',color:'#5B8FF9'},{label:'category',color:'#5B8FF9'},{label:'meaning',color:'#FF9845'}],nodeSpacing:85,levelH:200,customSort:function(LA){
       // Level 1: 큰 값 중앙, 작은 값 좌우 번갈아 배치
       if(LA[1]&&LA[1].length>1){
         var sorted=LA[1].slice().sort(function(a,b){return b.count-a.count;});
@@ -6827,7 +6939,12 @@
         NP[2][l2items[i].name].x=xSlots[i];
       }
       return null;
-    },dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';if(!ln[1][cat])ln[1][cat]={count:0};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0};ed[1][k12].count++;}_cmEdges=ed;return{levelNodes:ln,edges:ed};}});}
+    },dataFn:function(rows){var ln=[{},{},{}],ed=[{},{}];ln[0]['"교육적 00"?']={count:rows.length};
+      var _catColors={},_catHueIdx=0,_catHues=[210,25,145,330,55,185,270,100,350,75];
+      function getCatColor(name){if(!_catColors[name])_catColors[name]='hsl('+_catHues[_catHueIdx++%_catHues.length]+',60%,50%)';return _catColors[name];}
+      for(var i=0;i<rows.length;i++){var cat=String(rows[i].colG||'').trim()||'(미분류)',mean=String(rows[i].colJ||'').trim()||'(미분류)';
+      var cc=getCatColor(cat);
+      if(!ln[1][cat])ln[1][cat]={count:0,meta:{color:cc}};ln[1][cat].count++;if(!ln[2][mean])ln[2][mean]={count:0};ln[2][mean].count++;var k01='0→'+cat;if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"?',to:cat,fromLvl:0,toLvl:1,count:0,edgeColor:cc};ed[0][k01].count++;var k12=cat+'→'+mean;if(!ed[1][k12])ed[1][k12]={from:cat,to:mean,fromLvl:1,toLvl:2,count:0,edgeColor:cc};ed[1][k12].count++;}_cmEdges=ed;return{levelNodes:ln,edges:ed};}});}
 
     var _currentVizSvgId = '';
 
@@ -7408,7 +7525,7 @@
         { key: 'col_ref_cat2', label: '참조 분야', align: 'center', fmt: function(v, row) { var cat2 = String(row.col_ref_cat2 || '').trim(); return cat2 || '-'; } },
         { key: 'colQ', label: '참조 이론', align: 'center', fmt: function(v) { return String(v || '').trim() || '-'; } },
         { key: 'colS', label: '기능?', align: 'center' },
-        { key: 'colG', label: '"교육적 00"?', align: 'center' },
+        { key: 'colG', label: '"교육적 00"?', align: 'right', fmt: function(v) { var t=String(v||'').trim(); return t ? t+'　=' : ''; } },
         { key: 'colJ', label: '"교육적 00"!', align: 'left' }
       ];
       var count = 0;
@@ -7499,6 +7616,15 @@
       var s = vizZoomState[tab];
       s.scale = Math.max(0.3, Math.min(5, s.scale + delta));
       vizApplyTransform(tab);
+      updateVizZoomLabel(tab);
+    }
+    function stepVizZoom(tab, delta) {
+      vizZoom(tab, delta);
+    }
+    function updateVizZoomLabel(tab) {
+      var nameMap={confusing:'Confusing',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
+      var label=document.getElementById('zoomLabel'+nameMap[tab]);
+      if(label&&vizZoomState[tab]) label.textContent=vizZoomState[tab].scale.toFixed(1)+'×';
     }
     function vizZoomReset(tab) {
       vizFitToView(tab);
@@ -7528,6 +7654,7 @@
       var panY = Math.max(0, (containerH - scaledH) / 2);
       vizZoomState[tab] = { scale: fitScale, panX: panX, panY: panY };
       vizApplyTransform(tab);
+      updateVizZoomLabel(tab);
     }
     // Pan by drag
     (function() {

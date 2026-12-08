@@ -351,11 +351,13 @@
         try {
           sessionStorage.setItem('allRowsCache', JSON.stringify(dataResult.rows));
           sessionStorage.setItem('dataLoaded', 'true');
+          sessionStorage.setItem('cacheVersion', 'v7_keywordCol');
         } catch (storageErr) {
           // 용량 초과 시 localStorage 시도
           try {
             localStorage.setItem('allRowsCache', JSON.stringify(dataResult.rows));
             localStorage.setItem('dataLoaded', 'true');
+            localStorage.setItem('cacheVersion', 'v7_keywordCol');
             sessionStorage.setItem('dataStorageType', 'local');
           } catch (e2) {
             setStepState(4, 'error');
