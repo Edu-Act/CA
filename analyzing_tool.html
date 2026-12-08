@@ -2284,6 +2284,7 @@
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
             if (typeof onReferencingChange === 'function') onReferencingChange('common');
           } else {
+            // "교육학+상식" 등도 학적 지식 참조로 처리
             rb = document.getElementById('radioRefAcademic');
             rb.checked = true; rb.dataset.wasChecked = 'true';
             radios.forEach(function(r){ if(r!==rb){r.checked=false;r.dataset.wasChecked='false';} });
@@ -4309,6 +4310,7 @@
             updateRefChip('commonCat2');
           }
         } else {
+          // "교육학+상식" 포함 → 학적 지식 참조 선택, 드롭다운에 그대로 표시
           document.getElementById('radioRefAcademic').checked = true; document.getElementById('radioRefAcademic').dataset.wasChecked = 'true';
           document.getElementById('refDropdownGroup').style.display = '';
           setDropdownValue('refDropdown', refVal);
@@ -5070,9 +5072,36 @@
           var cat2raw = String(d.col_ref_cat2 || '').trim();
           var thryRaw = String(d.colQ || '').trim();
           function splitBr(s){var t=s.trim();if(!t)return[];if(t.indexOf(']+[')!==-1){return t.split(']+[').map(function(x){return x.replace(/^\[|\]$/g,'').trim();}).filter(function(x){return x;});}if(/^\[.*\]$/.test(t)){return t.slice(1,-1).split('+').map(function(x){return x.trim();}).filter(function(x){return x;});}return t.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});}
-          var cat2arr = splitBr(cat2raw), thryArr = splitBr(thryRaw);
-          if (refTop === '상식 참조' || refTop === '상식') {
-            // 상식: (참조된 상식) 긍정적 변화-발달+성장 / 학교태-교수+학습
+          function splitBrGroups(s){var t=s.trim();if(!t)return[[]];if(t.indexOf(']+[')!==-1){return t.split(']+[').map(function(x){var g=x.replace(/^\[|\]$/g,'').trim();return g?g.split('+').map(function(y){return y.trim();}).filter(function(y){return y;}):[];});}var inner=(/^\[.*\]$/.test(t))?t.slice(1,-1):t;return[inner.split('+').map(function(x){return x.trim();}).filter(function(x){return x;})];}
+          var hasBothRef = refTop.indexOf('+상식') !== -1;
+          if (hasBothRef) {
+            // 양쪽: 학적+상식
+            var cat2groups = splitBrGroups(cat2raw);
+            var thryGroups = splitBrGroups(thryRaw);
+            // 학적 부분 (첫 그룹)
+            var acadCat2 = cat2groups[0]||[];
+            var acadThry = thryGroups[0]||[];
+            var pairs2 = [];
+            for (var pi2 = 0; pi2 < acadCat2.length; pi2++) {
+              var m2 = (acadCat2.length===1) ? acadThry : (pi2<acadThry.length ? [acadThry[pi2]] : []);
+              pairs2.push(acadCat2[pi2] + (m2.length > 0 ? '-' + m2.join('+') : ''));
+            }
+            if(pairs2.length>0) reasonsHtml += '<div class="print-reason-sub">(참조 분야-이론) ' + escapeHtml(pairs2.join(' / ')) + '</div>';
+            // 상식 부분 (마지막 그룹)
+            var comCat2 = cat2groups.length>=2 ? cat2groups[cat2groups.length-1] : [];
+            var comThry = thryGroups.length>=2 ? thryGroups[thryGroups.length-1] : [];
+            var pairsC = [];
+            for (var pic = 0; pic < comCat2.length; pic++) {
+              var mc = (comCat2.length===1) ? comThry : (pic<comThry.length ? [comThry[pic]] : []);
+              if(mc.length>0) pairsC.push(comCat2[pic]+'('+mc.join('+')+')');
+              else pairsC.push(comCat2[pic]);
+            }
+            if(pairsC.length>0) reasonsHtml += '<div class="print-reason-sub">(참조된 상식) ' + escapeHtml(pairsC.join(' / ')) + '</div>';
+            if (d.colR && String(d.colR).trim()) {
+              reasonsHtml += '<div class="print-reason-text" style="margin-top:0.4em;">' + escapeHtml(d.colR) + '</div>';
+            }
+          } else if (refTop === '상식 참조' || refTop === '상식') {
+            var cat2arr = splitBr(cat2raw), thryArr = splitBr(thryRaw);
             var pairs = [];
             for (var pi = 0; pi < cat2arr.length; pi++) {
               var matched = [];
@@ -5081,12 +5110,12 @@
               if(matched.length>0) pairs.push(cat2arr[pi]+'('+ matched.join('+')+')');
               else pairs.push(cat2arr[pi]);
             }
-            reasonsHtml += '<div class="print-reason-sub">- 참조된 상식: ' + escapeHtml(pairs.join(' / ')) + '</div>';
+            reasonsHtml += '<div class="print-reason-sub">(참조된 상식) ' + escapeHtml(pairs.join(' / ')) + '</div>';
             if (d.colR && String(d.colR).trim()) {
               reasonsHtml += '<div class="print-reason-text" style="margin-top:0.4em;">' + escapeHtml(d.colR) + '</div>';
             }
           } else {
-            // 비상식: (참조 분야-이론) 가족사회학-구조기능주의
+            var cat2arr = splitBr(cat2raw), thryArr = splitBr(thryRaw);
             var pairs2 = [];
             for (var pi2 = 0; pi2 < cat2arr.length; pi2++) {
               var matched2 = [];
@@ -6895,11 +6924,27 @@
         var l2raw = String(r.col_ref_cat2 || '').trim() || '(미분류)';
         var l3raw = String(r.colQ || '').trim() || '(미분류)';
         var func = String(r.colS || '').trim();
-        var isCommonLv1 = (lv1raw === '상식 참조' || lv1raw === '상식');
-        // 상식: lv1은 그대로, lv2/lv3는 splitP2로 분리
-        // 학적 지식: lv1/lv2/lv3 모두 splitP2로 분리, 위치 기반 1:1:1 매칭
-        // 그룹 구조: ]+[ 로 그룹 분리, 그룹 내 + 로 개별 분리
-        var lv1groups = isCommonLv1 ? [[lv1raw]] : splitGroups2(lv1raw);
+        // "교육학+상식" → 학적 지식으로 처리, 참조 이론에 "+상식" 접미
+        var hasBothRef = lv1raw.indexOf('+상식') !== -1 && lv1raw !== '상식';
+        var effectiveLv1 = hasBothRef ? lv1raw.replace(/\+상식.*/,'').trim() : lv1raw;
+        var isCommonLv1 = (effectiveLv1 === '상식 참조' || effectiveLv1 === '상식');
+        var lv1groups = isCommonLv1 ? [[effectiveLv1]] : splitGroups2(effectiveLv1);
+        // +상식인 경우: 첫 번째 그룹만 사용 + (상식화) 복제 추가
+        if (hasBothRef) {
+          // S열/T열에서 첫 번째 그룹만 추출
+          var l2grps = splitGroups2(l2raw);
+          var l3grps = splitGroups2(l3raw);
+          var acadL2 = l2grps[0] || ['(미분류)'];
+          var acadL3 = l3grps[0] || ['(미분류)'];
+          // 첫 번째 그룹의 이론을 (상식화)로 복제
+          var sangL3 = acadL3.map(function(x){
+            var base = x.replace(/\(.*?\)/g,'').trim();
+            return base + '(상식화)';
+          });
+          // 합쳐서 하나의 그룹으로: 원래 이론 + 상식화 이론
+          l2raw = acadL2.join('+');
+          l3raw = acadL3.concat(sangL3).join('+');
+        }
         var l2groups = splitGroups2(l2raw), l3groups = splitGroups2(l3raw);
         // 그룹 수 정규화: 한쪽이 1그룹 N항목이고 다른 쪽이 N그룹이면 펼침
         var targetGrpLen = Math.max(lv1groups.length, l2groups.length, l3groups.length);
