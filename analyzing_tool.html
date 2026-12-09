@@ -1679,7 +1679,7 @@
                 <input type="radio" name="functioningRadio" id="radioFunc" value="functioning" onclick="onFunctioningChange(); expandSection('functioning');" />
                 [교육적] 어휘에 내포된 기능
                 <span class="inline-dropdown-group" id="funcDropdownGroup" style="display:none;">
-                  → <span id="funcChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); event.preventDefault(); startChipEdit('func');" style="display:inline-block; background:#e0f2f1; color:#00695c; border-radius:12px; padding:6px 10px; font-size:14px; font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
+                  → <span id="funcChipLabel" title="클릭하여 수정" onclick="event.stopPropagation(); event.preventDefault(); startEditFunc();" style="display:inline-block; background:#e0f2f1; color:#00695c; border-radius:12px; padding:6px 10px; font-size:14px; font-weight:600; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; cursor:pointer;"></span>
                   <input type="text" id="funcChipInput" style="display:none; border:1px solid #009688; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em; border-radius:8px;" onclick="event.stopPropagation(); event.preventDefault();" />
                   <select id="funcDropdown" onchange="updateSaveButtonState('functioning'); updateFuncChip();" style="display:none;"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
                 </span>
@@ -1776,11 +1776,11 @@
       <!-- 교육(학)적? Tab -->
       <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConfusing">
-          <button class="nw-clear-btn" data-svg="confusingSvg" onclick="clearNwHighlight('confusingSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
+          <button class="nw-clear-btn" data-svg="confusingSvg" onclick="clearNwHighlight('confusingSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('confusing',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelConfusing">1.0×</span>
           <button onclick="stepVizZoom('confusing',0.1)">▶</button>
-          <button onclick="printVizTab('confusing')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
+          <button onclick="printVizTab('confusing')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerConfusing" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapConfusing" style="transform-origin:0 0; display:inline-block;">
@@ -1792,11 +1792,11 @@
       <!-- 참조 영역(전체) Tab -->
       <div id="vizPanelRefAll" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlRefAll">
-          <button class="nw-clear-btn" data-svg="refallSvg" onclick="clearNwHighlight('refallSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
+          <button class="nw-clear-btn" data-svg="refallSvg" onclick="clearNwHighlight('refallSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('refall',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelRefAll">1.0×</span>
           <button onclick="stepVizZoom('refall',0.1)">▶</button>
-          <button onclick="printVizTab('refall')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
+          <button onclick="printVizTab('refall')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerRefAll" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapRefAll" style="transform-origin:0 0; display:inline-block;">
@@ -1808,11 +1808,11 @@
       <!-- 기능 일람 Tab -->
       <div id="vizPanelFunctioning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlFunctioning">
-          <button class="nw-clear-btn" data-svg="functioningSvg" onclick="clearNwHighlight('functioningSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
+          <button class="nw-clear-btn" data-svg="functioningSvg" onclick="clearNwHighlight('functioningSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('functioning',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelFunctioning">1.0×</span>
           <button onclick="stepVizZoom('functioning',0.1)">▶</button>
-          <button onclick="printVizTab('functioning')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
+          <button onclick="printVizTab('functioning')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerFunctioning" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapFunctioning" style="transform-origin:0 0; display:inline-block;">
@@ -1824,11 +1824,11 @@
       <!-- [교육적]의 개념 Tab -->
       <div id="vizPanelConcept" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConcept">
-          <button class="nw-clear-btn" data-svg="conceptSvg" onclick="clearNwHighlight('conceptSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
+          <button class="nw-clear-btn" data-svg="conceptSvg" onclick="clearNwHighlight('conceptSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('concept',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelConcept">1.0×</span>
           <button onclick="stepVizZoom('concept',0.1)">▶</button>
-          <button onclick="printVizTab('concept')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
+          <button onclick="printVizTab('concept')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerConcept" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapConcept" style="transform-origin:0 0; display:inline-block;">
@@ -1840,11 +1840,11 @@
       <!-- "교육적 00"의 개념 Tab -->
       <div id="vizPanelCatMeaning" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlCatMeaning">
-          <button class="nw-clear-btn" data-svg="catmeaningSvg" onclick="clearNwHighlight('catmeaningSvg')" style="display:none; margin-right:6px; font-size:11px; color:#e74c3c; border-color:#e74c3c;" title="선택 취소">선택 취소</button>
+          <button class="nw-clear-btn" data-svg="catmeaningSvg" onclick="clearNwHighlight('catmeaningSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('catmeaning',-0.1)">◀</button>
           <span class="zoom-label" id="zoomLabelCatMeaning">1.0×</span>
           <button onclick="stepVizZoom('catmeaning',0.1)">▶</button>
-          <button onclick="printVizTab('catmeaning')" style="margin-left:8px; border-radius:4px;" title="인쇄">🖨️</button>
+          <button onclick="printVizTab('catmeaning')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
         </div>
         <div class="viz-pan-container" id="vizPanContainerCatMeaning" style="flex:1; overflow:hidden; cursor:grab;">
           <div class="viz-transform-wrapper" id="vizWrapCatMeaning" style="transform-origin:0 0; display:inline-block;">
@@ -1938,6 +1938,28 @@
         <button class="nav-btn-save-go" onclick="navConfirmSaveAndGo();">저장 후 이동</button>
         <button class="nav-btn-discard-go" onclick="navConfirmDiscardAndGo();">저장 없이 이동</button>
         <button class="nav-btn-cancel" onclick="navConfirmCancel();">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기능 편집 모달 -->
+  <div class="ai-modal-overlay" id="funcEditOverlay" onclick="if(event.target===this)closeFuncEdit();">
+    <div class="ai-modal-box" id="funcEditBox" style="width:520px; max-width:90vw; position:relative;">
+      <button onclick="closeFuncEdit();" style="position:absolute; top:8px; right:10px; background:none; border:none; font-size:18px; color:#999; cursor:pointer; padding:2px 6px; line-height:1;" title="닫기">✕</button>
+      <div class="ai-modal-title">[교육적] 어휘에 내포된 기능</div>
+      <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <textarea id="funcEditField" rows="1" class="ai-modal-value ai-reason" style="flex:none; min-height:0; resize:none; overflow:hidden; font-size:15px; font-weight:700; letter-spacing:0.3px; line-height:2.0; outline:none; text-align:justify; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; padding:6px 12px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meaning 편집 모달 -->
+  <div class="ai-modal-overlay" id="meaningEditOverlay" onclick="if(event.target===this)closeMeaningEdit();">
+    <div class="ai-modal-box" id="meaningEditBox" style="width:520px; max-width:90vw; position:relative;">
+      <button onclick="closeMeaningEdit();" style="position:absolute; top:8px; right:10px; background:none; border:none; font-size:18px; color:#999; cursor:pointer; padding:2px 6px; line-height:1;" title="닫기">✕</button>
+      <div class="ai-modal-title" id="meaningEditTitle">교육적 의미</div>
+      <div style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <textarea id="meaningEditField" rows="1" class="ai-modal-value ai-reason" style="flex:none; min-height:0; resize:none; overflow:hidden; font-size:15px; font-weight:700; letter-spacing:0.3px; line-height:2.0; outline:none; text-align:justify; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; padding:6px 12px;"></textarea>
       </div>
     </div>
   </div>
@@ -2129,7 +2151,6 @@
     (function(){
       var hlDiv=null, timer=null;
       function ensureHL(el){
-        // hlDiv가 없거나 DOM에서 분리된 경우 재생성
         if(!hlDiv||!hlDiv.parentNode||hlDiv.parentNode!==el){
           if(hlDiv&&hlDiv.parentNode) hlDiv.parentNode.removeChild(hlDiv);
           hlDiv=document.createElement('div');
@@ -2180,7 +2201,6 @@
         var el=document.getElementById('aiModalField2');
         if(el&&document.activeElement===el) onMove();
       });
-      // input 이벤트도 감지 (텍스트 편집 시)
       document.addEventListener('input',function(e){
         var el=document.getElementById('aiModalField2');
         if(el&&document.activeElement===el) onMove();
@@ -3669,6 +3689,7 @@
             if (res.success) {
               if (allRowsCache[dataIndex]) allRowsCache[dataIndex].col_overview = textVal;
               setCheckVisible(document.getElementById('checkOverview'), true);
+              updateResultLabel(res.colK);
               persistCache();
               takeSnapshot('overview'); updateSaveButtonState('overview');
               showConfirmSaveDone('저장되었습니다.');
@@ -4817,35 +4838,126 @@
     // ── 의미(J열) 칩 인라인 편집 ──
     var isEditingColJ = false;
     function startEditColJ() {
-      if (isEditingColJ) return;
       if (!currentRow || currentRow < 2) return;
-      isEditingColJ = true;
-      var span = document.getElementById('colJChip');
-      var input = document.getElementById('colJChipInput');
-      var wrapper = document.getElementById('meaningChipWrapper');
       var rawVal = document.getElementById('topNoteField').value || '';
-      input.value = rawVal;
-      // wrapper overflow 해제하여 input이 잘리지 않도록
-      if (wrapper) wrapper.style.overflow = 'visible';
-      span.style.display = 'none';
-      input.style.display = '';
-      // 텍스트 길이에 맞춰 input 너비 자동 조정
-      input.style.width = '0';
-      var scrollW = input.scrollWidth;
-      input.style.width = Math.max(80, scrollW + 10) + 'px';
-      input.focus();
-      input.select();
+      var overlay = document.getElementById('meaningEditOverlay');
+      var box = document.getElementById('meaningEditBox');
+      var field = document.getElementById('meaningEditField');
+      field.value = rawVal;
+      // 칩 바로 아래에 위치
+      var chip = document.getElementById('colJChip');
+      if (chip && box) {
+        var cr = chip.getBoundingClientRect();
+        box.style.position = 'fixed';
+        box.style.left = cr.left + 'px';
+        box.style.top = (cr.bottom + 6) + 'px';
+        box.style.margin = '0';
+        // 화면 밖으로 나가지 않도록 보정
+        var bw = box.offsetWidth || 520;
+        if (cr.left + bw > window.innerWidth - 10) {
+          box.style.left = Math.max(10, window.innerWidth - bw - 10) + 'px';
+        }
+      }
+      // 제목: category 칩 내용으로 "교육적 XXX"? 형태로 설정
+      var titleEl = document.getElementById('meaningEditTitle');
+      if (titleEl) {
+        var catChip = document.getElementById('colGSpan');
+        var catText = catChip ? catChip.textContent.replace(/[ ]/g,'').trim() : '';
+        // "??? " 등 제거
+        catText = catText.replace(/^\?\?\?\s*/, '').trim();
+        titleEl.textContent = catText ? ('"' + catText + '"?') : '교육적 의미';
+      }
+      overlay.classList.add('active');
+      setTimeout(function() {
+        autoResizeMeaningField();
+        field.focus();
+      }, 50);
     }
-    function finishEditColJ(save) {
-      if (!isEditingColJ) return;
+    function autoResizeMeaningField() {
+      var f = document.getElementById('meaningEditField');
+      if (!f) return;
+      f.style.height = 'auto';
+      f.style.height = Math.max(40, f.scrollHeight) + 'px';
+    }
+    (function() {
+      document.addEventListener('input', function(e) {
+        if (e.target && e.target.id === 'meaningEditField') autoResizeMeaningField();
+        if (e.target && e.target.id === 'funcEditField') autoResizeFuncField();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.target && e.target.id === 'meaningEditField' && e.key === 'Enter') {
+          e.preventDefault();
+          applyMeaningEdit();
+        }
+        if (e.target && e.target.id === 'funcEditField' && e.key === 'Enter') {
+          e.preventDefault();
+          applyFuncEdit();
+        }
+      });
+    })();
+
+    // ── 기능 편집 모달 ──
+    function startEditFunc() {
+      var el = getSectionEl('functioning');
+      if (!el || !el.classList.contains('active')) return;
+      if (!currentRow || currentRow < 2) return;
+      var sel = document.getElementById('funcDropdown');
+      var curVal = (sel && sel.selectedIndex > 0 && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex].textContent : '';
+      var overlay = document.getElementById('funcEditOverlay');
+      var box = document.getElementById('funcEditBox');
+      var field = document.getElementById('funcEditField');
+      field.value = curVal;
+      // 칩 바로 아래 + 가로 중앙에 위치
+      var chip = document.getElementById('funcChipLabel');
+      if (chip && box) {
+        var cr = chip.getBoundingClientRect();
+        var bw = box.offsetWidth || 520;
+        var chipCenterX = cr.left + cr.width / 2;
+        var leftPos = chipCenterX - bw / 2;
+        leftPos = Math.max(10, Math.min(leftPos, window.innerWidth - bw - 10));
+        box.style.position = 'fixed';
+        box.style.left = leftPos + 'px';
+        box.style.top = (cr.bottom + 6) + 'px';
+        box.style.margin = '0';
+      }
+      overlay.classList.add('active');
+      setTimeout(function() { autoResizeFuncField(); field.focus(); }, 50);
+    }
+    function autoResizeFuncField() {
+      var f = document.getElementById('funcEditField');
+      if (!f) return;
+      f.style.height = 'auto';
+      f.style.height = Math.max(30, f.scrollHeight) + 'px';
+    }
+    function closeFuncEdit() {
+      document.getElementById('funcEditOverlay').classList.remove('active');
+    }
+    function applyFuncEdit() {
+      var newVal = document.getElementById('funcEditField').value.trim();
+      var sel = document.getElementById('funcDropdown');
+      if (sel && newVal) {
+        var found = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === newVal || sel.options[i].textContent === newVal) {
+            sel.selectedIndex = i; found = true; break;
+          }
+        }
+        if (!found) {
+          var opt = document.createElement('option');
+          opt.value = newVal; opt.textContent = newVal;
+          sel.appendChild(opt); sel.value = newVal;
+        }
+      }
+      updateFuncChip();
+      updateSaveButtonState('functioning');
+      closeFuncEdit();
+    }
+    function closeMeaningEdit() {
+      document.getElementById('meaningEditOverlay').classList.remove('active');
+    }
+    function applyMeaningEdit() {
+      var newVal = document.getElementById('meaningEditField').value.trim();
       var span = document.getElementById('colJChip');
-      var input = document.getElementById('colJChipInput');
-      var newVal = input.value.trim();
-      input.style.display = 'none';
-      span.style.display = '';
-      var wrapper = document.getElementById('meaningChipWrapper');
-      if (wrapper) wrapper.style.overflow = 'hidden';
-      isEditingColJ = false;
       if (newVal) {
         span.innerHTML = escapeHtml(newVal) + ' <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
       } else {
@@ -4853,14 +4965,11 @@
       }
       var oldVal = document.getElementById('topNoteField').value || '';
       document.getElementById('topNoteField').value = newVal;
-      if (save && newVal !== oldVal) {
+      document.getElementById('topNoteField').style.fontWeight = newVal ? '700' : '400';
+      closeMeaningEdit();
+      if (newVal !== oldVal) {
         if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colJ = newVal;
-        // 캐시 갱신
-        try {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
-        } catch(e) {
-          try { localStorage.setItem('allRowsCache', JSON.stringify(allRowsCache)); } catch(e2) {}
-        }
+        persistCache();
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -4872,14 +4981,6 @@
         });
       }
     }
-    document.addEventListener('DOMContentLoaded', function() {
-      var jInput = document.getElementById('colJChipInput');
-      jInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') { e.preventDefault(); finishEditColJ(true); }
-        if (e.key === 'Escape') { finishEditColJ(false); }
-      });
-      jInput.addEventListener('blur', function() { finishEditColJ(true); });
-    });
 
     function openSearchModal() {
       var modal = document.getElementById('searchModal');
@@ -6455,92 +6556,90 @@
 
       // === Edge highlight on dblclick (row-based path tracing via _rows) ===
       (function(svg, NL, ED, svgId, LN){
+        var _curSelLvl = null, _curSelName = null;
+        // 선택 해제 함수
+        function clearHighlight() {
+          var paths = svg.querySelectorAll('.nw-edge');
+          for (var i=0;i<paths.length;i++){
+            if (paths[i].dataset.hitArea) continue;
+            if (paths[i].dataset.origSw) {
+              paths[i].setAttribute('stroke-width', paths[i].dataset.origSw);
+              paths[i].setAttribute('stroke-opacity', paths[i].dataset.origOp);
+            }
+          }
+          // 이중 원 제거
+          var rings = svg.querySelectorAll('.nw-sel-ring');
+          for (var i=0;i<rings.length;i++) rings[i].parentNode.removeChild(rings[i]);
+          // 카운트 및 % 복원
+          var allNGs = svg.querySelectorAll('.nw-node');
+          for (var ni=0;ni<allNGs.length;ni++) {
+            var txts = allNGs[ni].querySelectorAll('text');
+            for (var ti=0;ti<txts.length;ti++) {
+              if (txts[ti].dataset.origCount) { txts[ti].textContent = txts[ti].dataset.origCount; delete txts[ti].dataset.origCount; }
+              if (txts[ti].dataset.origPct) { txts[ti].textContent = txts[ti].dataset.origPct; delete txts[ti].dataset.origPct; }
+            }
+          }
+          _curSelLvl = null; _curSelName = null;
+          _nwHighlighted[svgId] = false;
+          updateNwClearBtn();
+        }
+        // clearNwHighlight에서 호출할 수 있도록 전역 등록
+        if (!window._nwClearFns) window._nwClearFns = {};
+        window._nwClearFns[svgId] = clearHighlight;
+
+        // 선택된 노드 클릭 → 선택 해제
+        svg.addEventListener('click', function(evt){
+          if (_curSelLvl === null) return;
+          var tgtNode = evt.target.closest('.nw-node');
+          if (!tgtNode) return;
+          var clickLvl = parseInt(tgtNode.dataset.lvl);
+          var clickName = tgtNode.dataset.name;
+          if (clickLvl === _curSelLvl && clickName === _curSelName) {
+            clearHighlight();
+          }
+        });
+
         svg.addEventListener('dblclick', function(evt){
           var tgtEdge = evt.target.closest('.nw-edge');
           var tgtNode = evt.target.closest('.nw-node');
           if (!tgtEdge && !tgtNode) return;
-          // 1. 선택된 노드의 _rows (행 번호) 수집
-          var selectedRows = {};
+
+          // 선택 노드/엣지 정보 추출
+          var selLvl, selName, selRows = {};
           if (tgtEdge) {
-            // 엣지의 from과 to 양쪽의 _rows 교집합
-            var fromName = tgtEdge.dataset.from, toName = tgtEdge.dataset.to;
-            var fromLvl = parseInt(tgtEdge.dataset.fromLvl), toLvl = parseInt(tgtEdge.dataset.toLvl);
-            var fromRows = (LN[fromLvl] && LN[fromLvl][fromName] && LN[fromLvl][fromName]._rows) || {};
-            var toRows = (LN[toLvl] && LN[toLvl][toName] && LN[toLvl][toName]._rows) || {};
-            for (var rk in fromRows) { if (toRows[rk]) selectedRows[rk] = true; }
-            // _rows가 없는 간단한 플롯의 경우 fallback
-            if (Object.keys(fromRows).length === 0 && Object.keys(toRows).length === 0) {
-              selectedRows = null; // row 기반 불가 → 전체 연결 추적
-            }
+            var eFr = tgtEdge.dataset.from, eTo = tgtEdge.dataset.to;
+            var eFrLvl = parseInt(tgtEdge.dataset.fromLvl), eToLvl = parseInt(tgtEdge.dataset.toLvl);
+            selLvl = eToLvl; selName = eTo;
+            // 엣지의 from+to _rows 교집합
+            var fr = (LN[eFrLvl] && LN[eFrLvl][eFr] && LN[eFrLvl][eFr]._rows) || {};
+            var tr = (LN[eToLvl] && LN[eToLvl][eTo] && LN[eToLvl][eTo]._rows) || {};
+            for (var rk in fr) { if (tr[rk]) selRows[rk] = true; }
+            if (Object.keys(fr).length === 0 && Object.keys(tr).length === 0) selRows = null;
           } else {
-            var clickLvl = parseInt(tgtNode.dataset.lvl);
-            var clickName = tgtNode.dataset.name;
-            var nodeRows = (LN[clickLvl] && LN[clickLvl][clickName] && LN[clickLvl][clickName]._rows) || {};
-            for (var rk in nodeRows) selectedRows[rk] = true;
-            if (Object.keys(nodeRows).length === 0) selectedRows = null;
+            selLvl = parseInt(tgtNode.dataset.lvl);
+            selName = tgtNode.dataset.name;
+            var nr = (LN[selLvl] && LN[selLvl][selName] && LN[selLvl][selName]._rows) || {};
+            for (var rk in nr) selRows[rk] = true;
+            if (Object.keys(nr).length === 0) selRows = null;
           }
-          // 2. connNodes 구축: selectedRows에 포함된 행이 거치는 모든 노드
           var connNodes = {};
           for (var lv=0;lv<NL;lv++) connNodes[lv] = {};
-          if (selectedRows) {
-            // row 기반 후보: 각 레벨에서 _rows가 selectedRows와 겹치는 노드
-            var candNodes = {};
-            for (var lv=0;lv<NL;lv++) candNodes[lv] = {};
-            for (var lv=0;lv<NL;lv++) {
-              for (var nk in LN[lv]) {
-                var nr = LN[lv][nk]._rows;
-                if (!nr) { candNodes[lv][nk] = true; continue; } // 루트 등
-                for (var rk in nr) {
-                  if (selectedRows[rk]) { candNodes[lv][nk] = true; break; }
-                }
-              }
+          // 선택 노드 자체 포함
+          connNodes[selLvl][selName] = true;
+
+          // ── 위쪽: 엣지 체인만 추적 (선택 노드로 내려오는 직접 경로) ──
+          for (var lv = selLvl; lv > 0; lv--) {
+            for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+              var e = ED[ei][ek];
+              if (e.toLvl === lv && connNodes[lv][e.to]) connNodes[e.fromLvl][e.from] = true;
             }
-            // 엣지 연결 검증: top-down으로 실제 연결 가능한 노드만 확정
-            // Level 0부터 시작
-            for (var nk in candNodes[0]) connNodes[0][nk] = true;
-            for (var lv=0;lv<NL-1;lv++) {
-              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                var e = ED[ei][ek];
-                if (e.fromLvl === lv && connNodes[lv][e.from] && candNodes[e.toLvl] && candNodes[e.toLvl][e.to]) {
-                  connNodes[e.toLvl][e.to] = true;
-                }
-              }
-            }
-            // bottom-up: 선택 노드 레벨 기준으로 하위 연결이 있는 상위만 남김
-            var selLvl = tgtEdge ? Math.max(parseInt(tgtEdge.dataset.fromLvl), parseInt(tgtEdge.dataset.toLvl)) : parseInt(tgtNode.dataset.lvl);
-            var finalNodes = {};
-            for (var lv=0;lv<NL;lv++) finalNodes[lv] = {};
-            // 선택 레벨 이하는 그대로 유지
-            for (var lv=selLvl;lv<NL;lv++) for (var nk in connNodes[lv]) finalNodes[lv][nk] = true;
-            // 선택 레벨 위로: 하위와 엣지 연결된 것만
-            for (var lv=selLvl-1;lv>=0;lv--) {
-              for (var nk in connNodes[lv]) {
-                for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                  var e = ED[ei][ek];
-                  if (e.fromLvl === lv && e.from === nk && finalNodes[e.toLvl] && finalNodes[e.toLvl][e.to]) { finalNodes[lv][nk] = true; break; }
-                }
-              }
-            }
-            connNodes = finalNodes;
-          } else {
-            // _rows가 없는 간단한 플롯: 엣지 체인 추적 fallback
-            if (tgtEdge) {
-              connNodes[fromLvl][fromName] = true;
-              connNodes[toLvl][toName] = true;
-            } else {
-              connNodes[clickLvl][clickName] = true;
-            }
-            var startLvl = tgtEdge ? Math.min(fromLvl, toLvl) : clickLvl;
-            var endLvl = tgtEdge ? Math.max(fromLvl, toLvl) : clickLvl;
-            for (var lv = startLvl; lv > 0; lv--) {
-              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                var e = ED[ei][ek]; if (e.toLvl === lv && connNodes[lv][e.to]) connNodes[e.fromLvl][e.from] = true;
-              }
-            }
-            for (var lv = endLvl; lv < NL - 1; lv++) {
-              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                var e = ED[ei][ek]; if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
-              }
+          }
+
+          // ── 아래쪽: 엣지 체인 추적 (선택 노드에서 나가는 모든 경로) ──
+          for (var lv = selLvl; lv < NL - 1; lv++) {
+            for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+              var e = ED[ei][ek];
+              if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
             }
           }
           // 연결된 엣지 강조, 비연결 엣지 흐리게
@@ -6559,7 +6658,91 @@
               p.setAttribute('stroke-opacity', '0.015');
             }
           }
-          // 선택 취소 버튼 표시
+          // 이전 이중 원 제거
+          var oldRings = svg.querySelectorAll('.nw-sel-ring');
+          for (var ri=0;ri<oldRings.length;ri++) oldRings[ri].parentNode.removeChild(oldRings[ri]);
+          // 선택된 노드에 이중 원 추가
+          if (tgtNode || tgtEdge) {
+            var selNodeG = null;
+            var allNodes = svg.querySelectorAll('.nw-node');
+            for (var ni=0;ni<allNodes.length;ni++) {
+              if (parseInt(allNodes[ni].dataset.lvl) === selLvl && allNodes[ni].dataset.name === selName) {
+                selNodeG = allNodes[ni]; break;
+              }
+            }
+            if (selNodeG) {
+              var shape = selNodeG.querySelector('circle, polygon');
+              if (shape) {
+                var NS2 = 'http://www.w3.org/2000/svg';
+                if (shape.tagName === 'circle') {
+                  var cx = parseFloat(shape.getAttribute('cx'));
+                  var cy = parseFloat(shape.getAttribute('cy'));
+                  var r2 = parseFloat(shape.getAttribute('r')) + 4;
+                  var ring = document.createElementNS(NS2, 'circle');
+                  ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', r2);
+                  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', shape.getAttribute('fill'));
+                  ring.setAttribute('stroke-width', '2.5'); ring.setAttribute('stroke-opacity', '0.7');
+                  ring.classList.add('nw-sel-ring');
+                  selNodeG.insertBefore(ring, shape);
+                  // 바깥 원
+                  var ring2 = document.createElementNS(NS2, 'circle');
+                  ring2.setAttribute('cx', cx); ring2.setAttribute('cy', cy); ring2.setAttribute('r', r2 + 3);
+                  ring2.setAttribute('fill', 'none'); ring2.setAttribute('stroke', shape.getAttribute('fill'));
+                  ring2.setAttribute('stroke-width', '1.5'); ring2.setAttribute('stroke-opacity', '0.4');
+                  ring2.classList.add('nw-sel-ring');
+                  selNodeG.insertBefore(ring2, shape);
+                } else {
+                  // polygon (삼각형) — 원으로 감싸기
+                  var bbox = shape.getBBox();
+                  var ccx = bbox.x + bbox.width/2, ccy = bbox.y + bbox.height/2;
+                  var rr = Math.max(bbox.width, bbox.height)/2 + 4;
+                  var ring = document.createElementNS(NS2, 'circle');
+                  ring.setAttribute('cx', ccx); ring.setAttribute('cy', ccy); ring.setAttribute('r', rr);
+                  ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', shape.getAttribute('fill'));
+                  ring.setAttribute('stroke-width', '2.5'); ring.setAttribute('stroke-opacity', '0.7');
+                  ring.classList.add('nw-sel-ring');
+                  selNodeG.insertBefore(ring, shape);
+                }
+              }
+            }
+          }
+          // 노드 카운트 업데이트: _rows 교집합 크기
+          var selNodeRows = (LN[selLvl] && LN[selLvl][selName] && LN[selLvl][selName]._rows) || null;
+          if (selNodeRows) {
+            var allNGs = svg.querySelectorAll('.nw-node');
+            for (var ni=0;ni<allNGs.length;ni++) {
+              var nLvl = parseInt(allNGs[ni].dataset.lvl);
+              var nName = allNGs[ni].dataset.name;
+              if (!connNodes[nLvl] || !connNodes[nLvl][nName]) continue;
+              var nRows = (LN[nLvl] && LN[nLvl][nName] && LN[nLvl][nName]._rows) || null;
+              if (!nRows) continue;
+              // 교집합 크기
+              var cnt = 0;
+              for (var rk in selNodeRows) { if (nRows[rk]) cnt++; }
+              // 원 안의 카운트 텍스트 찾기 (흰색, pointer-events:none)
+              var txts = allNGs[ni].querySelectorAll('text');
+              for (var ti=0;ti<txts.length;ti++) {
+                var t = txts[ti];
+                if (t.getAttribute('fill') === '#fff' && t.getAttribute('pointer-events') === 'none') {
+                  if (!t.dataset.origCount) t.dataset.origCount = t.textContent;
+                  t.textContent = cnt;
+                  break;
+                }
+              }
+              // % 텍스트 업데이트
+              for (var ti=0;ti<txts.length;ti++) {
+                var t = txts[ti];
+                if (t.getAttribute('fill') === '#999' && t.textContent.indexOf('%') !== -1) {
+                  if (!t.dataset.origPct) t.dataset.origPct = t.textContent;
+                  var pct = _totalCount > 0 ? (cnt / _totalCount * 100).toFixed(2) : '0.00';
+                  t.textContent = pct + '%';
+                  break;
+                }
+              }
+            }
+          }
+          // 선택 상태 저장
+          _curSelLvl = selLvl; _curSelName = selName;
           _nwHighlighted[svgId] = true;
           updateNwClearBtn();
         });
@@ -6766,26 +6949,37 @@
       var _refColors={},_refHueIdx=0,_refHues=[210,25,145,330,55,185,270,100,350,75];
       function getRefColor(name){if(!_refColors[name])_refColors[name]='hsl('+_refHues[_refHueIdx++%_refHues.length]+',60%,50%)';return _refColors[name];}
       for(var i=0;i<rows.length;i++){var r=rows[i];
-        var l1=String(r.col_ref_cat1||'').trim()||'(미분류)';
-        var isCommon=(l1==='상식 참조'||l1==='상식');
-        var rc=getRefColor(l1);
+        var l1raw=String(r.col_ref_cat1||'').trim()||'(미분류)';
+        // +로 분리하여 중복 제거
+        var l1parts=l1raw.split('+').map(function(x){return x.trim();}).filter(function(x){return x;});
+        var l1unique={};for(var lp=0;lp<l1parts.length;lp++) l1unique[l1parts[lp]]=true;
+        var l1list=Object.keys(l1unique);if(l1list.length===0) l1list=['(미분류)'];
         var l2groups=splitGroups(String(r.col_ref_cat2||'').trim()||'(미분류)');
         var l3groups=splitGroups(String(r.colQ||'').trim()||'(미분류)');
-        // Level 1
-        if(!ln[1][l1])ln[1][l1]={count:0,meta:{isCommon:isCommon,color:rc},_rows:{}};ln[1][l1]._rows[i]=1;ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
-        var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,edgeColor:rc};ed[0][k01].count++;
-        // For each 참조 분야 group
+        // Level 1: 각 참조 분과별
+        for(var l1i=0;l1i<l1list.length;l1i++){
+          var l1=l1list[l1i];
+          var isCommon=(l1==='상식 참조'||l1==='상식');
+          var rc=getRefColor(l1);
+          if(!ln[1][l1])ln[1][l1]={count:0,meta:{isCommon:isCommon,color:rc},_rows:{}};ln[1][l1]._rows[i]=1;ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
+          var k01='0→'+l1;if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,edgeColor:rc};ed[0][k01].count++;
+        } // end l1 loop
+        // For each 참조 분야 group — l1과 위치 매칭
+        var maxGrpR=Math.max(l1list.length, l2groups.length);
         for(var a=0;a<l2groups.length;a++){
           var l2subs=l2groups[a];
           var l3subs=[];
           if(l2groups.length===1){for(var gi=0;gi<l3groups.length;gi++)for(var si=0;si<l3groups[gi].length;si++)l3subs.push(l3groups[gi][si]);}
           else if(a<l3groups.length){l3subs=l3groups[a];if(a===l2groups.length-1)for(var gx=l2groups.length;gx<l3groups.length;gx++)for(var sx=0;sx<l3groups[gx].length;sx++)l3subs.push(l3groups[gx][sx]);}
+          // 위치 매칭: l1list[a] 또는 마지막 l1
+          var matchedL1 = l1list[Math.min(a, l1list.length-1)];
+          var isCommon=(matchedL1==='상식 참조'||matchedL1==='상식');
+          var rc=getRefColor(matchedL1);
           for(var s2=0;s2<l2subs.length;s2++){
             var l2=l2subs[s2];
-            // 상식인 경우 Level 2(참조 분야)별로 다른 색상 부여
-            var ec=isCommon?getRefColor(l1+'→'+l2):rc;
+            var ec=isCommon?getRefColor(matchedL1+'→'+l2):rc;
             if(!ln[2][l2])ln[2][l2]={count:0,meta:{isCommon:isCommon,color:ec},_rows:{}};ln[2][l2]._rows[i]=1;ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
-            var k12=l1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,edgeColor:ec};ed[1][k12].count++;
+            var k12=matchedL1+'→'+l2;if(!ed[1][k12])ed[1][k12]={from:matchedL1,to:l2,fromLvl:1,toLvl:2,count:0,edgeColor:ec};ed[1][k12].count++;
             for(var t=0;t<l3subs.length;t++){
               var l3=l3subs[t];
               if(!ln[3][l3])ln[3][l3]={count:0,meta:{isCommon:isCommon,color:ec},_rows:{}};ln[3][l3]._rows[i]=1;ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
@@ -7831,6 +8025,11 @@
       }
     }
     function clearNwHighlight(svgId) {
+      // 등록된 clear 함수 사용 (이중 원 제거 포함)
+      if (window._nwClearFns && window._nwClearFns[svgId]) {
+        window._nwClearFns[svgId]();
+        return;
+      }
       var svg = document.getElementById(svgId);
       if (!svg) return;
       var paths = svg.querySelectorAll('.nw-edge');
@@ -7841,6 +8040,8 @@
           paths[i].setAttribute('stroke-opacity', paths[i].dataset.origOp);
         }
       }
+      var rings = svg.querySelectorAll('.nw-sel-ring');
+      for (var i=0;i<rings.length;i++) rings[i].parentNode.removeChild(rings[i]);
       _nwHighlighted[svgId] = false;
       updateNwClearBtn();
     }
