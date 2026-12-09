@@ -6573,7 +6573,7 @@
         var col=nd.meta.color||config.levels[li].color;
         var r=nd.count>=2?Math.max(7,Math.min(12,4+nd.count*0.8)):Math.min(10,4+nd.count*0.5);
         var isRoot=(li===0&&LA[0].length===1), isBig=nd.meta.bigLabel, isBold=nd.meta.boldLabel, isAbove=nd.meta.aboveLabel, isBracket=nd.meta.bracketLabel;
-        var _pct = _totalCount>0 ? Math.round(nd.count/_totalCount*100) : 0;
+        var _pct = _totalCount>0 ? (nd.count/_totalCount*100).toFixed(2) : '0.00';
         var dName=isRoot?nd.name:nd.name.replace(/[\[\]]/g,'');
         if(isBracket) dName='['+dName+']';
 
@@ -6612,7 +6612,7 @@
           bl.setAttribute('font-weight','700');bl.setAttribute('fill','#333');
           bl.textContent=dName;ng.appendChild(bl);
           // % 표시 (bigLabel)
-          var pctTxt=document.createElementNS(NS,'text');pctTxt.setAttribute('x',pos.x);pctTxt.setAttribute('y',pos.y+r+28);pctTxt.setAttribute('text-anchor','middle');pctTxt.setAttribute('font-size','9');pctTxt.setAttribute('fill','#999');pctTxt.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctTxt);
+          var pctTxt=document.createElementNS(NS,'text');pctTxt.setAttribute('x',pos.x);pctTxt.setAttribute('y',pos.y+r+28);pctTxt.setAttribute('text-anchor','middle');pctTxt.setAttribute('font-size','9');pctTxt.setAttribute('fill','#999');pctTxt.textContent=_pct+'%';ng.appendChild(pctTxt);
           if(nd.count>=2){var ctB=document.createElementNS(NS,'text');ctB.setAttribute('x',pos.x);ctB.setAttribute('y',pos.y+1);ctB.setAttribute('text-anchor','middle');ctB.setAttribute('dominant-baseline','middle');ctB.setAttribute('font-size',Math.min(9,r)+'');ctB.setAttribute('font-weight','700');ctB.setAttribute('fill','#fff');ctB.setAttribute('pointer-events','none');ctB.textContent=nd.count;ng.appendChild(ctB);}
         } else {
           // Normal: short label below
@@ -6641,14 +6641,14 @@
             if(nd.count>=2){var ctM=document.createElementNS(NS,'text');ctM.setAttribute('x',pos.x);ctM.setAttribute('y',pos.y+1);ctM.setAttribute('text-anchor','middle');ctM.setAttribute('dominant-baseline','middle');ctM.setAttribute('font-size',Math.min(9,r)+'');ctM.setAttribute('font-weight','700');ctM.setAttribute('fill','#fff');ctM.setAttribute('pointer-events','none');ctM.textContent=nd.count;ng.appendChild(ctM);}
             // % 표시 (multi-line)
             var mlLastY=isAbove ? (pos.y-r-8) : (pos.y+r+10+(lines.length-1)*lh2);
-            var pctM=document.createElementNS(NS,'text');pctM.setAttribute('x',pos.x);pctM.setAttribute('y',isAbove?(pos.y-r-8-(lines.length)*lh2):(mlLastY+lh2));pctM.setAttribute('text-anchor','middle');pctM.setAttribute('font-size','8');pctM.setAttribute('fill','#999');pctM.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctM);
+            var pctM=document.createElementNS(NS,'text');pctM.setAttribute('x',pos.x);pctM.setAttribute('y',isAbove?(pos.y-r-8-(lines.length)*lh2):(mlLastY+lh2));pctM.setAttribute('text-anchor','middle');pctM.setAttribute('font-size','8');pctM.setAttribute('fill','#999');pctM.textContent=_pct+'%';ng.appendChild(pctM);
           } else {
           var sl=document.createElementNS(NS,'text');
           sl.setAttribute('x',pos.x);sl.setAttribute('y',isAbove?(pos.y-r-8):(pos.y+r+12));
           sl.setAttribute('text-anchor','middle');sl.setAttribute('font-size',isBold?'12':'10');sl.setAttribute('fill',isBold?'#333':'#555');if(isBold)sl.setAttribute('font-weight','700');
           sl.textContent=dName;ng.appendChild(sl);
           // % 표시 (single-line)
-          var pctS=document.createElementNS(NS,'text');pctS.setAttribute('x',pos.x);pctS.setAttribute('y',isAbove?(pos.y-r-20):(pos.y+r+23));pctS.setAttribute('text-anchor','middle');pctS.setAttribute('font-size','8');pctS.setAttribute('fill','#999');pctS.textContent='('+nd.count+', '+_pct+'%)';ng.appendChild(pctS);
+          var pctS=document.createElementNS(NS,'text');pctS.setAttribute('x',pos.x);pctS.setAttribute('y',isAbove?(pos.y-r-20):(pos.y+r+23));pctS.setAttribute('text-anchor','middle');pctS.setAttribute('font-size','8');pctS.setAttribute('fill','#999');pctS.textContent=_pct+'%';ng.appendChild(pctS);
           if(nd.count>=2){var ct2=document.createElementNS(NS,'text');ct2.setAttribute('x',pos.x);ct2.setAttribute('y',pos.y+1);ct2.setAttribute('text-anchor','middle');ct2.setAttribute('dominant-baseline','middle');ct2.setAttribute('font-size',Math.min(9,r)+'');ct2.setAttribute('font-weight','700');ct2.setAttribute('fill','#fff');ct2.setAttribute('pointer-events','none');ct2.textContent=nd.count;ng.appendChild(ct2);}
           }
         }
