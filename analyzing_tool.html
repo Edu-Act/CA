@@ -1943,7 +1943,7 @@
   </div>
 
   <!-- 기능 편집 모달 -->
-  <div class="ai-modal-overlay" id="funcEditOverlay" onclick="if(event.target===this)closeFuncEdit();">
+  <div class="ai-modal-overlay" id="funcEditOverlay">
     <div class="ai-modal-box" id="funcEditBox" style="width:520px; max-width:90vw; position:relative;">
       <button onclick="closeFuncEdit();" style="position:absolute; top:8px; right:10px; background:none; border:none; font-size:18px; color:#999; cursor:pointer; padding:2px 6px; line-height:1;" title="닫기">✕</button>
       <div class="ai-modal-title">[교육적] 어휘에 내포된 기능</div>
@@ -1954,7 +1954,7 @@
   </div>
 
   <!-- Meaning 편집 모달 -->
-  <div class="ai-modal-overlay" id="meaningEditOverlay" onclick="if(event.target===this)closeMeaningEdit();">
+  <div class="ai-modal-overlay" id="meaningEditOverlay">
     <div class="ai-modal-box" id="meaningEditBox" style="width:520px; max-width:90vw; position:relative;">
       <button onclick="closeMeaningEdit();" style="position:absolute; top:8px; right:10px; background:none; border:none; font-size:18px; color:#999; cursor:pointer; padding:2px 6px; line-height:1;" title="닫기">✕</button>
       <div class="ai-modal-title" id="meaningEditTitle">교육적 의미</div>
@@ -2263,7 +2263,9 @@
         var applyBtn = document.getElementById(applyBtnId);
         if (applyBtn) applyBtn.disabled = false;
         updateZoomBtnState(currentAiSection);
+        var _saveBtnId = applyBtnId;
         closeAiModal();
+        setTimeout(function(){ var sb=document.getElementById(_saveBtnId); if(sb)sb.focus(); }, 100);
         return;
       }
 
@@ -2378,7 +2380,9 @@
       var applyBtn2 = document.getElementById(applyBtnId2);
       if (applyBtn2) applyBtn2.disabled = false;
       updateZoomBtnState(currentAiSection);
+      var _saveBtnId2 = applyBtnId2;
       closeAiModal();
+      setTimeout(function(){ var sb=document.getElementById(_saveBtnId2); if(sb)sb.focus(); }, 100);
     }
 
     // PDF 패널 가운데 + 위쪽에 모달 배치
@@ -3562,6 +3566,11 @@
       }
 
       modal.classList.add('show');
+      // 저장 버튼에 포커스
+      setTimeout(function() {
+        var saveBtn = document.querySelector('#confirmSaveBtns .modal-btn-save');
+        if (saveBtn) saveBtn.focus();
+      }, 100);
     }
 
     function resetConfirmSaveModal() {
@@ -3595,6 +3604,10 @@
         // Save 취소 → 편집 상태 유지 (모달만 닫힘)
       }
       setTimeout(resetConfirmSaveModal, 200);
+      // 해당 섹션의 텍스트 박스에 포커스
+      var _sectionTextareas = {overview:'overviewTextField', eduword:'eduwordTextField', confusing:'confusingTextField', institutional:'institutionalTextField', referencing:'referencingTextField', functioning:'functioningTextField'};
+      var tfId = _sectionTextareas[type];
+      if (tfId) { setTimeout(function(){ var tf=document.getElementById(tfId); if(tf)tf.focus(); }, 300); }
     }
 
     function showConfirmSaveLoading() {
