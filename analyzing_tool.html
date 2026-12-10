@@ -2106,7 +2106,42 @@
       if (lhBtn2) lhBtn2.textContent = '↕ × 1.0';
 
       overlay.classList.add('active');
+      // 첫 번째 보이는 텍스트 박스에 포커스
+      setTimeout(function() {
+        var f1row = document.getElementById('aiModalField1Row');
+        if (f1row && f1row.style.display !== 'none') {
+          document.getElementById('aiModalField1').focus();
+        } else {
+          document.getElementById('aiModalField2').focus();
+        }
+      }, 150);
     }
+
+    // IA 모달 Tab 키 네비게이션
+    (function(){
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Tab') return;
+        var overlay = document.getElementById('aiModalOverlay');
+        if (!overlay || !overlay.classList.contains('active')) return;
+        var active = document.activeElement;
+        var f1 = document.getElementById('aiModalField1');
+        var f2 = document.getElementById('aiModalField2');
+        var applyBtn = document.querySelector('#aiModalOverlay .ai-modal-apply');
+        var f1row = document.getElementById('aiModalField1Row');
+        var f1visible = f1row && f1row.style.display !== 'none';
+        if (e.shiftKey) return; // Shift+Tab은 기본 동작
+        if (active === f1 && f1visible) {
+          e.preventDefault();
+          f2.focus();
+        } else if (active === f2) {
+          e.preventDefault();
+          if (applyBtn) applyBtn.focus();
+        } else if (active === applyBtn) {
+          e.preventDefault();
+          if (f1visible) f1.focus(); else f2.focus();
+        }
+      });
+    })();
 
     // AI 모달 텍스트 줌
     var _aiModalZoomIdx = 1;
@@ -3604,11 +3639,34 @@
         // Save 취소 → 편집 상태 유지 (모달만 닫힘)
       }
       setTimeout(resetConfirmSaveModal, 200);
-      // 해당 섹션의 텍스트 박스에 포커스
-      var _sectionTextareas = {overview:'overviewTextField', eduword:'eduwordTextField', confusing:'confusingTextField', institutional:'institutionalTextField', referencing:'referencingTextField', functioning:'functioningTextField'};
-      var tfId = _sectionTextareas[type];
-      if (tfId) { setTimeout(function(){ var tf=document.getElementById(tfId); if(tf)tf.focus(); }, 300); }
+      // 저장 성공 시: 다음 섹션 IA 버튼 활성화 + Tab으로 포커스 이동 대기
+      if (_lastSavedSection && _lastSavedSection === type) {
+        _lastSavedSection = null;
+        var idx = _sectionOrder.indexOf(type);
+        if (idx !== -1 && idx + 1 < _sectionOrder.length) {
+          var nextSection = _sectionOrder[idx + 1];
+          var iaBtnId = 'btnIa' + nextSection.charAt(0).toUpperCase() + nextSection.slice(1);
+          setTimeout(function(){ var ib = document.getElementById(iaBtnId); if(ib) ib.disabled = false; }, 100);
+          _waitingTabToIa = iaBtnId;
+        }
+      } else {
+        // 취소 등: 텍스트 박스에 포커스
+        var _sectionTextareas = {overview:'overviewTextField', eduword:'eduwordTextField', confusing:'confusingTextField', institutional:'institutionalTextField', referencing:'referencingTextField', functioning:'functioningTextField'};
+        var tfId = _sectionTextareas[type];
+        if (tfId) { setTimeout(function(){ var tf=document.getElementById(tfId); if(tf)tf.focus(); }, 300); }
+      }
     }
+    var _waitingTabToIa = null;
+    (function(){
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 'Tab' || !_waitingTabToIa) return;
+        e.preventDefault();
+        var btnId = _waitingTabToIa;
+        _waitingTabToIa = null;
+        var ib = document.getElementById(btnId);
+        if (ib) ib.focus();
+      });
+    })();
 
     function showConfirmSaveLoading() {
       document.getElementById('confirmSaveMsg').style.display = 'none';
@@ -3617,12 +3675,21 @@
       document.getElementById('confirmSaveLoadingBtns').style.display = '';
     }
 
+    var _lastSavedSection = null;
+    var _sectionOrder = ['overview','eduword','confusing','referencing','functioning','institutional'];
     function showConfirmSaveDone(msg) {
       document.getElementById('confirmSaveLoading').style.display = 'none';
       document.getElementById('confirmSaveLoadingBtns').style.display = 'none';
       document.getElementById('confirmSaveMsg').textContent = msg;
       document.getElementById('confirmSaveMsg').style.display = '';
       document.getElementById('confirmSaveDone').style.display = '';
+      // 저장 성공 시 섹션 기록
+      if (msg.indexOf('저장되었습니다') !== -1) _lastSavedSection = pendingSaveType;
+      // 확인 버튼에 포커스
+      setTimeout(function() {
+        var doneBtn = document.querySelector('#confirmSaveDone .modal-btn-save');
+        if (doneBtn) doneBtn.focus();
+      }, 100);
       // "저장 후 진행" 콜백이 있으면 자동 실행 후 모달 닫기
       if (_unsavedSaveCallback) {
         var cb = _unsavedSaveCallback;
@@ -6629,9 +6696,10 @@
           // 이중 원 제거
           var rings = svg.querySelectorAll('.nw-sel-ring');
           for (var i=0;i<rings.length;i++) rings[i].parentNode.removeChild(rings[i]);
-          // 카운트 및 % 복원
+          // 카운트, %, opacity 복원
           var allNGs = svg.querySelectorAll('.nw-node');
           for (var ni=0;ni<allNGs.length;ni++) {
+            allNGs[ni].style.opacity = '1';
             var txts = allNGs[ni].querySelectorAll('text');
             for (var ti=0;ti<txts.length;ti++) {
               if (txts[ti].dataset.origCount) { txts[ti].textContent = txts[ti].dataset.origCount; delete txts[ti].dataset.origCount; }
@@ -6694,11 +6762,50 @@
             }
           }
 
-          // ── 아래쪽: 엣지 체인 추적 (선택 노드에서 나가는 모든 경로) ──
-          for (var lv = selLvl; lv < NL - 1; lv++) {
-            for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-              var e = ED[ei][ek];
-              if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
+          // ── 아래쪽: _rows 교집합으로 정확한 하위 경로만 ──
+          // 위쪽 경로의 각 레벨에서 connNodes의 _rows 합집합을 구한 후 순차 교집합
+          var pathRows = null;
+          if (selRows && Object.keys(selRows).length > 0) {
+            pathRows = {};
+            for (var rk in selRows) pathRows[rk] = true;
+            for (var lv = selLvl - 1; lv >= 0; lv--) {
+              // 이 레벨의 connNodes에 포함된 노드들의 _rows 합집합
+              var lvlUnion = {};
+              var hasAny = false;
+              for (var nk in connNodes[lv]) {
+                var nr = (LN[lv] && LN[lv][nk] && LN[lv][nk]._rows) || null;
+                if (nr) { for (var rk in nr) lvlUnion[rk] = true; hasAny = true; }
+              }
+              if (hasAny) {
+                var newRows = {};
+                for (var rk in pathRows) { if (lvlUnion[rk]) newRows[rk] = true; }
+                pathRows = newRows;
+              }
+            }
+          }
+          // 아래로 추적: pathRows로 정확한 경로만
+          if (pathRows && Object.keys(pathRows).length > 0) {
+            for (var lv = selLvl; lv < NL - 1; lv++) {
+              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                var e = ED[ei][ek];
+                if (e.fromLvl === lv && connNodes[lv][e.from]) {
+                  var toRows = (LN[e.toLvl] && LN[e.toLvl][e.to] && LN[e.toLvl][e.to]._rows) || null;
+                  if (toRows) {
+                    var hasOverlap = false;
+                    for (var rk in pathRows) { if (toRows[rk]) { hasOverlap = true; break; } }
+                    if (hasOverlap) connNodes[e.toLvl][e.to] = true;
+                  } else {
+                    connNodes[e.toLvl][e.to] = true;
+                  }
+                }
+              }
+            }
+          } else {
+            for (var lv = selLvl; lv < NL - 1; lv++) {
+              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
+                var e = ED[ei][ek];
+                if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
+              }
             }
           }
           // 연결된 엣지 강조, 비연결 엣지 흐리게
@@ -6716,6 +6823,15 @@
               p.setAttribute('stroke-width', p.dataset.origSw);
               p.setAttribute('stroke-opacity', '0.015');
             }
+          }
+          // 선택되지 않은 노드 텍스트 흐리게
+          var allNGsHL = svg.querySelectorAll('.nw-node');
+          for (var ni=0;ni<allNGsHL.length;ni++){
+            var ng = allNGsHL[ni];
+            var nLvl = parseInt(ng.dataset.lvl);
+            var nName = ng.dataset.name;
+            var isConn = connNodes[nLvl] && connNodes[nLvl][nName];
+            ng.style.opacity = isConn ? '1' : '0.2';
           }
           // 이전 이중 원 제거
           var oldRings = svg.querySelectorAll('.nw-sel-ring');
