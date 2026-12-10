@@ -205,6 +205,7 @@
     .viz-zoom-controls button:first-child { border-radius: 4px 0 0 4px; }
     .viz-zoom-controls button:last-child { border-radius: 0 4px 4px 0; }
     .viz-zoom-controls button:hover { background: #e8f0fe; }
+    #colJChip:focus { outline: 2px solid #e0a854; outline-offset: 2px; }
     .viz-zoom-controls .zoom-label {
       padding: 4px 12px; font-size: 13px; font-weight: 700; color: #333;
       border-top: 1px solid #ccc; border-bottom: 1px solid #ccc;
@@ -1564,7 +1565,7 @@
         <div class="expand-header" onclick="toggleSectionExpand('overview')">
           <div class="header-content">
             <div class="header-check-items">
-              <label id="overviewLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer;">
+              <label id="overviewLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleSectionExpand('overview');if(_waitingTabToIa){var ib=document.getElementById(_waitingTabToIa);if(ib)ib.disabled=false;}}">
                 <i class="ti ti-file-description" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
                 연구의 개요
               </label>
@@ -1583,7 +1584,7 @@
         <div class="expand-header" onclick="toggleSectionExpand('eduword')">
           <div class="header-content">
             <div class="header-check-items">
-              <label id="eduwordLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer;">
+              <label id="eduwordLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleSectionExpand('eduword');if(_waitingTabToIa){var ib=document.getElementById(_waitingTabToIa);if(ib)ib.disabled=false;}}">
                 <i class="ti ti-vocabulary" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
                 <span id="eduwordTitleText">제시된 "교육적 00"</span>
               </label>
@@ -1990,12 +1991,12 @@
 
     // ── AI 모달 표시/닫기/적용 ──
     var aiSectionMap = {
-      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (X열)', field2Label: '연구 개요 AI (Y열)', title: '연구의 개요 (AI)', overviewOnly: true, textareaId: 'overviewTextField' },
-      eduword:       { field1Col: 'colN',            field2Col: 'col_result_ai', field1Label: '제시된 교육적 00 (O열)', field2Label: '교육적 00 AI (AB열)', title: '제시된 "교육적 00" (AI)', overviewOnly: true, textareaId: 'eduwordTextField' },
-      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Z열)',       field2Label: '판정 사유 (AA열)',    title: '교육적≠교육학적 / 교육적≈교육학적 (AI)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
-      institutional: { field1Col: 'col_ca_possibility_ai', field2Col: 'colW', field1Label: "[교육적] 개념 추론 가능성 (AC열)", field2Label: "[교육적]의 개념 (AD열)", title: "[교육적] 개념 有/無 (AI)", radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
-      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AE열)',      field2Label: '판정 사유 (AH열)',    title: '상식 참조 / 학적 지식 참조 (AI)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AF열)', extraLabel2: '참조 이론 (AG열)' },
-      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AI열)',      field2Label: '판정 사유 (AJ열)',    title: '[교육적] 어휘에 내포된 기능 (AI)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
+      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (X열)', field2Label: '연구 개요 AI (Y열)', title: '연구의 개요 (Initial Analysis)', overviewOnly: true, textareaId: 'overviewTextField' },
+      eduword:       { field1Col: 'colN',            field2Col: 'col_result_ai', field1Label: '제시된 교육적 00 (O열)', field2Label: '교육적 00 AI (AB열)', title: '제시된 "교육적 00" (Initial Analysis)', overviewOnly: true, textareaId: 'eduwordTextField' },
+      confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Z열)',       field2Label: '판정 사유 (AA열)',    title: '교육적≠교육학적 / 교육적≈교육학적 (Initial Analysis)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
+      institutional: { field1Col: 'col_ca_possibility_ai', field2Col: 'colW', field1Label: "[교육적] 개념 추론 가능성 (AC열)", field2Label: "[교육적]의 개념 (AD열)", title: "[교육적] 개념 有/無 (Initial Analysis)", radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
+      referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AE열)',      field2Label: '판정 사유 (AH열)',    title: '상식 참조 / 학적 지식 참조 (Initial Analysis)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AF열)', extraLabel2: '참조 이론 (AG열)' },
+      functioning:   { field1Col: 'colZ',            field2Col: 'colAA',           field1Label: '판정 (AI열)',      field2Label: '판정 사유 (AJ열)',    title: '[교육적] 어휘에 내포된 기능 (Initial Analysis)', radioName: 'functioningRadio', textareaId: 'functioningTextField' }
     };
     var currentAiSection = null;
 
@@ -2106,13 +2107,17 @@
       if (lhBtn2) lhBtn2.textContent = '↕ × 1.0';
 
       overlay.classList.add('active');
-      // 첫 번째 보이는 텍스트 박스에 포커스
+      // 첫 번째 보이는 텍스트 박스에 포커스 (functioning은 field2 먼저)
       setTimeout(function() {
-        var f1row = document.getElementById('aiModalField1Row');
-        if (f1row && f1row.style.display !== 'none') {
-          document.getElementById('aiModalField1').focus();
-        } else {
+        if (section === 'functioning') {
           document.getElementById('aiModalField2').focus();
+        } else {
+          var f1row = document.getElementById('aiModalField1Row');
+          if (f1row && f1row.style.display !== 'none') {
+            document.getElementById('aiModalField1').focus();
+          } else {
+            document.getElementById('aiModalField2').focus();
+          }
         }
       }, 150);
     }
@@ -2130,15 +2135,31 @@
         var f1row = document.getElementById('aiModalField1Row');
         var f1visible = f1row && f1row.style.display !== 'none';
         if (e.shiftKey) return; // Shift+Tab은 기본 동작
-        if (active === f1 && f1visible) {
-          e.preventDefault();
-          f2.focus();
-        } else if (active === f2) {
-          e.preventDefault();
-          if (applyBtn) applyBtn.focus();
-        } else if (active === applyBtn) {
-          e.preventDefault();
-          if (f1visible) f1.focus(); else f2.focus();
+        var isFuncSection = (currentAiSection === 'functioning');
+        var isRefSection = (currentAiSection === 'referencing');
+        var ef1 = document.getElementById('aiModalExtraField1');
+        var ef2 = document.getElementById('aiModalExtraField2');
+        var extra1Div = document.getElementById('aiModalExtra1');
+        var extra2Div = document.getElementById('aiModalExtra2');
+        var extra1Visible = extra1Div && extra1Div.style.display !== 'none';
+        var extra2Visible = extra2Div && extra2Div.style.display !== 'none';
+        if (isFuncSection) {
+          // functioning: field2 → field1 → Apply → field2
+          if (active === f2) { e.preventDefault(); if (f1visible) f1.focus(); else if (applyBtn) applyBtn.focus(); }
+          else if (active === f1) { e.preventDefault(); if (applyBtn) applyBtn.focus(); }
+          else if (active === applyBtn) { e.preventDefault(); f2.focus(); }
+        } else if (isRefSection && extra1Visible) {
+          // referencing: field1 → extraField1 → extraField2 → field2 → Apply → field1
+          if (active === f1 && f1visible) { e.preventDefault(); ef1.focus(); }
+          else if (active === ef1) { e.preventDefault(); if (extra2Visible) ef2.focus(); else f2.focus(); }
+          else if (active === ef2) { e.preventDefault(); f2.focus(); }
+          else if (active === f2) { e.preventDefault(); if (applyBtn) applyBtn.focus(); }
+          else if (active === applyBtn) { e.preventDefault(); if (f1visible) f1.focus(); else f2.focus(); }
+        } else {
+          // 기본: field1 → field2 → Apply → field1
+          if (active === f1 && f1visible) { e.preventDefault(); f2.focus(); }
+          else if (active === f2) { e.preventDefault(); if (applyBtn) applyBtn.focus(); }
+          else if (active === applyBtn) { e.preventDefault(); if (f1visible) f1.focus(); else f2.focus(); }
         }
       });
     })();
@@ -3639,34 +3660,183 @@
         // Save 취소 → 편집 상태 유지 (모달만 닫힘)
       }
       setTimeout(resetConfirmSaveModal, 200);
-      // 저장 성공 시: 다음 섹션 IA 버튼 활성화 + Tab으로 포커스 이동 대기
+      // 저장 성공 시 포커스 워크플로우
       if (_lastSavedSection && _lastSavedSection === type) {
         _lastSavedSection = null;
         var idx = _sectionOrder.indexOf(type);
-        if (idx !== -1 && idx + 1 < _sectionOrder.length) {
-          var nextSection = _sectionOrder[idx + 1];
-          var iaBtnId = 'btnIa' + nextSection.charAt(0).toUpperCase() + nextSection.slice(1);
-          setTimeout(function(){ var ib = document.getElementById(iaBtnId); if(ib) ib.disabled = false; }, 100);
-          _waitingTabToIa = iaBtnId;
-        }
+        setTimeout(function() {
+          if (type === 'overview' || type === 'eduword') {
+            // 헤더 라벨에 포커스 + 다음 IA 활성화
+            var lblId = type === 'overview' ? 'overviewLabel' : 'eduwordLabel';
+            var lbl = document.getElementById(lblId);
+            if (lbl) { lbl.setAttribute('tabindex', '-1'); lbl.focus(); }
+            if (idx !== -1 && idx + 1 < _sectionOrder.length) {
+              var ns = _sectionOrder[idx + 1];
+              var iaId = 'btnIa' + ns.charAt(0).toUpperCase() + ns.slice(1);
+              var ib = document.getElementById(iaId); if(ib) ib.disabled = false;
+              _waitingTabToIa = iaId;
+            }
+          } else if (type === 'functioning') {
+            // 바로 라디오 라벨에 포커스
+            _focusRadioLabel(type);
+            if (idx !== -1 && idx + 1 < _sectionOrder.length) {
+              var ns = _sectionOrder[idx + 1];
+              var iaId = 'btnIa' + ns.charAt(0).toUpperCase() + ns.slice(1);
+              _waitingEnterToClose = {section: type, nextIaId: iaId};
+            }
+          } else if (type === 'institutional') {
+            // 라디오 라벨에 포커스 → Enter → 섹션 닫기 → meaning 칩에 포커스
+            _focusRadioLabel(type);
+            _postRadioAction = 'institutional';
+          } else {
+            // confusing, referencing: 라디오 라벨에 포커스
+            _focusRadioLabel(type);
+            if (idx !== -1 && idx + 1 < _sectionOrder.length) {
+              var ns = _sectionOrder[idx + 1];
+              var iaId = 'btnIa' + ns.charAt(0).toUpperCase() + ns.slice(1);
+              _waitingEnterToClose = {section: type, nextIaId: iaId};
+            }
+          }
+        }, 200);
       } else {
-        // 취소 등: 텍스트 박스에 포커스
         var _sectionTextareas = {overview:'overviewTextField', eduword:'eduwordTextField', confusing:'confusingTextField', institutional:'institutionalTextField', referencing:'referencingTextField', functioning:'functioningTextField'};
         var tfId = _sectionTextareas[type];
         if (tfId) { setTimeout(function(){ var tf=document.getElementById(tfId); if(tf)tf.focus(); }, 300); }
       }
     }
+
+    // ── 포커스 워크플로우 헬퍼 ──
     var _waitingTabToIa = null;
+    var _waitingEnterToClose = null; // {section, nextIaId}
+    var _postFuncChipSection = null;
+    var _postRadioAction = null;
+
+    function _focusRadioLabel(section) {
+      var radioNames = {confusing:'confusingRadio', referencing:'referencingRadio', functioning:'functioningRadio', institutional:'institutionalRadio'};
+      var rName = radioNames[section];
+      if (rName) {
+        var checked = document.querySelector('input[name="'+rName+'"]:checked');
+        if (checked && checked.parentElement && checked.parentElement.tagName === 'LABEL') {
+          checked.parentElement.setAttribute('tabindex', '-1');
+          checked.parentElement.style.outline = 'none';
+          checked.parentElement.focus();
+        }
+      }
+    }
+
     (function(){
+      // Tab → 다음 IA 포커스
       document.addEventListener('keydown', function(e) {
-        if (e.key !== 'Tab' || !_waitingTabToIa) return;
-        e.preventDefault();
-        var btnId = _waitingTabToIa;
-        _waitingTabToIa = null;
-        var ib = document.getElementById(btnId);
-        if (ib) ib.focus();
+        if (e.key === 'Tab' && _waitingTabToIa) {
+          // IA 모달이 열려있으면 무시 (모달 내 Tab 우선)
+          var aiOv = document.getElementById('aiModalOverlay');
+          if (aiOv && aiOv.classList.contains('active')) return;
+          e.preventDefault();
+          var btnId = _waitingTabToIa;
+          _waitingTabToIa = null;
+          var ib = document.getElementById(btnId);
+          if (ib) { ib.disabled = false; ib.focus(); }
+          return;
+        }
+        // Enter on radio label → 섹션 닫기 + 다음 IA 활성화 (포커스는 Tab 후)
+        if (e.key === 'Enter' && _waitingEnterToClose) {
+          var info = _waitingEnterToClose;
+          _waitingEnterToClose = null;
+          e.preventDefault();
+          collapseSection(info.section);
+          var ib = document.getElementById(info.nextIaId);
+          if (ib) { ib.disabled = false; }
+          _waitingTabToIa = info.nextIaId;
+          return;
+        }
+        // Enter on radio label (institutional) → 섹션 닫기 → meaning 칩 포커스
+        if (e.key === 'Enter' && _postRadioAction === 'institutional') {
+          _postRadioAction = null;
+          e.preventDefault();
+          collapseSection('institutional');
+          var mc = document.getElementById('colJChip');
+          if (mc) { mc.setAttribute('tabindex', '-1'); mc.focus(); }
+          return;
+        }
+        // Enter on funcChipLabel → 기능 수정 모달
+        if (e.key === 'Enter' && _postFuncChipSection) {
+          var fc = document.getElementById('funcChipLabel');
+          if (document.activeElement === fc) {
+            _postFuncChipSection = null;
+            e.preventDefault();
+            _funcEditReturnToRadio = true;
+            startEditFunc();
+            return;
+          }
+        }
+        // Enter on meaning chip → meaning 수정 모달
+        if (e.key === 'Enter') {
+          var mc = document.getElementById('colJChip');
+          if (document.activeElement === mc) {
+            e.preventDefault();
+            _meaningEditReturnToNext = true;
+            startEditColJ();
+            return;
+          }
+        }
       });
     })();
+
+    // 기능 모달 Apply 후 → 라디오 라벨 포커스
+    var _funcEditReturnToRadio = false;
+    var _origApplyFuncEdit = applyFuncEdit;
+    applyFuncEdit = function() {
+      _origApplyFuncEdit();
+      if (_funcEditReturnToRadio) {
+        _funcEditReturnToRadio = false;
+        var idx = _sectionOrder.indexOf('functioning');
+        setTimeout(function() {
+          _focusRadioLabel('functioning');
+          if (idx !== -1 && idx + 1 < _sectionOrder.length) {
+            var ns = _sectionOrder[idx + 1];
+            var iaId = 'btnIa' + ns.charAt(0).toUpperCase() + ns.slice(1);
+            _waitingEnterToClose = {section: 'functioning', nextIaId: iaId};
+          }
+        }, 150);
+      }
+    };
+
+    // meaning 모달 Apply(Enter) 후 → Next 버튼 포커스
+    var _meaningEditReturnToNext = false;
+    var _afterNextFocusIa = false;
+    var _origApplyMeaningEdit = applyMeaningEdit;
+    applyMeaningEdit = function() {
+      _origApplyMeaningEdit();
+      if (_meaningEditReturnToNext) {
+        _meaningEditReturnToNext = false;
+        _afterNextFocusIa = true;
+        setTimeout(function() {
+          var nextBtn = document.getElementById('btnNext');
+          if (nextBtn) nextBtn.focus();
+        }, 150);
+      }
+    };
+    // Next 버튼 클릭 후 → 연구의 개요 IA 포커스
+    var _origNavNext = navNext;
+    navNext = function() {
+      var shouldFocusIa = _afterNextFocusIa;
+      _afterNextFocusIa = false;
+      if (!dataLoaded) return;
+      if (dataIndex < allRowsCache.length - 1) {
+        checkUnsavedAndRun(function() {
+          dataIndex++;
+          displayCurrentRow();
+          if (shouldFocusIa) {
+            setTimeout(function() {
+              var iaBtn = document.getElementById('btnIaOverview');
+              if (iaBtn) { iaBtn.disabled = false; iaBtn.focus(); }
+            }, 300);
+          }
+        });
+      } else {
+        showAlertModal('마지막 자료입니다.');
+      }
+    };
 
     function showConfirmSaveLoading() {
       document.getElementById('confirmSaveMsg').style.display = 'none';
@@ -5851,8 +6021,17 @@
       var box = document.createElement('div');
       box.className = 'section-modal-box';
 
-      // Position centered on the textarea
-      var rect = targetEl ? targetEl.getBoundingClientRect() : {left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+      // Position centered on the textarea or form-panel center
+      var rect;
+      if (targetEl && targetEl.getBoundingClientRect) {
+        rect = targetEl.getBoundingClientRect();
+        // 화면 밖이거나 크기 0이면 form-panel 기준으로
+        if (rect.width === 0 && rect.height === 0) rect = null;
+      }
+      if (!rect) {
+        var fp = document.querySelector('.form-panel');
+        rect = fp ? fp.getBoundingClientRect() : {left:0,top:0,width:window.innerWidth,height:window.innerHeight};
+      }
       var centerX = rect.left + rect.width / 2;
       var centerY = rect.top + rect.height / 2;
 
@@ -5887,8 +6066,10 @@
         var boxW = box.offsetWidth;
         var boxH = box.offsetHeight;
         box.style.position = 'fixed';
-        box.style.left = Math.max(10, centerX - boxW/2) + 'px';
-        box.style.top = Math.max(10, centerY - boxH/2) + 'px';
+        var leftPos = Math.max(10, Math.min(centerX - boxW/2, window.innerWidth - boxW - 10));
+        var topPos = Math.max(10, Math.min(centerY - boxH/2, window.innerHeight - boxH - 10));
+        box.style.left = leftPos + 'px';
+        box.style.top = topPos + 'px';
       }, 0);
 
       overlay.addEventListener('click', function(e) {
