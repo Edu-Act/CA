@@ -1756,7 +1756,7 @@
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
           <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
-          <button id="vizTabFunctioning" class="viz-tab" onclick="switchVizTab('functioning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">기능 일람</button>
+          <button id="vizTabFunctioning" class="viz-tab" onclick="switchVizTab('functioning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적"의 기능성</button>
           <button id="vizTabResult" class="viz-tab" onclick="switchVizTab('result')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">연구물별 현황</button>
           <button id="vizTabApaAlpha" class="viz-tab" onclick="switchVizTab('apaalpha')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">목록(APA)</button>
         </div>
@@ -2013,8 +2013,8 @@
 
     // ── AI 모달 표시/닫기/적용 ──
     var aiSectionMap = {
-      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (X열)', field2Label: '연구 개요 AI (Y열)', title: '연구의 개요 (Initial Analysis)', overviewOnly: true, textareaId: 'overviewTextField' },
-      eduword:       { field1Col: 'colN',            field2Col: 'col_result_ai', field1Label: '제시된 교육적 00 (O열)', field2Label: '교육적 00 AI (AB열)', title: '제시된 "교육적 00" (Initial Analysis)', overviewOnly: true, textareaId: 'eduwordTextField' },
+      overview:      { field1Col: 'colJ',            field2Col: 'col_overview_ai', field1Label: '교육의 의미 (X열)', field2Label: '연구 개요 (Y열)', title: '연구의 개요 (Initial Analysis)', overviewOnly: true, textareaId: 'overviewTextField' },
+      eduword:       { field1Col: 'colN',            field2Col: 'col_result_ai', field1Label: '제시된 {cat} (O열)', field2Label: '{cat} (AB열)', title: '제시된 "{cat}" (Initial Analysis)', overviewOnly: true, textareaId: 'eduwordTextField', useCat: true },
       confusing:     { field1Col: 'colT',            field2Col: 'colU',            field1Label: '판정 (Z열)',       field2Label: '판정 사유 (AA열)',    title: '교육적≠교육학적 / 교육적≈교육학적 (Initial Analysis)', radioName: 'confusingRadio', textareaId: 'confusingTextField' },
       institutional: { field1Col: 'col_ca_possibility_ai', field2Col: 'colW', field1Label: "[교육적] 개념 추론 가능성 (AC열)", field2Label: "[교육적]의 개념 (AD열)", title: "[교육적] 개념 有/無 (Initial Analysis)", radioName: 'institutionalRadio', textareaId: 'institutionalTextField' },
       referencing:   { field1Col: 'colX',            field2Col: 'colY',            field1Label: '판정 (AE열)',      field2Label: '판정 사유 (AH열)',    title: '상식 참조 / 학적 지식 참조 (Initial Analysis)', radioName: 'referencingRadio', textareaId: 'referencingTextField', hasExtraCols: true, extraCol1: 'col_ref_ai_cat1', extraCol2: 'col_ref_ai_cat2', extraLabel1: '하위 영역 (AF열)', extraLabel2: '참조 이론 (AG열)' },
@@ -2060,13 +2060,23 @@
       // 해당 섹션 열기
       expandSection(section);
 
-      document.getElementById('aiModalTitle').textContent = map.title;
+      // useCat: category 값으로 {cat} 치환
+      var catVal = '교육적 00';
+      if (map.useCat && typeof allRowsCache !== 'undefined' && allRowsCache && allRowsCache[dataIndex]) {
+        var cv = String(allRowsCache[dataIndex].colG || '').trim();
+        if (cv) catVal = cv;
+      }
+      var titleText = map.title.replace(/\{cat\}/g, catVal);
+      var f1LabelText = map.field1Label.replace(/\{cat\}/g, catVal);
+      var f2LabelText = map.field2Label.replace(/\{cat\}/g, catVal);
+
+      document.getElementById('aiModalTitle').textContent = titleText;
 
       // 필드 라벨 설정
       // overview에서는 field1(교육의 의미) 숨김
       document.getElementById('aiModalField1Row').style.display = map.overviewOnly ? 'none' : '';
-      document.getElementById('aiModalField1Label').textContent = map.field1Label;
-      document.getElementById('aiModalField2Label').textContent = map.field2Label;
+      document.getElementById('aiModalField1Label').textContent = f1LabelText;
+      document.getElementById('aiModalField2Label').textContent = f2LabelText;
 
       // 필드 값 설정
       var field1Val = '-';
@@ -5607,6 +5617,20 @@
           reasonsHtml += '</div>';
         }
 
+        // {Note} - AK~AN열 (메모) 내용이 하나라도 있으면 표시
+        var noteAK = String(d.col_memo_confusing || '').trim();
+        var noteAL = String(d.col_memo_institutional || '').trim();
+        var noteAM = String(d.col_memo_referencing || '').trim();
+        var noteAN = String(d.col_memo_functioning || '').trim();
+        if (noteAK || noteAL || noteAM || noteAN) {
+          reasonsHtml += '<div style="margin-top:8em;"></div>';
+          reasonsHtml += '<div style="font-weight:700; font-size:12px; margin-bottom:1em;">{Note}</div>';
+          if (noteAK) reasonsHtml += '<div style="font-size:11px; margin-bottom:0.6em; white-space:pre-wrap;">' + escapeHtml(noteAK) + '</div>';
+          if (noteAL) reasonsHtml += '<div style="font-size:11px; margin-bottom:0.6em; white-space:pre-wrap;">' + escapeHtml(noteAL) + '</div>';
+          if (noteAM) reasonsHtml += '<div style="font-size:11px; margin-bottom:0.6em; white-space:pre-wrap;">' + escapeHtml(noteAM) + '</div>';
+          if (noteAN) reasonsHtml += '<div style="font-size:11px; margin-bottom:0.6em; white-space:pre-wrap;">' + escapeHtml(noteAN) + '</div>';
+        }
+
         document.getElementById('printReasons').innerHTML = reasonsHtml;
       }
       window.print();
@@ -6464,7 +6488,7 @@
       if(!panelId) return;
       var panel=document.getElementById(panelId);
       if(!panel) return;
-      var tabNames={confusing:'교육(학)적?',refall:'참조 영역',functioning:'기능 일람',
+      var tabNames={confusing:'교육(학)적?',refall:'참조 영역',functioning:'"교육적"의 기능성',
         concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
         result:'연구물별 현황',apaalpha:'목록(APA)'};
       var content=panel.innerHTML;
@@ -8510,8 +8534,8 @@
               closeVizModal();
             }; })(origIdx);
           }
-          // 기능?/교육적00! 더블클릭 → 인라인 편집
-          if (col.key === 'colS' || col.key === 'colJ') {
+          // 기능?/교육적00?/교육적00! 더블클릭 → 인라인 편집
+          if (col.key === 'colS' || col.key === 'colJ' || col.key === 'colG') {
             td.style.cursor = 'pointer';
             td.setAttribute('data-idx', origIdx);
             td.setAttribute('data-col', col.key);
@@ -8580,7 +8604,7 @@
           if (newVal !== oldVal) {
             row[colKey] = newVal;
             // Save to GAS
-            var colIdxMap = { colS: 22, colJ: 24 };
+            var colIdxMap = { colS: 22, colJ: 24, colG: 8 };
             var colIdx = colIdxMap[colKey];
             if (colIdx !== undefined && typeof GAS_URL !== 'undefined') {
               var sheetRow = row.row || (rowIdx + 2);
