@@ -1808,8 +1808,19 @@
       </div>
       <!-- 기능 일람 Tab -->
       <div id="vizPanelFunctioning" style="flex:1; overflow:auto; padding:16px 24px; display:none; flex-direction:column;">
-        <div style="display:flex; align-items:center; gap:12px; padding-bottom:12px; flex-shrink:0;">
-          <span style="font-size:13px; color:#555; font-weight:600;">기능 일람</span>
+        <div style="display:flex; align-items:center; gap:8px; padding-bottom:12px; flex-shrink:0;">
+          <select id="flSearchCol" style="height:30px; padding:0 8px; border:1px solid #ccc; border-radius:4px; font-size:12px; background:#fff; cursor:pointer;">
+            <option value="">전체</option>
+            <option value="colA">No.</option>
+            <option value="colB">학술지</option>
+            <option value="colD">저자</option>
+            <option value="colS">기능?</option>
+            <option value="colG">"교육적 00"?</option>
+            <option value="colJ">"교육적 00"!</option>
+            <option value="colL">혼동 여부</option>
+          </select>
+          <input type="text" id="flSearchInput" placeholder="검색어 입력..." oninput="flSearchFilter()" style="height:30px; padding:0 10px; border:1px solid #ccc; border-radius:4px; font-size:12px; min-width:252px; box-sizing:border-box;" />
+          <button onclick="flClearSearch()" style="height:30px; padding:0 10px; border:1px solid #ccc; border-radius:4px; font-size:12px; cursor:pointer; background:#f5f5f5; color:#555;">초기화</button>
           <span id="funcListFilterLabel" style="font-size:13px; color:#555;"></span>
           <span style="flex:1;"></span>
           <span id="funcListCount" style="font-size:13px; color:#888;"></span>
@@ -1820,12 +1831,12 @@
             <thead>
               <tr style="position:sticky; top:0; background:#f8f9fa; z-index:2;">
                 <th class="fl-th" style="text-align:center; min-width:40px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colA" onclick="sortFuncList('colA')">No. <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="fl-th" style="text-align:left; min-width:60px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colB" onclick="sortFuncList('colB')">학술지 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="fl-th" style="text-align:center; min-width:60px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colB" onclick="sortFuncList('colB')">학술지 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="fl-th" style="text-align:left; min-width:60px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colD" onclick="sortFuncList('colD')">저자 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="fl-th" style="text-align:center; min-width:60px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colL" onclick="sortFuncList('colL')">혼동 여부 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
-                <th class="fl-th" style="text-align:center; min-width:120px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colS" onclick="sortFuncList('colS')">기능? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="fl-th" style="text-align:left; min-width:120px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colS" onclick="sortFuncList('colS')">기능? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="fl-th" style="text-align:center; min-width:100px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colG" onclick="sortFuncList('colG')">"교육적 00"? <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
                 <th class="fl-th" style="text-align:left; min-width:120px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colJ" onclick="sortFuncList('colJ')">"교육적 00"! <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
+                <th class="fl-th" style="text-align:center; min-width:60px; padding:8px 6px; border-bottom:2px solid #ddd; cursor:pointer; white-space:nowrap;" data-col="colL" onclick="sortFuncList('colL')">혼동 여부 <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
               </tr>
             </thead>
             <tbody id="funcListTableBody"></tbody>
@@ -8368,6 +8379,14 @@
       buildFuncListTable();
     }
 
+    function flSearchFilter() { buildFuncListTable(); }
+    function flClearSearch() {
+      document.getElementById('flSearchCol').value = '';
+      document.getElementById('flSearchInput').value = '';
+      _flFilterCol = null; _flFilterVal = null;
+      buildFuncListTable();
+    }
+
     function buildFuncListTable() {
       var tbody = document.getElementById('funcListTableBody');
       tbody.innerHTML = '';
@@ -8376,21 +8395,29 @@
         document.getElementById('funcListCount').textContent = '';
         return;
       }
+      // 검색 입력란에서 필터 값 가져오기
+      var searchColEl = document.getElementById('flSearchCol');
+      var searchInputEl = document.getElementById('flSearchInput');
+      var sCol = searchColEl ? searchColEl.value : '';
+      var sVal = searchInputEl ? searchInputEl.value.trim().toLowerCase() : '';
+      // 외부 필터 (열 헤더 클릭 등)
       var fCol = _flFilterCol, fVal = _flFilterVal;
       var cols = [
         { key: 'colA', label: 'No.', align: 'center', fmt: function(v) { return padThreeDigits(v); } },
-        { key: 'colB', label: '학술지', align: 'left' },
+        { key: 'colB', label: '학술지', align: 'center' },
         { key: 'colD', label: '저자', align: 'left', fmt: function(v, row) { var d = String(row.colD || ''); var e = String(row.colE || ''); return d + (e ? '(' + e + ')' : ''); } },
-        { key: 'colL', label: '혼동 여부', align: 'center' },
-        { key: 'colS', label: '기능?', align: 'center' },
+        { key: 'colS', label: '기능?', align: 'left' },
         { key: 'colG', label: '"교육적 00"?', align: 'right', fmt: function(v) { var t=String(v||'').trim(); return t ? t+'　=' : ''; } },
-        { key: 'colJ', label: '"교육적 00"!', align: 'left' }
+        { key: 'colJ', label: '"교육적 00"!', align: 'left' },
+        { key: 'colL', label: '혼동 여부', align: 'center' }
       ];
+      var searchCols = sCol ? [sCol] : ['colA','colB','colD','colS','colG','colJ','colL'];
       // Filter rows
       var filtered = [];
       for (var i = 0; i < allRowsCache.length; i++) {
         var r = allRowsCache[i];
         if (!r.colL || !String(r.colL).trim()) continue;
+        // 외부 필터
         if (fCol && fVal) {
           var cellVal = String(r[fCol] || '').trim();
           var matched = false;
@@ -8404,6 +8431,16 @@
             matched = (cellVal === fVal);
           }
           if (!matched) continue;
+        }
+        // 검색 필터
+        if (sVal) {
+          var found = false;
+          for (var sc2 = 0; sc2 < searchCols.length; sc2++) {
+            var cv = String(r[searchCols[sc2]] || '').toLowerCase();
+            if (searchCols[sc2] === 'colD') { cv += ' ' + String(r.colE || '').toLowerCase(); }
+            if (cv.indexOf(sVal) !== -1) { found = true; break; }
+          }
+          if (!found) continue;
         }
         filtered.push({ row: r, idx: i });
       }
