@@ -6876,7 +6876,7 @@
 
       // postLayout: allows plot-specific position overrides
       if (config.postLayout) {
-        var plResult = config.postLayout(NP, LA, VW, sp, ly);
+        var plResult = config.postLayout(NP, LA, VW, sp, ly, ED);
         if (plResult && plResult.VW) VW = plResult.VW;
         if (plResult && plResult.VH) VH = plResult.VH;
       }
@@ -7018,61 +7018,54 @@
           // 선택 노드 자체 포함
           connNodes[selLvl][selName] = true;
 
-          // ── 위쪽: 엣지 체인만 추적 (선택 노드로 내려오는 직접 경로) ──
-          for (var lv = selLvl; lv > 0; lv--) {
-            for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-              var e = ED[ei][ek];
-              if (e.toLvl === lv && connNodes[lv][e.to]) connNodes[e.fromLvl][e.from] = true;
-            }
-          }
-
-          // ── 아래쪽: _rows 교집합으로 정확한 하위 경로만 ──
-          // 위쪽 경로의 각 레벨에서 connNodes의 _rows 합집합을 구한 후 순차 교집합
+          // ── pathRows: 선택 노드의 _rows ──
           var pathRows = null;
           if (selRows && Object.keys(selRows).length > 0) {
             pathRows = {};
             for (var rk in selRows) pathRows[rk] = true;
-            for (var lv = selLvl - 1; lv >= 0; lv--) {
-              // 이 레벨의 connNodes에 포함된 노드들의 _rows 합집합
-              var lvlUnion = {};
-              var hasAny = false;
-              for (var nk in connNodes[lv]) {
-                var nr = (LN[lv] && LN[lv][nk] && LN[lv][nk]._rows) || null;
-                if (nr) { for (var rk in nr) lvlUnion[rk] = true; hasAny = true; }
+          }
+
+          // ── connEdges: 연결된 edge를 정확히 기록 ──
+          var connEdges = {};
+
+          // ── 위쪽 추적: selLvl에서 Level 0까지 ──
+          // 각 레벨에서 pathRows와 교집합이 있는 edge만 선택
+          var upRows = pathRows ? (function(){var o={};for(var rk in pathRows)o[rk]=true;return o;})() : null;
+          for (var lv = selLvl; lv > 0; lv--) {
+            var edIdx = lv - 1; // ED[0] = level0→1, ED[1] = level1→2, ...
+            if (!ED[edIdx]) continue;
+            for (var ek in ED[edIdx]) {
+              var e = ED[edIdx][ek];
+              if (e.toLvl !== lv || !connNodes[lv][e.to]) continue;
+              if (upRows && e._rows) {
+                var overlap = false;
+                for (var rk in upRows) { if (e._rows[rk]) { overlap = true; break; } }
+                if (!overlap) continue;
               }
-              if (hasAny) {
-                var newRows = {};
-                for (var rk in pathRows) { if (lvlUnion[rk]) newRows[rk] = true; }
-                pathRows = newRows;
-              }
+              connNodes[e.fromLvl][e.from] = true;
+              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = true;
             }
           }
-          // 아래로 추적: pathRows로 정확한 경로만
-          if (pathRows && Object.keys(pathRows).length > 0) {
-            for (var lv = selLvl; lv < NL - 1; lv++) {
-              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                var e = ED[ei][ek];
-                if (e.fromLvl === lv && connNodes[lv][e.from]) {
-                  var toRows = (LN[e.toLvl] && LN[e.toLvl][e.to] && LN[e.toLvl][e.to]._rows) || null;
-                  if (toRows) {
-                    var hasOverlap = false;
-                    for (var rk in pathRows) { if (toRows[rk]) { hasOverlap = true; break; } }
-                    if (hasOverlap) connNodes[e.toLvl][e.to] = true;
-                  } else {
-                    connNodes[e.toLvl][e.to] = true;
-                  }
-                }
+
+          // ── 아래쪽 추적: selLvl에서 마지막 Level까지 ──
+          var downRows = pathRows ? (function(){var o={};for(var rk in pathRows)o[rk]=true;return o;})() : null;
+          for (var lv = selLvl; lv < NL - 1; lv++) {
+            var edIdx = lv; // ED[lv] = levelLv→lv+1
+            if (!ED[edIdx]) continue;
+            for (var ek in ED[edIdx]) {
+              var e = ED[edIdx][ek];
+              if (e.fromLvl !== lv || !connNodes[lv][e.from]) continue;
+              if (downRows && e._rows) {
+                var overlap = false;
+                for (var rk in downRows) { if (e._rows[rk]) { overlap = true; break; } }
+                if (!overlap) continue;
               }
-            }
-          } else {
-            for (var lv = selLvl; lv < NL - 1; lv++) {
-              for (var ei=0;ei<ED.length;ei++) for (var ek in ED[ei]) {
-                var e = ED[ei][ek];
-                if (e.fromLvl === lv && connNodes[lv][e.from]) connNodes[e.toLvl][e.to] = true;
-              }
+              connNodes[e.toLvl][e.to] = true;
+              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = true;
             }
           }
-          // 연결된 엣지 강조, 비연결 엣지 흐리게
+
+          // ── 엣지 강조 ──
           var paths = svg.querySelectorAll('.nw-edge');
           for (var i=0;i<paths.length;i++){
             var p = paths[i];
@@ -7080,7 +7073,8 @@
             if (!p.dataset.origSw) { p.dataset.origSw = p.getAttribute('stroke-width'); p.dataset.origOp = p.getAttribute('stroke-opacity'); }
             var pFrom = p.dataset.from, pTo = p.dataset.to;
             var pFromLvl = parseInt(p.dataset.fromLvl), pToLvl = parseInt(p.dataset.toLvl);
-            if (connNodes[pFromLvl] && connNodes[pFromLvl][pFrom] && connNodes[pToLvl] && connNodes[pToLvl][pTo]) {
+            var edgeKey = pFrom+'→'+pTo+'_'+pFromLvl+'_'+pToLvl;
+            if (connEdges[edgeKey]) {
               p.setAttribute('stroke-width', '3.5');
               p.setAttribute('stroke-opacity', '1');
             } else {
@@ -7321,22 +7315,61 @@
     function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
     function buildJournalPlot(){buildNetworkPlot({svgId:'journalSvg',emptyId:'journalEmpty',
-      levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'학술지',color:'#F6BD16'},{label:'참조 분과',color:'#9270CA'},{label:'교육적 의미',color:'#FF9845'}],
-      nodeSpacing:70,levelH:180,
+      levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'학술지',color:'#F6BD16'},{label:'참조 분과',color:'#9270CA'},{label:'참조 분야',color:'#FF9845'},{label:'참조 이론',color:'#6DC8EC'}],
+      nodeSpacing:70,levelH:160,
       customSort:function(LA){
-        if(!LA[2]||LA[2].length<=1)return;
-        // 교육철학 계열을 인접시킴 (Level 2 = 학술지)
-        var philGroup=['교육사교육철학','교육철학','교육철학연구'];
-        LA[2].sort(function(a,b){
-          var aP=philGroup.indexOf(a.name)!==-1?1:0;
-          var bP=philGroup.indexOf(b.name)!==-1?1:0;
-          if(aP!==bP) return bP-aP;
-          if(aP&&bP) return philGroup.indexOf(a.name)-philGroup.indexOf(b.name);
-          return b.count-a.count;
-        });
+        // Level 2: 교육철학 계열을 인접시킴
+        if(LA[2]&&LA[2].length>1){
+          var philGroup=['교육사교육철학','교육철학','교육철학연구'];
+          LA[2].sort(function(a,b){
+            var aP=philGroup.indexOf(a.name)!==-1?1:0;
+            var bP=philGroup.indexOf(b.name)!==-1?1:0;
+            if(aP!==bP) return bP-aP;
+            if(aP&&bP) return philGroup.indexOf(a.name)-philGroup.indexOf(b.name);
+            return b.count-a.count;
+          });
+        }
+        // Level 3: 상식을 맨 왼쪽으로, 나머지는 부모 기준(_sortKey)
+        if(LA[3]&&LA[3].length>1){
+          LA[3].sort(function(a,b){
+            if(a.name==='상식') return -1;
+            if(b.name==='상식') return 1;
+            return (a._sortKey||0)-(b._sortKey||0);
+          });
+        }
+      },
+      postLayout:function(NP,LA,VW,sp,ly,ED){
+        // Level 4, 5: 부모의 실제 x 좌표 가중 평균 기준으로 재배치
+        function regroupLevel(childLvl, edIdx){
+          if(!LA[childLvl]||LA[childLvl].length===0||!ED||!ED[edIdx]) return;
+          var parentLvl = childLvl - 1;
+          var childAvgX = {};
+          for(var c=0;c<LA[childLvl].length;c++){
+            var cName=LA[childLvl][c].name;
+            var sumX=0, sumW=0;
+            for(var ek in ED[edIdx]){
+              var e=ED[edIdx][ek];
+              if(e.to===cName && NP[parentLvl] && NP[parentLvl][e.from]){
+                sumX += NP[parentLvl][e.from].x * e.count;
+                sumW += e.count;
+              }
+            }
+            childAvgX[cName] = sumW>0 ? sumX/sumW : VW/2;
+          }
+          LA[childLvl].sort(function(a,b){
+            return childAvgX[a.name] - childAvgX[b.name];
+          });
+          var tw=(LA[childLvl].length-1)*sp;
+          var sx=VW/2-tw/2;
+          for(var c=0;c<LA[childLvl].length;c++){
+            NP[childLvl][LA[childLvl][c].name]={x:sx+c*sp, y:ly(childLvl)};
+          }
+        }
+        regroupLevel(4, 3);
+        regroupLevel(5, 4);
       },
       dataFn:function(rows){
-        var ln=[{},{},{},{},{}], ed=[{},{},{},{}];
+        var ln=[{},{},{},{},{},{}], ed=[{},{},{},{},{}];
         var _jnlPalette=['#E86452','#5AD8A6','#9270CA','#6DC8EC','#FF9845','#F6BD16','#45B7D1','#D4A76A','#E8A87C','#73C0DE','#3BA272','#FC8452','#9A60B4','#EA7CCC','#5470C6','#91CC75','#EE6666','#FAC858','#73C0DE','#3BA272'];
         var _jnlColorMap={}, _jnlIdx=0;
         // 교육철학 계열은 동일 색상
@@ -7367,26 +7400,47 @@
           var k12=l1+'→'+l2;
           if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,_rows:{},edgeColor:l2c};
           ed[1][k12]._rows[i]=1; ed[1][k12].count=Object.keys(ed[1][k12]._rows).length;
-          // Level 3: R열(col_ref_cat1) - split by +
-          var refRaw=String(r.col_ref_cat1||'').trim()||'(미분류)';
-          var refList=refRaw.split('+');
-          var seen3={};
-          for(var ri=0;ri<refList.length;ri++){
-            var l3=refList[ri].trim(); if(!l3)continue;
-            if(seen3[l3])continue; seen3[l3]=true;
+          // Level 3~5: R열, S열, T열을 위치 매칭(position matching)으로 연결
+          var l3Raw=String(r.col_ref_cat1||'').trim()||'(미분류)';
+          var l4Raw=String(r.col_ref_cat2||'').trim()||'(미분류)';
+          var l5Raw=String(r.colQ||'').trim()||'(미분류)';
+          var l3List=l3Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+          var l4List=l4Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+          var l5List=l5Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+          if(l3List.length===0) l3List=['(미분류)'];
+          if(l4List.length===0) l4List=['(미분류)'];
+          if(l5List.length===0) l5List=['(미분류)'];
+          // 위치 매칭: l3List[a] → l4List[a] → l5List[a]
+          var maxLen=Math.max(l3List.length, l4List.length, l5List.length);
+          var seen3L4L5={};
+          for(var pi=0;pi<maxLen;pi++){
+            var l3=l3List[Math.min(pi, l3List.length-1)];
+            var l4=l4List[Math.min(pi, l4List.length-1)];
+            var l5=l5List[Math.min(pi, l5List.length-1)];
+            var tripletKey=l3+'|'+l4+'|'+l5;
+            if(seen3L4L5[tripletKey]) continue;
+            seen3L4L5[tripletKey]=true;
+            // Level 3
             var l3c=jnlColor(l3);
             if(!ln[3][l3]){ln[3][l3]={count:0,_rows:{},meta:{color:l3c}};}
             ln[3][l3]._rows[i]=1; ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
             var k23=l2+'→'+l3;
             if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0,_rows:{},edgeColor:l2c};
             ed[2][k23]._rows[i]=1; ed[2][k23].count=Object.keys(ed[2][k23]._rows).length;
-            // Level 4: AO열(col_meaning_edu)
-            var l4=String(r.col_meaning_edu||'').trim()||'(미분류)';
+            // Level 4
             if(!ln[4][l4]){ln[4][l4]={count:0,_rows:{}};}
             ln[4][l4]._rows[i]=1; ln[4][l4].count=Object.keys(ln[4][l4]._rows).length;
             var k34=l3+'→'+l4;
             if(!ed[3][k34])ed[3][k34]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0,_rows:{},edgeColor:l3c};
             ed[3][k34]._rows[i]=1; ed[3][k34].count=Object.keys(ed[3][k34]._rows).length;
+            // Level 5: 상식 제외, 가르침/배움 제외
+            if(l3!=='상식' && l4!=='가르침/배움'){
+              if(!ln[5][l5]){ln[5][l5]={count:0,_rows:{}};}
+              ln[5][l5]._rows[i]=1; ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
+              var k45=l4+'→'+l5;
+              if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0,_rows:{},edgeColor:l3c};
+              ed[4][k45]._rows[i]=1; ed[4][k45].count=Object.keys(ed[4][k45]._rows).length;
+            }
           }
         }
         return{levelNodes:ln,edges:ed};
