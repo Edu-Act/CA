@@ -1751,8 +1751,7 @@
     <div id="vizModalBox" style="background:#fff; border-radius:14px; width:86%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden; position:relative;">
       <div id="vizModalHeader" style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative; cursor:grab; user-select:none;">
         <div style="display:flex; align-items:center; gap:4px;">
-          <button id="vizTabConfusing" class="viz-tab viz-tab-active" onclick="switchVizTab('confusing')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e67e22; color:#fff;">교육(학)적?</button>
-          <button id="vizTabJournal" class="viz-tab" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">학술지별</button>
+          <button id="vizTabJournal" class="viz-tab viz-tab-active" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">학술지별</button>
           <button id="vizTabRefAll" class="viz-tab" onclick="switchVizTab('refall')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 영역</button>
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
           <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
@@ -1775,8 +1774,8 @@
           <div id="treemapContainer" style="position:relative; min-width:600px; min-height:400px; width:100%; height:100%;"></div>
         </div>
       </div>
-      <!-- 교육(학)적? Tab -->
-      <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:flex; position:relative;">
+      <!-- 교육(학)적? Tab (hidden) -->
+      <div id="vizPanelConfusing" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlConfusing">
           <button class="nw-clear-btn" data-svg="confusingSvg" onclick="clearNwHighlight('confusingSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
           <button onclick="stepVizZoom('confusing',-0.1)">◀</button>
@@ -6475,26 +6474,26 @@
       var filterLabel = document.getElementById('resultFilterLabel');
       if (filterLabel) filterLabel.textContent = '';
 
-      // 빌드 순서 (confusing 첫번째, 나머지 순차)
-      var buildOrder = ['confusing','journal','refall','functioning','concept','catmeaning','treemap','result','apaalpha'];
-      var tabBtnIds = { treemap:'vizTabTreemap', confusing:'vizTabConfusing', journal:'vizTabJournal', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
+      // 빌드 순서 (journal 첫번째, 나머지 순차)
+      var buildOrder = ['journal','refall','functioning','concept','catmeaning','treemap','result','apaalpha'];
+      var tabBtnIds = { treemap:'vizTabTreemap', journal:'vizTabJournal', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
 
-      // confusing 탭 먼저 보여주되 빌드는 지연
-      switchVizTab('confusing', true);
+      // journal 탭 먼저 보여주되 빌드는 지연
+      switchVizTab('journal', true);
 
-      // confusing 제외 모든 탭 버튼 비활성화
+      // journal 제외 모든 탭 버튼 비활성화
       for (var bi = 1; bi < buildOrder.length; bi++) {
         var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
         if (btn) { btn.style.opacity = '0.35'; btn.style.pointerEvents = 'none'; }
       }
 
-      // confusing 패널에 로딩 오버레이 표시
-      var emEl = document.getElementById('confusingEmpty');
+      // journal 패널에 로딩 오버레이 표시
+      var emEl = document.getElementById('journalEmpty');
       if (emEl) { emEl.style.cssText = 'display:flex;align-items:center;justify-content:center;position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;'; emEl.innerHTML = '<div style="text-align:center;"><div style="font-size:15px;color:#888;margin-bottom:12px;">데이터를 불러오는 중...</div><div style="font-size:12px;color:#aaa;" id="vizLoadProgress">Analyzed 자료 수집 중</div></div>'; }
-      var svgEl = document.getElementById('confusingSvg');
+      var svgEl = document.getElementById('journalSvg');
       if (svgEl) svgEl.style.display = 'none';
 
-      // confusing 플롯만 먼저 빌드, 완료 후 나머지 탭 활성화 (각 탭은 클릭 시 개별 빌드)
+      // journal 플롯만 먼저 빌드, 완료 후 나머지 탭 활성화 (각 탭은 클릭 시 개별 빌드)
       setTimeout(function() {
         var prog = document.getElementById('vizLoadProgress');
         var cnt = 0;
@@ -6503,10 +6502,10 @@
         }
         if (prog) prog.textContent = 'Analyzed 자료 ' + cnt + '건 수집 완료';
         setTimeout(function() {
-          if (prog) prog.textContent = '교육(학)적? 플롯 생성 중...';
+          if (prog) prog.textContent = '학술지별 플롯 생성 중...';
           setTimeout(function() {
-            _vizBuilt['confusing'] = true;
-            buildConfusingPlot();
+            _vizBuilt['journal'] = true;
+            buildJournalPlot();
             // 나머지 탭 버튼 모두 활성화
             for (var bi = 1; bi < buildOrder.length; bi++) {
               var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
@@ -6556,7 +6555,7 @@
       }
       w.document.write('@media print{body{padding:0;}}');
       w.document.write('</style></head><body>');
-      var plotTabs=['confusing','journal','refall','concept','catmeaning','treemap'];
+      var plotTabs=['journal','refall','concept','catmeaning','treemap'];
       var isPlot=plotTabs.indexOf(tab)!==-1;
       var titleHtml='<div style="text-align:center;margin:8px 0;font-size:13px;font-weight:700;color:#555;">'+escapeHtml(tabNames[tab]||tab)+'</div>';
       if(isPlot){
@@ -6642,10 +6641,10 @@
     })();
     var _vizLoadingTab = null;
     function switchVizTab(tab, skipBuild) {
-      var tabs = ['treemap', 'confusing', 'journal', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
-      var tabColors = { treemap: '#2196F3', confusing: '#e67e22', journal: '#3498db', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
-      var panelIds = { treemap: 'vizPanelTreemap', confusing: 'vizPanelConfusing', journal: 'vizPanelJournal', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
-      var tabBtnIds = { treemap: 'vizTabTreemap', confusing: 'vizTabConfusing', journal: 'vizTabJournal', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
+      var tabs = ['treemap', 'journal', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
+      var tabColors = { treemap: '#2196F3', journal: '#3498db', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
+      var panelIds = { treemap: 'vizPanelTreemap', journal: 'vizPanelJournal', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
+      var tabBtnIds = { treemap: 'vizTabTreemap', journal: 'vizTabJournal', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var panel = document.getElementById(panelIds[t]);
@@ -6680,7 +6679,7 @@
         }, 100);
       }
       // Track current SVG
-      var svgMap = { confusing:'confusingSvg', journal:'journalSvg', refall:'refallSvg', concept:'conceptSvg', catmeaning:'catmeaningSvg' };
+      var svgMap = { journal:'journalSvg', refall:'refallSvg', concept:'conceptSvg', catmeaning:'catmeaningSvg' };
       _currentVizSvgId = svgMap[tab] || '';
       _currentVizTab = tab;
       // Show zoom controls for plot/treemap tabs, hide for table/list tabs
@@ -6960,12 +6959,13 @@
           // 이중 원 제거
           var rings = svg.querySelectorAll('.nw-sel-ring');
           for (var i=0;i<rings.length;i++) rings[i].parentNode.removeChild(rings[i]);
-          // 카운트, %, opacity 복원
+          // 카운트, %, opacity, fontWeight 복원
           var allNGs = svg.querySelectorAll('.nw-node');
           for (var ni=0;ni<allNGs.length;ni++) {
             allNGs[ni].style.opacity = '1';
             var txts = allNGs[ni].querySelectorAll('text');
             for (var ti=0;ti<txts.length;ti++) {
+              txts[ti].style.fontWeight = '';
               if (txts[ti].dataset.origCount) { txts[ti].textContent = txts[ti].dataset.origCount; delete txts[ti].dataset.origCount; }
               if (txts[ti].dataset.origPct) { txts[ti].textContent = txts[ti].dataset.origPct; delete txts[ti].dataset.origPct; }
             }
@@ -7096,6 +7096,8 @@
             var nName = ng.dataset.name;
             var isConn = connNodes[nLvl] && connNodes[nLvl][nName];
             ng.style.opacity = isConn ? '1' : '0.2';
+            var txts = ng.querySelectorAll('text');
+            for (var ti=0;ti<txts.length;ti++) txts[ti].style.fontWeight = isConn ? '700' : '';
           }
           // 이전 이중 원 제거
           var oldRings = svg.querySelectorAll('.nw-sel-ring');
@@ -7280,8 +7282,10 @@
         hr.setAttribute('width',sp-10);hr.setAttribute('height',r*2+40);
         hr.setAttribute('fill','transparent');hr.setAttribute('cursor','pointer');
         hr.setAttribute('data-name',nd.name);hr.setAttribute('data-count',nd.count);
-        hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
-        hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
+        if(config.svgId!=='journalSvg'){
+          hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
+          hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
+        }
         ng.appendChild(hr);
       }
 
@@ -7317,22 +7321,22 @@
     function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
     function buildJournalPlot(){buildNetworkPlot({svgId:'journalSvg',emptyId:'journalEmpty',
-      levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'학술지',color:'#E86452'},{label:'참조 분과',color:'#9270CA'},{label:'교육적 의미',color:'#FF9845'}],
-      nodeSpacing:70,levelH:200,
+      levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'},{label:'학술지',color:'#F6BD16'},{label:'참조 분과',color:'#9270CA'},{label:'교육적 의미',color:'#FF9845'}],
+      nodeSpacing:70,levelH:180,
       customSort:function(LA){
-        if(!LA[1]||LA[1].length<=1)return;
-        // 교육철학 계열을 인접시킴
+        if(!LA[2]||LA[2].length<=1)return;
+        // 교육철학 계열을 인접시킴 (Level 2 = 학술지)
         var philGroup=['교육사교육철학','교육철학','교육철학연구'];
-        LA[1].sort(function(a,b){
+        LA[2].sort(function(a,b){
           var aP=philGroup.indexOf(a.name)!==-1?1:0;
           var bP=philGroup.indexOf(b.name)!==-1?1:0;
-          if(aP!==bP) return bP-aP; // 교육철학 계열을 앞쪽에
+          if(aP!==bP) return bP-aP;
           if(aP&&bP) return philGroup.indexOf(a.name)-philGroup.indexOf(b.name);
-          return b.count-a.count; // 나머지는 건수 내림차순
+          return b.count-a.count;
         });
       },
       dataFn:function(rows){
-        var ln=[{},{},{},{}], ed=[{},{},{}];
+        var ln=[{},{},{},{},{}], ed=[{},{},{},{}];
         var _jnlPalette=['#E86452','#5AD8A6','#9270CA','#6DC8EC','#FF9845','#F6BD16','#45B7D1','#D4A76A','#E8A87C','#73C0DE','#3BA272','#FC8452','#9A60B4','#EA7CCC','#5470C6','#91CC75','#EE6666','#FAC858','#73C0DE','#3BA272'];
         var _jnlColorMap={}, _jnlIdx=0;
         // 교육철학 계열은 동일 색상
@@ -7343,38 +7347,46 @@
           if(!_jnlColorMap[name]){_jnlIdx++; _jnlColorMap[name]=_jnlPalette[_jnlIdx%_jnlPalette.length];}
           return _jnlColorMap[name];
         }
-        ln[0]['[교육적]?']={count:rows.length,_rows:[]};
-        for(var i=0;i<rows.length;i++) ln[0]['[교육적]?']._rows.push(i);
+        ln[0]['[교육적]?']={count:rows.length,_rows:{}};
+        for(var i=0;i<rows.length;i++) ln[0]['[교육적]?']._rows[i]=1;
         for(var i=0;i<rows.length;i++){
           var r=rows[i];
-          // Level 1: B열(학술지)
-          var l1=String(r.colB||'').trim()||'(미분류)';
-          var l1c=jnlColor(l1);
-          if(!ln[1][l1]){ln[1][l1]={count:0,_rows:[],meta:{color:l1c}};}
-          ln[1][l1].count++; ln[1][l1]._rows.push(i);
+          // Level 1: M열(colL, 혼동 여부)
+          var rawL=String(r.colL||'').trim();
+          var l1=(rawL==='교육≠교육학'||rawL==='교육적≠교육학적')?'교육적':(rawL==='교육=교육학'||rawL==='교육≈교육학'||rawL==='교육적≈교육학적')?'교육(학)적':rawL||'(미분류)';
+          if(!ln[1][l1]){ln[1][l1]={count:0,_rows:{}};}
+          ln[1][l1]._rows[i]=1; ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
           var k01='0→'+l1;
-          if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,_rows:[],edgeColor:l1c};
-          ed[0][k01].count++; ed[0][k01]._rows.push(i);
-          // Level 2: R열(col_ref_cat1) - split by +
+          if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,_rows:{}};
+          ed[0][k01]._rows[i]=1; ed[0][k01].count=Object.keys(ed[0][k01]._rows).length;
+          // Level 2: B열(학술지)
+          var l2=String(r.colB||'').trim()||'(미분류)';
+          var l2c=jnlColor(l2);
+          if(!ln[2][l2]){ln[2][l2]={count:0,_rows:{},meta:{color:l2c}};}
+          ln[2][l2]._rows[i]=1; ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
+          var k12=l1+'→'+l2;
+          if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,_rows:{},edgeColor:l2c};
+          ed[1][k12]._rows[i]=1; ed[1][k12].count=Object.keys(ed[1][k12]._rows).length;
+          // Level 3: R열(col_ref_cat1) - split by +
           var refRaw=String(r.col_ref_cat1||'').trim()||'(미분류)';
           var refList=refRaw.split('+');
-          var seen2={};
+          var seen3={};
           for(var ri=0;ri<refList.length;ri++){
-            var l2=refList[ri].trim(); if(!l2)continue;
-            if(seen2[l2])continue; seen2[l2]=true;
-            var l2c=jnlColor(l2);
-            if(!ln[2][l2]){ln[2][l2]={count:0,_rows:[],meta:{color:l2c}};}
-            ln[2][l2].count++; ln[2][l2]._rows.push(i);
-            var k12=l1+'→'+l2;
-            if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,_rows:[],edgeColor:l1c};
-            ed[1][k12].count++; ed[1][k12]._rows.push(i);
-            // Level 3: AO열(col_meaning_edu)
-            var l3=String(r.col_meaning_edu||'').trim()||'(미분류)';
-            if(!ln[3][l3]){ln[3][l3]={count:0,_rows:[]};}
-            if(ln[3][l3]._rows.indexOf(i)===-1){ln[3][l3].count++; ln[3][l3]._rows.push(i);}
+            var l3=refList[ri].trim(); if(!l3)continue;
+            if(seen3[l3])continue; seen3[l3]=true;
+            var l3c=jnlColor(l3);
+            if(!ln[3][l3]){ln[3][l3]={count:0,_rows:{},meta:{color:l3c}};}
+            ln[3][l3]._rows[i]=1; ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
             var k23=l2+'→'+l3;
-            if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0,_rows:[],edgeColor:l2c};
-            if(ed[2][k23]._rows.indexOf(i)===-1){ed[2][k23].count++; ed[2][k23]._rows.push(i);}
+            if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0,_rows:{},edgeColor:l2c};
+            ed[2][k23]._rows[i]=1; ed[2][k23].count=Object.keys(ed[2][k23]._rows).length;
+            // Level 4: AO열(col_meaning_edu)
+            var l4=String(r.col_meaning_edu||'').trim()||'(미분류)';
+            if(!ln[4][l4]){ln[4][l4]={count:0,_rows:{}};}
+            ln[4][l4]._rows[i]=1; ln[4][l4].count=Object.keys(ln[4][l4]._rows).length;
+            var k34=l3+'→'+l4;
+            if(!ed[3][k34])ed[3][k34]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0,_rows:{},edgeColor:l3c};
+            ed[3][k34]._rows[i]=1; ed[3][k34].count=Object.keys(ed[3][k34]._rows).length;
           }
         }
         return{levelNodes:ln,edges:ed};
@@ -8805,7 +8817,7 @@
       vizZoom(tab, delta);
     }
     function updateVizZoomLabel(tab) {
-      var nameMap={confusing:'Confusing',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
+      var nameMap={journal:'Journal',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
       var label=document.getElementById('zoomLabel'+nameMap[tab]);
       if(label&&vizZoomState[tab]) label.textContent=vizZoomState[tab].scale.toFixed(1)+'×';
     }
@@ -8841,8 +8853,8 @@
     }
     // Pan by drag
     (function() {
-      var panels = ['Confusing', 'Journal', 'RefAll', 'Functioning', 'Concept', 'CatMeaning'];
-      var tabKeys = ['confusing', 'journal', 'refall', 'functioning', 'concept', 'catmeaning'];
+      var panels = ['Journal', 'RefAll', 'Functioning', 'Concept', 'CatMeaning'];
+      var tabKeys = ['journal', 'refall', 'functioning', 'concept', 'catmeaning'];
       for (var pi = 0; pi < panels.length; pi++) {
         (function(panelName, tabKey) {
           var container = document.getElementById('vizPanContainer' + panelName);
