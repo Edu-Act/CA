@@ -1751,8 +1751,7 @@
     <div id="vizModalBox" style="background:#fff; border-radius:14px; width:86%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden; position:relative;">
       <div id="vizModalHeader" style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative; cursor:grab; user-select:none;">
         <div style="display:flex; align-items:center; gap:4px;">
-          <button id="vizTabJournal" class="viz-tab viz-tab-active" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">학술지별</button>
-          <button id="vizTabRefAll" class="viz-tab" onclick="switchVizTab('refall')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 영역</button>
+          <button id="vizTabJournal" class="viz-tab viz-tab-active" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">학술지별 분석</button>
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
           <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
@@ -6475,7 +6474,7 @@
       if (filterLabel) filterLabel.textContent = '';
 
       // 빌드 순서 (journal 첫번째, 나머지 순차)
-      var buildOrder = ['journal','refall','functioning','concept','catmeaning','treemap','result','apaalpha'];
+      var buildOrder = ['journal','functioning','concept','catmeaning','treemap','result','apaalpha'];
       var tabBtnIds = { treemap:'vizTabTreemap', journal:'vizTabJournal', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
 
       // journal 탭 먼저 보여주되 빌드는 지연
@@ -6523,7 +6522,7 @@
       if(!panelId) return;
       var panel=document.getElementById(panelId);
       if(!panel) return;
-      var tabNames={confusing:'교육(학)적?',journal:'학술지별',refall:'참조 영역',functioning:'"교육적"의 기능성',
+      var tabNames={confusing:'교육(학)적?',journal:'학술지별 분석',refall:'참조 영역',functioning:'"교육적"의 기능성',
         concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
         result:'연구물별 현황',apaalpha:'목록(APA)'};
       var content=panel.innerHTML;
@@ -6555,7 +6554,7 @@
       }
       w.document.write('@media print{body{padding:0;}}');
       w.document.write('</style></head><body>');
-      var plotTabs=['journal','refall','concept','catmeaning','treemap'];
+      var plotTabs=['journal','concept','catmeaning','treemap'];
       var isPlot=plotTabs.indexOf(tab)!==-1;
       var titleHtml='<div style="text-align:center;margin:8px 0;font-size:13px;font-weight:700;color:#555;">'+escapeHtml(tabNames[tab]||tab)+'</div>';
       if(isPlot){
@@ -6641,7 +6640,7 @@
     })();
     var _vizLoadingTab = null;
     function switchVizTab(tab, skipBuild) {
-      var tabs = ['treemap', 'journal', 'refall', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
+      var tabs = ['treemap', 'journal', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
       var tabColors = { treemap: '#2196F3', journal: '#3498db', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
       var panelIds = { treemap: 'vizPanelTreemap', journal: 'vizPanelJournal', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
       var tabBtnIds = { treemap: 'vizTabTreemap', journal: 'vizTabJournal', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
@@ -6966,6 +6965,7 @@
             var txts = allNGs[ni].querySelectorAll('text');
             for (var ti=0;ti<txts.length;ti++) {
               txts[ti].style.fontWeight = '';
+              if (txts[ti].dataset.origFill) { txts[ti].setAttribute('fill', txts[ti].dataset.origFill); delete txts[ti].dataset.origFill; }
               if (txts[ti].dataset.origCount) { txts[ti].textContent = txts[ti].dataset.origCount; delete txts[ti].dataset.origCount; }
               if (txts[ti].dataset.origPct) { txts[ti].textContent = txts[ti].dataset.origPct; delete txts[ti].dataset.origPct; }
             }
@@ -7043,7 +7043,11 @@
                 if (!overlap) continue;
               }
               connNodes[e.fromLvl][e.from] = true;
-              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = true;
+              // pathRows와 edge._rows 교집합 count 저장
+              var eCnt = 0;
+              if (upRows && e._rows) { for (var rk in upRows) { if (e._rows[rk]) eCnt++; } }
+              else { eCnt = e.count; }
+              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = eCnt;
             }
           }
 
@@ -7061,9 +7065,16 @@
                 if (!overlap) continue;
               }
               connNodes[e.toLvl][e.to] = true;
-              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = true;
+              var eCnt2 = 0;
+              if (downRows && e._rows) { for (var rk in downRows) { if (e._rows[rk]) eCnt2++; } }
+              else { eCnt2 = e.count; }
+              connEdges[e.from+'→'+e.to+'_'+e.fromLvl+'_'+e.toLvl] = eCnt2;
             }
           }
+
+          // connEdges의 최대 count 계산 (선 굵기 비례 기준)
+          var maxEdgeCnt = 1;
+          for (var ek in connEdges) { if (connEdges[ek] > maxEdgeCnt) maxEdgeCnt = connEdges[ek]; }
 
           // ── 엣지 강조 ──
           var paths = svg.querySelectorAll('.nw-edge');
@@ -7074,8 +7085,11 @@
             var pFrom = p.dataset.from, pTo = p.dataset.to;
             var pFromLvl = parseInt(p.dataset.fromLvl), pToLvl = parseInt(p.dataset.toLvl);
             var edgeKey = pFrom+'→'+pTo+'_'+pFromLvl+'_'+pToLvl;
-            if (connEdges[edgeKey]) {
-              p.setAttribute('stroke-width', '3.5');
+            if (connEdges[edgeKey] !== undefined) {
+              // 선 굵기: count에 비례 (1.5 ~ 8)
+              var ec = connEdges[edgeKey];
+              var sw = Math.max(1.5, Math.min(8, 1.5 + (ec / maxEdgeCnt) * 6.5));
+              p.setAttribute('stroke-width', sw.toFixed(1));
               p.setAttribute('stroke-opacity', '1');
             } else {
               p.setAttribute('stroke-width', p.dataset.origSw);
@@ -7165,12 +7179,23 @@
                 }
               }
               // % 텍스트 업데이트
+              // 선택 노드의 교집합 카운트 (상위 노드 대비 비율 계산용)
+              var selCnt = 0;
+              for (var rk2 in selNodeRows) selCnt++;
               for (var ti=0;ti<txts.length;ti++) {
                 var t = txts[ti];
                 if (t.getAttribute('fill') === '#999' && t.textContent.indexOf('%') !== -1) {
                   if (!t.dataset.origPct) t.dataset.origPct = t.textContent;
+                  if (!t.dataset.origFill) t.dataset.origFill = t.getAttribute('fill');
+                  t.setAttribute('fill', '#333');
                   var pct = _totalCount > 0 ? (cnt / _totalCount * 100).toFixed(2) : '0.00';
-                  t.textContent = pct + '%';
+                  // 하위 노드: 상위 노드 대비 비율도 표시
+                  if (nLvl > selLvl && selCnt > 0) {
+                    var relPct = (cnt / selCnt * 100).toFixed(2);
+                    t.textContent = pct + '%(' + relPct + '%)';
+                  } else {
+                    t.textContent = pct + '%';
+                  }
                   break;
                 }
               }
@@ -7365,6 +7390,29 @@
             NP[childLvl][LA[childLvl][c].name]={x:sx+c*sp, y:ly(childLvl)};
           }
         }
+        // Level 3: 상식 맨 왼쪽, 나머지는 부모 x 기준
+        if(LA[3]&&LA[3].length>1&&ED&&ED[2]){
+          var l3AvgX={};
+          for(var c=0;c<LA[3].length;c++){
+            var cName=LA[3][c].name;
+            if(cName==='상식'){l3AvgX[cName]=-999999; continue;}
+            var sumX=0, sumW=0;
+            for(var ek in ED[2]){
+              var e=ED[2][ek];
+              if(e.to===cName && NP[2] && NP[2][e.from]){
+                sumX += NP[2][e.from].x * e.count;
+                sumW += e.count;
+              }
+            }
+            l3AvgX[cName] = sumW>0 ? sumX/sumW : VW/2;
+          }
+          LA[3].sort(function(a,b){ return l3AvgX[a.name] - l3AvgX[b.name]; });
+          var tw3=(LA[3].length-1)*sp;
+          var sx3=VW/2-tw3/2;
+          for(var c=0;c<LA[3].length;c++){
+            NP[3][LA[3][c].name]={x:sx3+c*sp, y:ly(3)};
+          }
+        }
         regroupLevel(4, 3);
         regroupLevel(5, 4);
       },
@@ -7386,7 +7434,7 @@
           var r=rows[i];
           // Level 1: M열(colL, 혼동 여부)
           var rawL=String(r.colL||'').trim();
-          var l1=(rawL==='교육≠교육학'||rawL==='교육적≠교육학적')?'교육적':(rawL==='교육=교육학'||rawL==='교육≈교육학'||rawL==='교육적≈교육학적')?'교육(학)적':rawL||'(미분류)';
+          var l1=(rawL==='교육≠교육학'||rawL==='교육적≠교육학적')?'≠교육학적':(rawL==='교육=교육학'||rawL==='교육≈교육학'||rawL==='교육적≈교육학적')?'≈교육학적':rawL||'(미분류)';
           if(!ln[1][l1]){ln[1][l1]={count:0,_rows:{}};}
           ln[1][l1]._rows[i]=1; ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
           var k01='0→'+l1;
