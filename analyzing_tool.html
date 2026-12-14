@@ -7618,7 +7618,7 @@
           }
         }
         // Level 4, 5: 부모의 실제 x 좌표 가중 평균 기준으로 재배치
-        function regroupLevel(childLvl, edIdx){
+        function regroupLevel(childLvl, edIdx, customSp){
           if(!LA[childLvl]||LA[childLvl].length===0||!ED||!ED[edIdx]) return;
           var parentLvl = childLvl - 1;
           var childAvgX = {};
@@ -7635,12 +7635,21 @@
             childAvgX[cName] = sumW>0 ? sumX/sumW : VW/2;
           }
           LA[childLvl].sort(function(a,b){
-            return childAvgX[a.name] - childAvgX[b.name];
+            var diff = childAvgX[a.name] - childAvgX[b.name];
+            if(Math.abs(diff)>0.01) return diff;
+            // 같은 부모: {상식화} 포함된 항목은 원본 바로 오른쪽
+            var aBase=a.name.replace(/\{.*\}/,''), bBase=b.name.replace(/\{.*\}/,'');
+            if(aBase===bBase){
+              var aHas=a.name.indexOf('{')!==-1?1:0, bHas=b.name.indexOf('{')!==-1?1:0;
+              return aHas-bHas;
+            }
+            return a.name.localeCompare(b.name,'ko');
           });
-          var tw=(LA[childLvl].length-1)*sp;
+          var useSp=customSp||sp;
+          var tw=(LA[childLvl].length-1)*useSp;
           var sx=VW/2-tw/2;
           for(var c=0;c<LA[childLvl].length;c++){
-            NP[childLvl][LA[childLvl][c].name]={x:sx+c*sp, y:ly(childLvl)};
+            NP[childLvl][LA[childLvl][c].name]={x:sx+c*useSp, y:ly(childLvl)};
           }
         }
         // Level 3: 상식 맨 왼쪽, 나머지는 부모 x 기준
@@ -7778,13 +7787,30 @@
           var l3Raw=String(r.col_ref_cat1||'').trim()||'(미분류)';
           var l4Raw=String(r.col_ref_cat2||'').trim()||'(미분류)';
           var l5Raw=String(r.colQ||'').trim()||'(미분류)';
-          var l3List=l3Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
-          var l4List=l4Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
-          var l5List=l5Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+          var l3List=l3Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
+          var l4List=l4Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
+          // Level 5: 교육구조론(장상호)만 [] 단위 특수 파싱
+          var l5List;
+          if(l5Raw.indexOf('교육구조론(장상호)')!==-1 && l5Raw.indexOf('[')!==-1){
+            var l5Brackets=l5Raw.match(/\[([^\]]*)\]/g);
+            if(l5Brackets && l5Brackets.length>1){
+              var l5Parts=l5Brackets.map(function(s){return s.replace(/[\[\]]/g,'').trim();});
+              var hasCommon=false;
+              for(var bi=1;bi<l5Parts.length;bi++){
+                if(l5Parts[bi]==='가르침+배움'||l5Parts[bi]==='가르침'||l5Parts[bi]==='배움') hasCommon=true;
+              }
+              l5List=hasCommon ? [l5Parts[0]+'{상식화}'] : [l5Parts[0]];
+            } else {
+              l5List=[l5Raw.replace(/[\[\]]/g,'').trim()];
+            }
+          } else {
+            l5List=l5Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
+          }
           if(l3List.length===0) l3List=['(미분류)'];
           if(l4List.length===0) l4List=['(미분류)'];
           if(l5List.length===0) l5List=['(미분류)'];
           // 위치 매칭: l3List[a] → l4List[a] → l5List[a]
+          // L5가 특수 파싱(교육구조론)으로 축소된 경우, L5는 마지막 위치의 L4에만 연결
           var maxLen=Math.max(l3List.length, l4List.length, l5List.length);
           var seen3L4L5={};
           for(var pi=0;pi<maxLen;pi++){
@@ -7808,12 +7834,16 @@
             if(!ed[3][k34])ed[3][k34]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0,_rows:{},edgeColor:l3c};
             ed[3][k34]._rows[i]=1; ed[3][k34].count=Object.keys(ed[3][k34]._rows).length;
             // Level 5: 상식 제외, 가르침/배움 제외
+            // 교육구조론/교육소재론 계열은 교육본위론에만 연결
             if(l3!=='상식' && l4!=='가르침/배움'){
-              if(!ln[5][l5]){ln[5][l5]={count:0,_rows:{}};}
-              ln[5][l5]._rows[i]=1; ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
-              var k45=l4+'→'+l5;
-              if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0,_rows:{},edgeColor:l3c};
-              ed[4][k45]._rows[i]=1; ed[4][k45].count=Object.keys(ed[4][k45]._rows).length;
+              var _isEduTheory = (l5.indexOf('교육구조론')!==-1 || l5.indexOf('교육소재론')!==-1);
+              if(!_isEduTheory || l4==='교육본위론'){
+                if(!ln[5][l5]){ln[5][l5]={count:0,_rows:{}};}
+                ln[5][l5]._rows[i]=1; ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
+                var k45=l4+'→'+l5;
+                if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0,_rows:{},edgeColor:l3c};
+                ed[4][k45]._rows[i]=1; ed[4][k45].count=Object.keys(ed[4][k45]._rows).length;
+              }
             }
           }
         }
@@ -9002,7 +9032,7 @@
             for (var p = 0; p < parts.length; p++) { if (parts[p].trim() === fVal) { matched = true; break; } }
           } else if (plusSplitCols.indexOf(fCol) !== -1) {
             var parts = cellVal.split('+');
-            for (var p = 0; p < parts.length; p++) { if (parts[p].trim() === fVal) { matched = true; break; } }
+            for (var p = 0; p < parts.length; p++) { if (parts[p].trim().replace(/[\[\]]/g,'') === fVal) { matched = true; break; } }
           } else {
             matched = (cellVal === fVal);
           }
@@ -9375,7 +9405,7 @@
       _vizFitted[tab] = false;
       vizFitToView(tab);
     }
-    var _vizInitScales = { journal: { scale: 2.0, panY: 50 } };
+    var _vizInitScales = {};
     function _applyInitScale(tab) {
       if (_vizInitScales[tab]) {
         var is = _vizInitScales[tab];
