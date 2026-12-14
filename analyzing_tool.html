@@ -1751,7 +1751,8 @@
     <div id="vizModalBox" style="background:#fff; border-radius:14px; width:86%; max-width:1690px; height:calc(100vh - 60px); display:flex; flex-direction:column; box-shadow:0 8px 32px rgba(0,0,0,0.25); overflow:hidden; position:relative;">
       <div id="vizModalHeader" style="display:flex; align-items:center; justify-content:center; padding:12px 20px; border-bottom:1px solid #e0e0e0; background:#f8f9fa; border-radius:14px 14px 0 0; position:relative; cursor:grab; user-select:none;">
         <div style="display:flex; align-items:center; gap:4px;">
-          <button id="vizTabJournal" class="viz-tab viz-tab-active" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#3498db; color:#fff;">학술지별 분석</button>
+          <button id="vizTabEduWord" class="viz-tab viz-tab-active" onclick="switchVizTab('eduword')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e67e22; color:#fff;">"교육적 00"</button>
+          <button id="vizTabJournal" class="viz-tab" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 체계</button>
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
           <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
@@ -1789,7 +1790,23 @@
           </div>
         </div>
       </div>
-      <!-- 학회별 Tab -->
+      <!-- "교육적 00" Tab -->
+      <div id="vizPanelEduWord" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
+        <div class="viz-zoom-controls" id="zoomCtrlEduWord">
+          <button class="nw-clear-btn" data-svg="eduwordSvg" onclick="clearNwHighlight('eduwordSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
+          <button onclick="stepVizZoom('eduword',-0.1)">◀</button>
+          <span class="zoom-label" id="zoomLabelEduWord">1.0×</span>
+          <button onclick="stepVizZoom('eduword',0.1)">▶</button>
+          <button onclick="printVizTab('eduword')" style="margin-left:8px; border-radius:4px; padding:4px 10px;" title="인쇄">🖨️</button>
+        </div>
+        <div class="viz-pan-container" id="vizPanContainerEduWord" style="flex:1; overflow:hidden; cursor:grab;">
+          <div class="viz-transform-wrapper" id="vizWrapEduWord" style="transform-origin:0 0; display:inline-block;">
+            <div id="eduwordEmpty" style="color:#999; font-size:15px; padding:40px; text-align:center;">데이터를 불러오는 중...</div>
+            <svg id="eduwordSvg" style="display:none;"></svg>
+          </div>
+        </div>
+      </div>
+      <!-- 참조 체계 Tab -->
       <div id="vizPanelJournal" style="flex:1; overflow:auto; padding:0; display:none; position:relative;">
         <div class="viz-zoom-controls" id="zoomCtrlJournal">
           <button class="nw-clear-btn" data-svg="journalSvg" onclick="clearNwHighlight('journalSvg')" style="display:none; margin-right:6px; font-size:12px; color:#e74c3c; border-color:#e74c3c; padding:4px 10px;" title="선택 취소">선택 취소</button>
@@ -6462,37 +6479,37 @@
 
     // ── Sankey Flow Diagram ──
     // ── Unified Viz Modal ──
-    var _vizBuilt = { treemap: false, confusing: false, journal: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
+    var _vizBuilt = { treemap: false, confusing: false, eduword: false, journal: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
     function openVizModal(tab) {
       var overlay = document.getElementById('vizModalOverlay');
       overlay.style.display = 'flex';
       var box = document.getElementById('vizModalBox');
       if (box) { box.style.left = ''; box.style.top = ''; box.style.margin = 'auto'; }
-      _vizBuilt = { treemap: false, confusing: false, journal: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
+      _vizBuilt = { treemap: false, confusing: false, eduword: false, journal: false, refall: false, functioning: false, concept: false, catmeaning: false, result: false, apaalpha: false };
       _rtFilterCol = null; _rtFilterVal = null;
       var filterLabel = document.getElementById('resultFilterLabel');
       if (filterLabel) filterLabel.textContent = '';
 
       // 빌드 순서 (journal 첫번째, 나머지 순차)
-      var buildOrder = ['journal','functioning','concept','catmeaning','treemap','result','apaalpha'];
-      var tabBtnIds = { treemap:'vizTabTreemap', journal:'vizTabJournal', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
+      var buildOrder = ['eduword','journal','functioning','concept','catmeaning','treemap','result','apaalpha'];
+      var tabBtnIds = { treemap:'vizTabTreemap', eduword:'vizTabEduWord', journal:'vizTabJournal', refall:'vizTabRefAll', functioning:'vizTabFunctioning', concept:'vizTabConcept', catmeaning:'vizTabCatMeaning', result:'vizTabResult', apano:'vizTabApaNo', apaalpha:'vizTabApaAlpha' };
 
-      // journal 탭 먼저 보여주되 빌드는 지연
-      switchVizTab('journal', true);
+      // eduword 탭 먼저 보여주되 빌드는 지연
+      switchVizTab('eduword', true);
 
-      // journal 제외 모든 탭 버튼 비활성화
+      // eduword 제외 모든 탭 버튼 비활성화
       for (var bi = 1; bi < buildOrder.length; bi++) {
         var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
         if (btn) { btn.style.opacity = '0.35'; btn.style.pointerEvents = 'none'; }
       }
 
-      // journal 패널에 로딩 오버레이 표시
-      var emEl = document.getElementById('journalEmpty');
+      // eduword 패널에 로딩 오버레이 표시
+      var emEl = document.getElementById('eduwordEmpty');
       if (emEl) { emEl.style.cssText = 'display:flex;align-items:center;justify-content:center;position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;'; emEl.innerHTML = '<div style="text-align:center;"><div style="font-size:15px;color:#888;margin-bottom:12px;">데이터를 불러오는 중...</div><div style="font-size:12px;color:#aaa;" id="vizLoadProgress">Analyzed 자료 수집 중</div></div>'; }
-      var svgEl = document.getElementById('journalSvg');
+      var svgEl = document.getElementById('eduwordSvg');
       if (svgEl) svgEl.style.display = 'none';
 
-      // journal 플롯만 먼저 빌드, 완료 후 나머지 탭 활성화 (각 탭은 클릭 시 개별 빌드)
+      // eduword 플롯만 먼저 빌드, 완료 후 나머지 탭 활성화
       setTimeout(function() {
         var prog = document.getElementById('vizLoadProgress');
         var cnt = 0;
@@ -6501,10 +6518,10 @@
         }
         if (prog) prog.textContent = 'Analyzed 자료 ' + cnt + '건 수집 완료';
         setTimeout(function() {
-          if (prog) prog.textContent = '학술지별 플롯 생성 중...';
+          if (prog) prog.textContent = '"교육적 00" 플롯 생성 중...';
           setTimeout(function() {
-            _vizBuilt['journal'] = true;
-            buildJournalPlot();
+            _vizBuilt['eduword'] = true;
+            buildEduWordPlot();
             // 나머지 탭 버튼 모두 활성화
             for (var bi = 1; bi < buildOrder.length; bi++) {
               var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
@@ -6515,14 +6532,14 @@
       }, 200);
     }
     function printVizTab(tab) {
-      var panelIds={confusing:'vizPanelConfusing',journal:'vizPanelJournal',refall:'vizPanelRefAll',functioning:'vizPanelFunctioning',
+      var panelIds={confusing:'vizPanelConfusing',eduword:'vizPanelEduWord',journal:'vizPanelJournal',refall:'vizPanelRefAll',functioning:'vizPanelFunctioning',
         concept:'vizPanelConcept',catmeaning:'vizPanelCatMeaning',treemap:'vizPanelTreemap',
         result:'vizPanelResult',apaalpha:'vizPanelApaAlpha'};
       var panelId=panelIds[tab];
       if(!panelId) return;
       var panel=document.getElementById(panelId);
       if(!panel) return;
-      var tabNames={confusing:'교육(학)적?',journal:'학술지별 분석',refall:'참조 영역',functioning:'"교육적"의 기능성',
+      var tabNames={confusing:'교육(학)적?',eduword:'"교육적 00"',journal:'참조 체계',refall:'참조 영역',functioning:'"교육적"의 기능성',
         concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
         result:'연구물별 현황',apaalpha:'목록(APA)'};
       var content=panel.innerHTML;
@@ -6554,7 +6571,7 @@
       }
       w.document.write('@media print{body{padding:0;}}');
       w.document.write('</style></head><body>');
-      var plotTabs=['journal','concept','catmeaning','treemap'];
+      var plotTabs=['eduword','journal','concept','catmeaning','treemap'];
       var isPlot=plotTabs.indexOf(tab)!==-1;
       var titleHtml='<div style="text-align:center;margin:8px 0;font-size:13px;font-weight:700;color:#555;">'+escapeHtml(tabNames[tab]||tab)+'</div>';
       if(isPlot){
@@ -6613,6 +6630,11 @@
     }
     function closeVizModal() {
       document.getElementById('vizModalOverlay').style.display = 'none';
+      // 모든 플롯 초기화
+      for (var k in _vizBuilt) _vizBuilt[k] = false;
+      for (var k in _vizFitted) _vizFitted[k] = false;
+      _eduWordExpanded1 = false;
+      _eduWordExpanded2 = false;
     }
     // Drag modal by header
     (function(){
@@ -6640,10 +6662,10 @@
     })();
     var _vizLoadingTab = null;
     function switchVizTab(tab, skipBuild) {
-      var tabs = ['treemap', 'journal', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
-      var tabColors = { treemap: '#2196F3', journal: '#3498db', refall: '#43A047', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
-      var panelIds = { treemap: 'vizPanelTreemap', journal: 'vizPanelJournal', refall: 'vizPanelRefAll', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
-      var tabBtnIds = { treemap: 'vizTabTreemap', journal: 'vizTabJournal', refall: 'vizTabRefAll', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
+      var tabs = ['treemap', 'eduword', 'journal', 'functioning', 'concept', 'catmeaning', 'result', 'apaalpha'];
+      var tabColors = { treemap: '#2196F3', eduword: '#e67e22', journal: '#3498db', functioning: '#009688', concept: '#9c27b0', catmeaning: '#795548', result: '#2ecc71', apano: '#607D8B', apaalpha: '#607D8B' };
+      var panelIds = { treemap: 'vizPanelTreemap', eduword: 'vizPanelEduWord', journal: 'vizPanelJournal', functioning: 'vizPanelFunctioning', concept: 'vizPanelConcept', catmeaning: 'vizPanelCatMeaning', result: 'vizPanelResult', apano: 'vizPanelApaNo', apaalpha: 'vizPanelApaAlpha' };
+      var tabBtnIds = { treemap: 'vizTabTreemap', eduword: 'vizTabEduWord', journal: 'vizTabJournal', functioning: 'vizTabFunctioning', concept: 'vizTabConcept', catmeaning: 'vizTabCatMeaning', result: 'vizTabResult', apano: 'vizTabApaNo', apaalpha: 'vizTabApaAlpha' };
       for (var i = 0; i < tabs.length; i++) {
         var t = tabs[i];
         var panel = document.getElementById(panelIds[t]);
@@ -6667,6 +6689,7 @@
         setTimeout(function() {
           if (tab === 'treemap') buildTreemapPlot();
           else if (tab === 'confusing') buildConfusingPlot();
+          else if (tab === 'eduword') buildEduWordPlot();
           else if (tab === 'journal') buildJournalPlot();
           else if (tab === 'refall') buildRefAllPlot();
           else if (tab === 'functioning') buildFuncListTable();
@@ -6675,10 +6698,18 @@
           else if (tab === 'result') buildResultTable();
           else if (tab === 'apaalpha') buildApaAlphaList();
           if (buildPanel) buildPanel.style.visibility = '';
+          // 초기 배율 적용
+          if (_vizInitScales[tab]) {
+            var is = _vizInitScales[tab];
+            vizZoomState[tab] = { scale: is.scale||1, panX: is.panX||0, panY: is.panY||0 };
+            vizApplyTransform(tab);
+            updateVizZoomLabel(tab);
+            _vizFitted[tab] = true;
+          }
         }, 100);
       }
       // Track current SVG
-      var svgMap = { journal:'journalSvg', refall:'refallSvg', concept:'conceptSvg', catmeaning:'catmeaningSvg' };
+      var svgMap = { eduword:'eduwordSvg', journal:'journalSvg', refall:'refallSvg', concept:'conceptSvg', catmeaning:'catmeaningSvg' };
       _currentVizSvgId = svgMap[tab] || '';
       _currentVizTab = tab;
       // Show zoom controls for plot/treemap tabs, hide for table/list tabs
@@ -6743,7 +6774,7 @@
             for (var p = 0; p < parts.length; p++) { var pt = parts[p].trim(); if (pt) vals[pt] = true; }
           } else if (plusSplitCols.indexOf(col) !== -1) {
             var parts = v.split('+');
-            for (var p = 0; p < parts.length; p++) { var pt = parts[p].trim(); if (pt) vals[pt] = true; }
+            for (var p = 0; p < parts.length; p++) { var pt = parts[p].trim().replace(/[\[\]]/g,''); if (pt) vals[pt] = true; }
           } else {
             vals[v] = true;
           }
@@ -6813,7 +6844,7 @@
       for (var li = 0; li < NL; li++) {
         var a=[], ks=Object.keys(LN[li]);
         ks.sort(function(x,y){ return LN[li][y].count - LN[li][x].count; });
-        for (var k=0;k<ks.length;k++) a.push({name:ks[k],count:LN[li][ks[k]].count,meta:LN[li][ks[k]].meta||{}});
+        for (var k=0;k<ks.length;k++){var nd=LN[li][ks[k]];var item={name:ks[k],count:nd.count,meta:nd.meta||{}};if(nd._etcGroup!==undefined)item._etcGroup=nd._etcGroup;a.push(item);}
         LA.push(a);
       }
 
@@ -6858,9 +6889,10 @@
       var sp = config.nodeSpacing || 140;
       var lh = config.levelH || 100;
       var maxN=0;
-      for (var li=0;li<NL;li++) if(LA[li].length>maxN) maxN=LA[li].length;
+      var maxLvlForWidth = (config.maxLevelForWidth !== undefined) ? config.maxLevelForWidth : NL;
+      for (var li=0;li<NL;li++) if(li<maxLvlForWidth && LA[li].length>maxN) maxN=LA[li].length;
       var VW = Math.max(400, 80+(maxN-1)*sp+80); // viewBox width
-      var VH = 70 + (NL-1)*lh + 70; // viewBox height
+      var VH = config.fixedVH ? config.fixedVH : (70 + (NL-1)*lh + 70); // viewBox height
       function ly(l){ return 70 + l*lh; }
 
       // Position nodes centered in viewBox
@@ -6978,11 +7010,16 @@
         if (!window._nwClearFns) window._nwClearFns = {};
         window._nwClearFns[svgId] = clearHighlight;
 
-        // 선택된 노드 클릭 → 선택 해제
+        // 선택된 노드 클릭 → 선택 해제 (eduwordSvg의 '기타'는 별도 처리)
         svg.addEventListener('click', function(evt){
           if (_curSelLvl === null) return;
           var tgtNode = evt.target.closest('.nw-node');
           if (!tgtNode) return;
+          // eduwordSvg의 기타 노드 및 Level 1 노드는 별도 처리이므로 무시
+          if (config.svgId === 'eduwordSvg') {
+            var ewNm = tgtNode.dataset.name, ewLvl = parseInt(tgtNode.dataset.lvl);
+            if (ewNm === '기타(n=1)' || ewNm === '기타(n=2)' || ewLvl === 1) return;
+          }
           var clickLvl = parseInt(tgtNode.dataset.lvl);
           var clickName = tgtNode.dataset.name;
           if (clickLvl === _curSelLvl && clickName === _curSelName) {
@@ -7301,7 +7338,11 @@
         hr.setAttribute('width',sp-10);hr.setAttribute('height',r*2+40);
         hr.setAttribute('fill','transparent');hr.setAttribute('cursor','pointer');
         hr.setAttribute('data-name',nd.name);hr.setAttribute('data-count',nd.count);
-        if(config.svgId!=='journalSvg'){
+        if(config.svgId!=='journalSvg' && config.svgId!=='eduwordSvg'){
+          hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
+          hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
+        } else if(nd.name==='교육철학연구'){
+          hr.setAttribute('data-name','교육사교육철학+교육철학+교육철학연구');
           hr.addEventListener('mousemove',function(ev){showConfusingTooltip(ev,this.getAttribute('data-name'),this.getAttribute('data-count'));});
           hr.addEventListener('mouseleave',function(){hideConfusingTooltip();});
         }
@@ -7328,6 +7369,8 @@
         }
       }
       if(panel) panel.appendChild(legendDiv);
+      // afterDraw 콜백
+      if (config.afterDraw) config.afterDraw(svgEl, NP, LA, NL, VW);
     }
 
     function toggleVizLegend(svgId){
@@ -7336,6 +7379,207 @@
       if(el.style.display==='none'){el.style.display='block';if(btn)btn.textContent='범례 숨기기';}
       else{el.style.display='none';if(btn)btn.textContent='범례 보기';}
     }
+
+    var _eduWordExpanded1 = false; // 기타(n=1) 펼침
+    var _eduWordExpanded2 = false; // 기타(n=2) 펼침
+    function buildEduWordPlot(){
+      var show1 = _eduWordExpanded1, show2 = _eduWordExpanded2;
+      var hasDetail = show1 || show2;
+      var levelsArr = hasDetail
+        ? [{label:'"교육적 00"',color:'#e67e22'},{label:'학술지',color:'#3498db'},{label:'category',color:'#9270CA'},{label:'기타 세부',color:'#aaa'}]
+        : [{label:'"교육적 00"',color:'#e67e22'},{label:'학술지',color:'#3498db'},{label:'category',color:'#9270CA'}];
+      buildNetworkPlot({svgId:'eduwordSvg',emptyId:'eduwordEmpty',
+      levels:levelsArr,
+      nodeSpacing:120,levelH:200,
+      maxLevelForWidth: 3,
+      fixedVH: 70 + 3*200 + 70,
+      customSort:function(LA){
+        if(LA[1]&&LA[1].length>1) LA[1].sort(function(a,b){ return b.count-a.count; });
+        if(LA[2]&&LA[2].length>1){
+          LA[2].sort(function(a,b){
+            // 기타(n=2) 맨 오른쪽 직전, 기타(n=1) 맨 오른쪽
+            var etcOrder={'기타(n=2)':998,'기타(n=1)':999};
+            var aO=etcOrder[a.name]||0, bO=etcOrder[b.name]||0;
+            if(aO!==bO) return aO-bO;
+            return b.count-a.count;
+          });
+        }
+        if(hasDetail && LA[3] && LA[3].length>1) LA[3].sort(function(a,b){ return b.count-a.count; });
+      },
+      postLayout:function(NP,LA,VW,sp,ly){
+        if(LA[2]&&LA[2].length>1){
+          var sp2=60;
+          var tw2=(LA[2].length-1)*sp2;
+          var sx2=VW/2-tw2/2;
+          for(var c=0;c<LA[2].length;c++){
+            NP[2][LA[2][c].name]={x:sx2+c*sp2, y:ly(2)};
+          }
+        }
+        // Level 3 (기타 세부): 해당 기타 노드 아래에 배치
+        if(hasDetail && LA[3] && LA[3].length>0){
+          // 기타(n=1) 세부와 기타(n=2) 세부를 각각의 부모 아래에 배치
+          var etc1X = (NP[2] && NP[2]['기타(n=1)']) ? NP[2]['기타(n=1)'].x : VW/2;
+          var etc2X = (NP[2] && NP[2]['기타(n=2)']) ? NP[2]['기타(n=2)'].x : VW/2;
+          // 기타(n=1) 세부 항목과 기타(n=2) 세부 항목 분리
+          var items1=[], items2=[];
+          for(var c=0;c<LA[3].length;c++){
+            if(LA[3][c]._etcGroup===1) items1.push(LA[3][c]);
+            else if(LA[3][c]._etcGroup===2) items2.push(LA[3][c]);
+          }
+          var sp3=65;
+          if(items2.length>0){
+            var tw=((items2.length)-1)*sp3;
+            var sx=etc2X-tw/2;
+            for(var c=0;c<items2.length;c++){
+              NP[3][items2[c].name]={x:sx+c*sp3, y:ly(3)};
+            }
+          }
+          if(items1.length>0){
+            var tw=((items1.length)-1)*sp3;
+            var sx=etc1X-tw/2;
+            for(var c=0;c<items1.length;c++){
+              NP[3][items1[c].name]={x:sx+c*sp3, y:ly(3)};
+            }
+          }
+        }
+      },
+      dataFn:function(rows){
+        var NL = hasDetail ? 4 : 3;
+        var ln=[], ed=[];
+        for(var li=0;li<NL;li++) ln.push({});
+        for(var li=0;li<NL-1;li++) ed.push({});
+        var palette=['#3498db','#E86452','#5AD8A6','#9270CA','#6DC8EC','#FF9845','#F6BD16','#45B7D1','#D4A76A','#E8A87C','#73C0DE','#3BA272','#FC8452','#9A60B4','#EA7CCC','#5470C6','#91CC75'];
+        var colorMap={}, colorIdx=0;
+        var philMerge=['교육사교육철학','교육철학','교육철학연구'];
+        var philColor='#E86452';
+        colorMap['교육철학연구']=philColor;
+        function getColor(name){ if(!colorMap[name]){colorMap[name]=palette[colorIdx%palette.length]; colorIdx++;} return colorMap[name]; }
+        var catCount={};
+        for(var i=0;i<rows.length;i++){
+          var cat=String(rows[i].colG||'').trim()||'(미분류)';
+          catCount[cat]=(catCount[cat]||0)+1;
+        }
+        ln[0]['"교육적 00"']={count:rows.length,_rows:{}};
+        for(var i=0;i<rows.length;i++) ln[0]['"교육적 00"']._rows[i]=1;
+        for(var i=0;i<rows.length;i++){
+          var r=rows[i];
+          var rawJ=String(r.colB||'').trim()||'(미분류)';
+          var l1=(philMerge.indexOf(rawJ)!==-1)?'교육철학연구':rawJ;
+          var l1c=getColor(l1);
+          if(!ln[1][l1]){ln[1][l1]={count:0,_rows:{},meta:{color:l1c}};}
+          ln[1][l1]._rows[i]=1; ln[1][l1].count=Object.keys(ln[1][l1]._rows).length;
+          var k01='0→'+l1;
+          if(!ed[0][k01])ed[0][k01]={from:'"교육적 00"',to:l1,fromLvl:0,toLvl:1,count:0,_rows:{},edgeColor:l1c};
+          ed[0][k01]._rows[i]=1; ed[0][k01].count=Object.keys(ed[0][k01]._rows).length;
+          // Level 2: count<=1 → 기타(n=1), count==2 → 기타(n=2)
+          var rawCat=String(r.colG||'').trim()||'(미분류)';
+          var cc=catCount[rawCat]||0;
+          var isEtc1=(cc<=1), isEtc2=(cc===2);
+          var l2=isEtc1?'기타(n=1)':isEtc2?'기타(n=2)':rawCat;
+          if(!ln[2][l2]){ln[2][l2]={count:0,_rows:{}};}
+          ln[2][l2]._rows[i]=1; ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
+          var k12=l1+'→'+l2;
+          if(!ed[1][k12])ed[1][k12]={from:l1,to:l2,fromLvl:1,toLvl:2,count:0,_rows:{},edgeColor:l1c};
+          ed[1][k12]._rows[i]=1; ed[1][k12].count=Object.keys(ed[1][k12]._rows).length;
+          // Level 3: 기타 세부
+          if(hasDetail){
+            if(isEtc1 && show1){
+              var l3=rawCat;
+              if(!ln[3][l3]){ln[3][l3]={count:0,_rows:{},_etcGroup:1};}
+              ln[3][l3]._rows[i]=1; ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
+              var k23='기타(n=1)→'+l3;
+              if(!ed[2][k23])ed[2][k23]={from:'기타(n=1)',to:l3,fromLvl:2,toLvl:3,count:0,_rows:{},edgeColor:'#aaa'};
+              ed[2][k23]._rows[i]=1; ed[2][k23].count=Object.keys(ed[2][k23]._rows).length;
+            }
+            if(isEtc2 && show2){
+              var l3=rawCat;
+              if(!ln[3][l3]){ln[3][l3]={count:0,_rows:{},_etcGroup:2};}
+              ln[3][l3]._rows[i]=1; ln[3][l3].count=Object.keys(ln[3][l3]._rows).length;
+              var k23='기타(n=2)→'+l3;
+              if(!ed[2][k23])ed[2][k23]={from:'기타(n=2)',to:l3,fromLvl:2,toLvl:3,count:0,_rows:{},edgeColor:'#bbb'};
+              ed[2][k23]._rows[i]=1; ed[2][k23].count=Object.keys(ed[2][k23]._rows).length;
+            }
+          }
+        }
+        return{levelNodes:ln,edges:ed};
+      }
+    });
+    }
+    // 기타 클릭(확장)/더블클릭(하이라이트) 분리 — 한 번만 등록
+    var _ewClickTimer = null;
+    (function(){
+      document.addEventListener('click', function(ev) {
+        var svg = document.getElementById('eduwordSvg');
+        if (!svg || !svg.contains(ev.target)) return;
+        var tgt = ev.target.closest('.nw-node');
+        if (!tgt) return;
+        var nm = tgt.dataset.name;
+        if (nm !== '기타(n=1)' && nm !== '기타(n=2)') return;
+        // 더블클릭 대기: 300ms 이내 두 번째 클릭이면 타이머 취소 (더블클릭 하이라이트 허용)
+        if (_ewClickTimer) { clearTimeout(_ewClickTimer); _ewClickTimer = null; return; }
+        var clickedName = nm;
+        _ewClickTimer = setTimeout(function() {
+          _ewClickTimer = null;
+          if (clickedName === '기타(n=1)') {
+            _eduWordExpanded1 = !_eduWordExpanded1;
+            if (_eduWordExpanded1) _eduWordExpanded2 = false;
+          } else if (clickedName === '기타(n=2)') {
+            _eduWordExpanded2 = !_eduWordExpanded2;
+            if (_eduWordExpanded2) _eduWordExpanded1 = false;
+          }
+          _vizBuilt['eduword'] = false;
+          buildEduWordPlot();
+          vizApplyTransform('eduword');
+          updateVizZoomLabel('eduword');
+        }, 300);
+      }, true);
+      // Level 1 노드 클릭 시 하위 연결 숨기기/보이기
+      document.addEventListener('click', function(ev) {
+        var svg = document.getElementById('eduwordSvg');
+        if (!svg || !svg.contains(ev.target)) return;
+        var tgt = ev.target.closest('.nw-node');
+        if (!tgt) return;
+        var nm = tgt.dataset.name;
+        var lvl = parseInt(tgt.dataset.lvl);
+        if (lvl !== 1) return;
+        // 기타 노드는 별도 처리
+        if (nm === '기타(n=1)' || nm === '기타(n=2)') return;
+        // 토글: 하위 노드/엣지 숨기기
+        var isHidden = tgt.getAttribute('data-collapsed') === '1';
+        tgt.setAttribute('data-collapsed', isHidden ? '0' : '1');
+        // Level 1→2 edge 토글
+        var edges = svg.querySelectorAll('.nw-edge');
+        for (var i = 0; i < edges.length; i++) {
+          var e = edges[i];
+          if (e.dataset.hitArea) continue;
+          if (parseInt(e.dataset.fromLvl) === 1 && e.dataset.from === nm) {
+            e.style.display = isHidden ? '' : 'none';
+          }
+        }
+        // hitArea도 토글
+        for (var i = 0; i < edges.length; i++) {
+          var e = edges[i];
+          if (!e.dataset.hitArea) continue;
+          if (parseInt(e.dataset.fromLvl) === 1 && e.dataset.from === nm) {
+            e.style.display = isHidden ? '' : 'none';
+          }
+        }
+        // Level 2 노드: 보이는 Level 1→2 edge가 0개인 경우 숨김
+        var l2Nodes = svg.querySelectorAll('.nw-node[data-lvl="2"]');
+        for (var ni = 0; ni < l2Nodes.length; ni++) {
+          var l2Name = l2Nodes[ni].dataset.name;
+          var visibleEdgeCount = 0;
+          for (var ei = 0; ei < edges.length; ei++) {
+            var e = edges[ei];
+            if (e.dataset.hitArea) continue;
+            if (parseInt(e.dataset.fromLvl) === 1 && parseInt(e.dataset.toLvl) === 2 && e.dataset.to === l2Name) {
+              if (e.style.display !== 'none') visibleEdgeCount++;
+            }
+          }
+          l2Nodes[ni].style.display = visibleEdgeCount > 0 ? '' : 'none';
+        }
+      });
+    })();
 
     function buildConfusingPlot(){buildNetworkPlot({svgId:'confusingSvg',emptyId:'confusingEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'혼동 여부',color:'#E86452'}],nodeSpacing:220,levelH:130,dataFn:function(rows){var ln=[{},{}],ed=[{}];ln[0]['[교육적]?']={count:rows.length};for(var i=0;i<rows.length;i++){var raw=String(rows[i].colL||'').trim();var v=(raw==='교육≠교육학'||raw==='교육적≠교육학적')?'교육적':(raw==='교육=교육학'||raw==='교육≈교육학'||raw==='교육적≈교육학적')?'교육(학)적':raw;if(!ln[1][v])ln[1][v]={count:0};ln[1][v].count++;var k='0→'+v;if(!ed[0][k])ed[0][k]={from:'[교육적]?',to:v,fromLvl:0,toLvl:1,count:0};ed[0][k].count++;}return{levelNodes:ln,edges:ed};}});}
 
@@ -7364,6 +7608,15 @@
         }
       },
       postLayout:function(NP,LA,VW,sp,ly,ED){
+        // Level 1: 항목 간 간격 210% (sp*2.1)
+        if(LA[1]&&LA[1].length>1){
+          var sp1=sp*2.1;
+          var tw1=(LA[1].length-1)*sp1;
+          var sx1=VW/2-tw1/2;
+          for(var c=0;c<LA[1].length;c++){
+            NP[1][LA[1][c].name]={x:sx1+c*sp1, y:ly(1)};
+          }
+        }
         // Level 4, 5: 부모의 실제 x 좌표 가중 평균 기준으로 재배치
         function regroupLevel(childLvl, edIdx){
           if(!LA[childLvl]||LA[childLvl].length===0||!ED||!ED[edIdx]) return;
@@ -7406,15 +7659,80 @@
             }
             l3AvgX[cName] = sumW>0 ? sumX/sumW : VW/2;
           }
-          LA[3].sort(function(a,b){ return l3AvgX[a.name] - l3AvgX[b.name]; });
-          var tw3=(LA[3].length-1)*sp;
+          LA[3].sort(function(a,b){
+            // 상식 맨 왼쪽, 나머지는 count 내림차순
+            if(a.name==='상식') return -1;
+            if(b.name==='상식') return 1;
+            return b.count - a.count;
+          });
+          var sp3=150;
+          var tw3=(LA[3].length-1)*sp3;
           var sx3=VW/2-tw3/2;
           for(var c=0;c<LA[3].length;c++){
-            NP[3][LA[3][c].name]={x:sx3+c*sp, y:ly(3)};
+            NP[3][LA[3][c].name]={x:sx3+c*sp3, y:ly(3)};
           }
         }
         regroupLevel(4, 3);
         regroupLevel(5, 4);
+      },
+      afterDraw:function(svgEl, NP, LA, NL, VW){
+        // Level 1 노드: 왼쪽 절반은 text-anchor:end(오른쪽 정렬→노드 왼쪽), 오른쪽 절반은 text-anchor:start(노드 오른쪽)
+        if(!LA[1]) return;
+        var centerX = VW / 2;
+        var l1Nodes = svgEl.querySelectorAll('.nw-node[data-lvl="1"]');
+        for(var ni=0; ni<l1Nodes.length; ni++){
+          var nd = l1Nodes[ni];
+          var ndName = nd.dataset.name;
+          var pos = NP[1] && NP[1][ndName];
+          if(!pos) continue;
+          var isLeft = pos.x < centerX;
+          // 원(circle) 반지름 구하기
+          var circle = nd.querySelector('circle');
+          var r = circle ? parseFloat(circle.getAttribute('r')) : 8;
+          var txts = nd.querySelectorAll('text');
+          var labelText = null; // 이름 텍스트 참조 저장
+          for(var ti=0; ti<txts.length; ti++){
+            var t = txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue;
+            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(!isPct){
+              // 이름 텍스트: 노드 옆에 배치
+              if(isLeft){
+                t.setAttribute('text-anchor','end');
+                t.setAttribute('x', pos.x - r - 4);
+              } else {
+                t.setAttribute('text-anchor','start');
+                t.setAttribute('x', pos.x + r + 4);
+              }
+              t.setAttribute('y', pos.y + 4);
+              labelText = t;
+            }
+          }
+          // % 텍스트: 이름 텍스트 너비의 가운데 아래에
+          for(var ti=0; ti<txts.length; ti++){
+            var t = txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue;
+            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(isPct && labelText){
+              var bbox = labelText.getBBox();
+              var labelCenterX = bbox.x + bbox.width / 2;
+              t.setAttribute('text-anchor','middle');
+              t.setAttribute('x', labelCenterX);
+              t.setAttribute('y', pos.y + 16);
+            }
+          }
+        }
+        // 초기 상태: Level 4,5 노드 및 Level 3→4, 4→5 엣지 숨기기
+        var allNodes = svgEl.querySelectorAll('.nw-node');
+        for(var ni=0;ni<allNodes.length;ni++){
+          var lvl=parseInt(allNodes[ni].dataset.lvl);
+          if(lvl>=4) allNodes[ni].style.display='none';
+        }
+        var allEdges = svgEl.querySelectorAll('.nw-edge');
+        for(var ei=0;ei<allEdges.length;ei++){
+          var fromLvl=parseInt(allEdges[ei].dataset.fromLvl);
+          if(fromLvl>=3) allEdges[ei].style.display='none';
+        }
       },
       dataFn:function(rows){
         var ln=[{},{},{},{},{},{}], ed=[{},{},{},{},{}];
@@ -7424,6 +7742,13 @@
         var _philGroup=['교육사교육철학','교육철학','교육철학연구'];
         var _philColor='#E86452';
         for(var pg=0;pg<_philGroup.length;pg++) _jnlColorMap[_philGroup[pg]]=_philColor;
+        // Level 3 주요 노드 색상 명시 지정
+        _jnlColorMap['상식']='#FF9845';    // 주황
+        _jnlColorMap['철학']='#5470C6';    // 남색
+        _jnlColorMap['교육학']='#5AD8A6';  // 초록
+        _jnlColorMap['심리학']='#EA7CCC';  // 분홍
+        _jnlColorMap['사회학']='#F6BD16';  // 노랑
+        _jnlColorMap['학교학']='#45B7D1';  // 하늘
         function jnlColor(name){
           if(!_jnlColorMap[name]){_jnlIdx++; _jnlColorMap[name]=_jnlPalette[_jnlIdx%_jnlPalette.length];}
           return _jnlColorMap[name];
@@ -7440,8 +7765,9 @@
           var k01='0→'+l1;
           if(!ed[0][k01])ed[0][k01]={from:'[교육적]?',to:l1,fromLvl:0,toLvl:1,count:0,_rows:{}};
           ed[0][k01]._rows[i]=1; ed[0][k01].count=Object.keys(ed[0][k01]._rows).length;
-          // Level 2: B열(학술지)
-          var l2=String(r.colB||'').trim()||'(미분류)';
+          // Level 2: B열(학술지) — 교육철학 계열은 '교육철학연구'로 통합
+          var rawJ2=String(r.colB||'').trim()||'(미분류)';
+          var l2=(_philGroup.indexOf(rawJ2)!==-1)?'교육철학연구':rawJ2;
           var l2c=jnlColor(l2);
           if(!ln[2][l2]){ln[2][l2]={count:0,_rows:{},meta:{color:l2c}};}
           ln[2][l2]._rows[i]=1; ln[2][l2].count=Object.keys(ln[2][l2]._rows).length;
@@ -7494,6 +7820,126 @@
         return{levelNodes:ln,edges:ed};
       }
     });}
+
+    // Level 0/3 클릭 → 하위 항목 토글 (참조 체계)
+    (function(){
+      document.addEventListener('click', function(ev){
+        var svg = document.getElementById('journalSvg');
+        if(!svg || !svg.contains(ev.target)) return;
+        var tgt = ev.target.closest('.nw-node');
+        if(!tgt) return;
+        var lvl = parseInt(tgt.dataset.lvl);
+        // Level 0 클릭: Level 4,5 노드/엣지 토글
+        if(lvl === 0){
+          var allNodes = svg.querySelectorAll('.nw-node');
+          // 현재 상태 확인: Level 4 노드 중 하나라도 보이면 → 숨김, 아니면 → 표시
+          var anyVisible = false;
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)>=4 && allNodes[ni].style.display!=='none'){
+              anyVisible=true; break;
+            }
+          }
+          var newDisp = anyVisible ? 'none' : '';
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)>=4) allNodes[ni].style.display=newDisp;
+          }
+          var allEdges = svg.querySelectorAll('.nw-edge');
+          for(var ei=0;ei<allEdges.length;ei++){
+            if(parseInt(allEdges[ei].dataset.fromLvl)>=3) allEdges[ei].style.display=newDisp;
+          }
+          return;
+        }
+        if(lvl !== 3) return;
+        var clickedName = tgt.dataset.name;
+        // 해당 Level 3 노드에서 나가는 엣지와 연결된 하위 노드 토글
+        var edges = svg.querySelectorAll('.nw-edge');
+        // 직접 연결된 Level 4 노드 이름 수집
+        var connL4 = {};
+        for(var i=0;i<edges.length;i++){
+          var e=edges[i];
+          if(e.dataset.hitArea) continue;
+          if(parseInt(e.dataset.fromLvl)===3 && e.dataset.from===clickedName){
+            connL4[e.dataset.to]=1;
+          }
+        }
+        // 현재 표시 상태 확인 (첫 번째 연결 엣지 기준)
+        var curVisible = false;
+        for(var i=0;i<edges.length;i++){
+          var e=edges[i];
+          if(parseInt(e.dataset.fromLvl)===3 && e.dataset.from===clickedName && !e.dataset.hitArea){
+            curVisible = (e.style.display !== 'none');
+            break;
+          }
+        }
+        var newDisp = curVisible ? 'none' : '';
+        // Level 3→4 엣지 토글
+        for(var i=0;i<edges.length;i++){
+          var e=edges[i];
+          if(parseInt(e.dataset.fromLvl)===3 && e.dataset.from===clickedName){
+            e.style.display = newDisp;
+          }
+        }
+        // Level 4 노드 토글
+        var allNodes = svg.querySelectorAll('.nw-node');
+        for(var ni=0;ni<allNodes.length;ni++){
+          var nd=allNodes[ni];
+          if(parseInt(nd.dataset.lvl)===4 && connL4[nd.dataset.name]){
+            nd.style.display = newDisp;
+            // 숨길 때 Level 4→5 엣지와 Level 5 노드도 숨김
+            if(newDisp==='none'){
+              for(var i=0;i<edges.length;i++){
+                var e=edges[i];
+                if(parseInt(e.dataset.fromLvl)===4 && e.dataset.from===nd.dataset.name){
+                  e.style.display='none';
+                }
+              }
+            }
+          }
+        }
+        // Level 4→5 엣지와 Level 5 노드: 보이는 Level 4에서 연결된 것만 표시
+        if(newDisp===''){
+          // 연결된 Level 4→5 엣지 표시
+          for(var l4Name in connL4){
+            var connL5={};
+            for(var i=0;i<edges.length;i++){
+              var e=edges[i];
+              if(parseInt(e.dataset.fromLvl)===4 && e.dataset.from===l4Name){
+                e.style.display='';
+                connL5[e.dataset.to]=1;
+              }
+            }
+            // 연결된 Level 5 노드 표시
+            for(var ni=0;ni<allNodes.length;ni++){
+              if(parseInt(allNodes[ni].dataset.lvl)===5 && connL5[allNodes[ni].dataset.name]){
+                allNodes[ni].style.display='';
+              }
+            }
+          }
+        } else {
+          // 숨길 때: 다른 보이는 Level 3에서 연결되지 않은 Level 5 노드 숨김
+          // 보이는 Level 4 노드 수집
+          var visibleL4={};
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)===4 && allNodes[ni].style.display!=='none'){
+              visibleL4[allNodes[ni].dataset.name]=1;
+            }
+          }
+          // 보이는 Level 4에서 연결된 Level 5만 유지
+          var keepL5={};
+          for(var i=0;i<edges.length;i++){
+            var e=edges[i];
+            if(parseInt(e.dataset.fromLvl)===4 && visibleL4[e.dataset.from] && e.style.display!=='none'){
+              keepL5[e.dataset.to]=1;
+            }
+          }
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)===5 && !keepL5[allNodes[ni].dataset.name]){
+              allNodes[ni].style.display='none';
+            }
+          }
+        }
+      });
+    })();
 
     function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:70,levelH:170,
     customSort:function(LA){
@@ -7969,8 +8415,8 @@
       if (!tt) { tt = document.createElement('div'); tt.id = 'confusingTooltip'; tt.style.cssText = 'display:none; position:fixed; background:rgba(0,0,0,0.85); color:#fff; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:600; pointer-events:none; z-index:99999; white-space:nowrap;'; document.body.appendChild(tt); }
       tt.textContent = name + ' (' + count + ')';
       tt.style.display = 'block';
-      tt.style.left = (ev.clientX + 14) + 'px';
-      tt.style.top = (ev.clientY - 10) + 'px';
+      tt.style.left = (ev.clientX - tt.offsetWidth / 2) + 'px';
+      tt.style.top = (ev.clientY - tt.offsetHeight - 12) + 'px';
     }
     function hideConfusingTooltip() {
       var tt = document.getElementById('confusingTooltip');
@@ -8867,12 +9313,13 @@
     // ── Zoom/Pan for viz panels ──
     var vizZoomState = {
       confusing: { scale: 1, panX: 0, panY: 0 },
+      eduword: { scale: 1, panX: 0, panY: 0 },
       journal: { scale: 1, panX: 0, panY: 0 },
       refall: { scale: 1, panX: 0, panY: 0 },
       concept: { scale: 1, panX: 0, panY: 0 },
       catmeaning: { scale: 1, panX: 0, panY: 0 },
     };
-    var _vizPanelNameMap = {confusing:'Confusing',journal:'Journal',refall:'RefAll',concept:'Concept',catmeaning:'CatMeaning'};
+    var _vizPanelNameMap = {confusing:'Confusing',eduword:'EduWord',journal:'Journal',refall:'RefAll',concept:'Concept',catmeaning:'CatMeaning'};
     function vizApplyTransform(tab) {
       var s = vizZoomState[tab];
       var wrap = document.getElementById('vizWrap' + _vizPanelNameMap[tab]);
@@ -8919,26 +9366,37 @@
       vizZoom(tab, delta);
     }
     function updateVizZoomLabel(tab) {
-      var nameMap={journal:'Journal',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
+      var nameMap={eduword:'EduWord',journal:'Journal',refall:'RefAll',functioning:'Functioning',concept:'Concept',catmeaning:'CatMeaning'};
       var label=document.getElementById('zoomLabel'+nameMap[tab]);
       if(label&&vizZoomState[tab]) label.textContent=vizZoomState[tab].scale.toFixed(1)+'×';
     }
+    var _vizFitted = {};
     function vizZoomReset(tab) {
+      _vizFitted[tab] = false;
       vizFitToView(tab);
     }
+    var _vizInitScales = { journal: { scale: 2.0, panY: 50 } };
+    function _applyInitScale(tab) {
+      if (_vizInitScales[tab]) {
+        var is = _vizInitScales[tab];
+        vizZoomState[tab] = { scale: is.scale||1, panX: is.panX||0, panY: is.panY||0 };
+        vizApplyTransform(tab); updateVizZoomLabel(tab);
+      }
+    }
     function vizFitToView(tab) {
+      if (_vizFitted[tab]) { vizApplyTransform(tab); updateVizZoomLabel(tab); return; }
       var panelName = _vizPanelNameMap[tab];
       var container = document.getElementById('vizPanContainer' + panelName);
       var wrap = document.getElementById('vizWrap' + panelName);
-      if (!container || !wrap) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return; }
+      if (!container || !wrap) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return; }
       var svg = wrap.querySelector('svg');
-      if (!svg) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return; }
+      if (!svg) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return; }
       var svgW = parseFloat(svg.getAttribute('width')) || svg.getBoundingClientRect().width;
       var svgH = parseFloat(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
       var containerW = container.clientWidth;
       var containerH = container.clientHeight;
       if (svgW <= 0 || svgH <= 0 || containerW <= 0 || containerH <= 0) {
-        vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; vizApplyTransform(tab); return;
+        vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return;
       }
       var scaleX = containerW / svgW;
       var scaleY = containerH / svgH;
@@ -8950,13 +9408,20 @@
       var panX = (containerW - scaledW) / 2;
       var panY = Math.max(0, (containerH - scaledH) / 2);
       vizZoomState[tab] = { scale: fitScale, panX: panX, panY: panY };
+      if (_vizInitScales[tab]) {
+        var is = _vizInitScales[tab];
+        vizZoomState[tab].scale = is.scale||1;
+        vizZoomState[tab].panX = is.panX||0;
+        vizZoomState[tab].panY = is.panY||0;
+      }
+      _vizFitted[tab] = true;
       vizApplyTransform(tab);
       updateVizZoomLabel(tab);
     }
     // Pan by drag
     (function() {
-      var panels = ['Journal', 'RefAll', 'Functioning', 'Concept', 'CatMeaning'];
-      var tabKeys = ['journal', 'refall', 'functioning', 'concept', 'catmeaning'];
+      var panels = ['EduWord', 'Journal', 'RefAll', 'Functioning', 'Concept', 'CatMeaning'];
+      var tabKeys = ['eduword', 'journal', 'refall', 'functioning', 'concept', 'catmeaning'];
       for (var pi = 0; pi < panels.length; pi++) {
         (function(panelName, tabKey) {
           var container = document.getElementById('vizPanContainer' + panelName);
