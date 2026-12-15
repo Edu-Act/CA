@@ -7429,7 +7429,7 @@
         : [{label:'"교육적 00"',color:'#e67e22'},{label:'학술지',color:'#3498db'},{label:'category',color:'#9270CA'}];
       buildNetworkPlot({svgId:'eduwordSvg',emptyId:'eduwordEmpty',
       levels:levelsArr,
-      nodeSpacing:120,levelH:200,
+      nodeSpacing:70,levelH:200,
       customSort:function(LA){
         if(LA[1]&&LA[1].length>1) LA[1].sort(function(a,b){ return b.count-a.count; });
         if(LA[2]&&LA[2].length>1){
@@ -7476,6 +7476,21 @@
             var sx=etc1X-tw/2;
             for(var c=0;c<items1.length;c++){
               NP[3][items1[c].name]={x:sx+c*sp3, y:ly(3)};
+            }
+          }
+        }
+      },
+      afterDraw:function(svgEl){
+        // Level 1 노드 텍스트 크기 통일
+        var l1Nodes = svgEl.querySelectorAll('.nw-node[data-lvl="1"]');
+        for(var ni=0;ni<l1Nodes.length;ni++){
+          var txts = l1Nodes[ni].querySelectorAll('text');
+          for(var ti=0;ti<txts.length;ti++){
+            var t = txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue; // circle 안 count
+            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(!isPct){
+              t.setAttribute('font-size','10');
             }
           }
         }
