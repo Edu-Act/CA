@@ -1768,7 +1768,7 @@
           <button id="vizTabEduWord" class="viz-tab viz-tab-active" onclick="switchVizTab('eduword')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e67e22; color:#fff;">"교육적 00"</button>
           <button id="vizTabJournal" class="viz-tab" onclick="switchVizTab('journal')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">참조 체계</button>
           <button id="vizTabCatMeaning" class="viz-tab" onclick="switchVizTab('catmeaning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적 00"의 개념</button>
-          <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">[교육적]의 개념</button>
+          <button id="vizTabConcept" class="viz-tab" onclick="switchVizTab('concept')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">'교육적'의 개념</button>
           <button id="vizTabTreemap" class="viz-tab" onclick="switchVizTab('treemap')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">개념 지형도</button>
           <button id="vizTabFunctioning" class="viz-tab" onclick="switchVizTab('functioning')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">"교육적"의 기능성</button>
           <button id="vizTabResult" class="viz-tab" onclick="switchVizTab('result')" style="padding:10px 14px; font-size:13px; font-weight:700; border:none; cursor:pointer; border-radius:8px 8px 0 0; background:#e9ecef; color:#555;">연구물별 현황</button>
@@ -6517,7 +6517,7 @@
       var panel=document.getElementById(panelId);
       if(!panel) return;
       var tabNames={confusing:'교육(학)적?',eduword:'"교육적 00"',journal:'참조 체계',refall:'참조 영역',functioning:'"교육적"의 기능성',
-        concept:'[교육적]의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
+        concept:'\'교육적\'의 개념',catmeaning:'"교육적 00"의 개념',treemap:'개념 지형도',
         result:'연구물별 현황',apaalpha:'목록(APA)'};
       var content=panel.innerHTML;
       var w=window.open('','_blank');
@@ -6869,6 +6869,7 @@
       if (rows.length === 0) { emptyEl.textContent='분석된 데이터가 없습니다.'; emptyEl.style.display=''; svgEl.style.display='none'; return; }
 
       var data = config.dataFn(rows), LN = data.levelNodes, ED = data.edges, NL = config.levels.length;
+      svgEl._LN = LN; svgEl._ED = ED;
       var NS = 'http://www.w3.org/2000/svg';
 
       // Build sorted arrays (count desc)
@@ -7634,6 +7635,33 @@
             }
           }
           l2Nodes[ni].style.display = visibleEdgeCount > 0 ? '' : 'none';
+        }
+        // Level 2 노드의 count를 보이는 Level 1 부모의 _rows 교집합으로 업데이트
+        var LN = svg._LN, ED = svg._ED;
+        if(LN && ED){
+          for(var ni=0;ni<l2Nodes.length;ni++){
+            if(l2Nodes[ni].style.display==='none') continue;
+            var l2Name = l2Nodes[ni].dataset.name;
+            // 보이는 Level 1→2 엣지의 from 노드들의 _rows 합집합과 Level 2 _rows 교집합
+            var parentRows = {};
+            for(var ei=0;ei<edges.length;ei++){
+              var e=edges[ei];
+              if(e.dataset.hitArea) continue;
+              if(parseInt(e.dataset.fromLvl)===1 && parseInt(e.dataset.toLvl)===2 && e.dataset.to===l2Name && e.style.display!=='none'){
+                var pName = e.dataset.from;
+                var eRows = (ED[1] && ED[1][pName+'→'+l2Name]) ? ED[1][pName+'→'+l2Name]._rows : null;
+                if(eRows){ for(var rk in eRows) parentRows[rk]=1; }
+              }
+            }
+            var filteredCount = Object.keys(parentRows).length;
+            // circle 안의 count 텍스트 업데이트
+            var txts = l2Nodes[ni].querySelectorAll('text');
+            for(var ti=0;ti<txts.length;ti++){
+              if(txts[ti].getAttribute('fill')==='#fff'){
+                txts[ti].textContent = filteredCount;
+              }
+            }
+          }
         }
       });
     })();
