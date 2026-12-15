@@ -7768,6 +7768,41 @@
             }
           }
         }
+        // Level 3 노드: 이름 텍스트를 노드 오른쪽에 배치
+        var l3Nodes = svgEl.querySelectorAll('.nw-node[data-lvl="3"]');
+        for(var ni=0; ni<l3Nodes.length; ni++){
+          var nd = l3Nodes[ni];
+          var ndName = nd.dataset.name;
+          var pos = NP[3] && NP[3][ndName];
+          if(!pos) continue;
+          var circle = nd.querySelector('circle');
+          var r = circle ? parseFloat(circle.getAttribute('r')) : 8;
+          var txts = nd.querySelectorAll('text');
+          var labelText = null;
+          for(var ti=0; ti<txts.length; ti++){
+            var t = txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue;
+            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(!isPct){
+              t.setAttribute('text-anchor','start');
+              t.setAttribute('x', pos.x + r + 4);
+              t.setAttribute('y', pos.y + 4);
+              labelText = t;
+            }
+          }
+          for(var ti=0; ti<txts.length; ti++){
+            var t = txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue;
+            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(isPct && labelText){
+              var bbox = labelText.getBBox();
+              var labelCenterX = bbox.x + bbox.width / 2;
+              t.setAttribute('text-anchor','middle');
+              t.setAttribute('x', labelCenterX);
+              t.setAttribute('y', pos.y + 16);
+            }
+          }
+        }
         // 초기 상태: Level 4,5 노드 및 Level 3→4, 4→5 엣지 숨기기
         var allNodes = svgEl.querySelectorAll('.nw-node');
         for(var ni=0;ni<allNodes.length;ni++){
@@ -9449,7 +9484,7 @@
     }
     function vizZoom(tab, delta) {
       var s = vizZoomState[tab];
-      s.scale = Math.max(0.3, Math.min(9.9, s.scale + delta));
+      s.scale = Math.max(0.3, Math.min(30.0, s.scale + delta));
       vizApplyTransform(tab);
       updateVizZoomLabel(tab);
     }
