@@ -230,6 +230,11 @@
       document.getElementById('progressFill').style.width = pct + '%';
     }
 
+    // IndexedDB 헬퍼
+    var _idbName='ConceptAnalyzerDB',_idbStore='cache',_idbVer=1;
+    function idbOpen(){return new Promise(function(r,j){var q=indexedDB.open(_idbName,_idbVer);q.onupgradeneeded=function(e){e.target.result.createObjectStore(_idbStore);};q.onsuccess=function(e){r(e.target.result);};q.onerror=function(e){j(e);};});}
+    function idbSet(k,v){return idbOpen().then(function(db){return new Promise(function(r,j){var t=db.transaction(_idbStore,'readwrite');t.objectStore(_idbStore).put(v,k);t.oncomplete=function(){r();};t.onerror=function(e){j(e);};});});}
+
     function setStepState(stepNum, state) {
       // state: 'wait', 'active', 'done', 'error'
       var item = document.getElementById('step' + stepNum);
@@ -347,28 +352,14 @@
         setStepState(4, 'active');
         btnLabel.textContent = '캐시 저장 중...';
 
-        // sessionStorage에 데이터 저장
+        // IndexedDB에 데이터 캐시 저장
         try {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(dataResult.rows));
+          await idbSet('allRowsCache', dataResult.rows);
+          await idbSet('cacheVersion', 'v7_keywordCol');
           sessionStorage.setItem('dataLoaded', 'true');
-          sessionStorage.setItem('cacheVersion', 'v7_keywordCol');
         } catch (storageErr) {
-          // 용량 초과 시 localStorage 시도
-          try {
-            localStorage.setItem('allRowsCache', JSON.stringify(dataResult.rows));
-            localStorage.setItem('dataLoaded', 'true');
-            localStorage.setItem('cacheVersion', 'v7_keywordCol');
-            sessionStorage.setItem('dataStorageType', 'local');
-          } catch (e2) {
-            setStepState(4, 'error');
-            msg.style.color = '#d9534f';
-            msg.textContent = '데이터 캐시 저장 실패. 브라우저 저장소 용량이 부족합니다.';
-            btnLabel.textContent = 'Login';
-            btnWrap.classList.remove('disabled');
-            setProgress(0);
-            isProcessing = false;
-            return;
-          }
+          console.warn('IndexedDB 캐시 저장 실패:', storageErr);
+          sessionStorage.setItem('dataLoaded', 'true');
         }
 
         setStepState(4, 'done');

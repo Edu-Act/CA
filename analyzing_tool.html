@@ -3925,16 +3925,9 @@
     }
 
     function persistCache() {
-      try {
-        var storageType = sessionStorage.getItem('dataStorageType');
-        if (storageType === 'local') {
-          localStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
-        } else {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
-        }
-      } catch(e) {
-        try { localStorage.setItem('allRowsCache', JSON.stringify(allRowsCache)); } catch(e2) {}
-      }
+      idbSet('allRowsCache', allRowsCache).then(function(){
+        idbSet('cacheVersion', CACHE_VERSION);
+      }).catch(function(e){ console.warn('IndexedDB 캐시 저장 실패:', e); });
     }
 
     function applyResultLabelStyle(rl, text) {
@@ -4388,6 +4381,57 @@
       isModifyModeApa = false;
     }
 
+    // ── IndexedDB 캐시 헬퍼 ──
+    var _idbName = 'ConceptAnalyzerDB', _idbStore = 'cache', _idbVer = 1;
+    function idbOpen() {
+      return new Promise(function(resolve, reject) {
+        var req = indexedDB.open(_idbName, _idbVer);
+        req.onupgradeneeded = function(e) { e.target.result.createObjectStore(_idbStore); };
+        req.onsuccess = function(e) { resolve(e.target.result); };
+        req.onerror = function(e) { reject(e); };
+      });
+    }
+    function idbSet(key, val) {
+      return idbOpen().then(function(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(_idbStore, 'readwrite');
+          tx.objectStore(_idbStore).put(val, key);
+          tx.oncomplete = function() { resolve(); };
+          tx.onerror = function(e) { reject(e); };
+        });
+      });
+    }
+    function idbGet(key) {
+      return idbOpen().then(function(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(_idbStore, 'readonly');
+          var req = tx.objectStore(_idbStore).get(key);
+          req.onsuccess = function() { resolve(req.result); };
+          req.onerror = function(e) { reject(e); };
+        });
+      });
+    }
+    function idbDel(key) {
+      return idbOpen().then(function(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(_idbStore, 'readwrite');
+          tx.objectStore(_idbStore).delete(key);
+          tx.oncomplete = function() { resolve(); };
+          tx.onerror = function(e) { reject(e); };
+        });
+      });
+    }
+    function idbClear() {
+      return idbOpen().then(function(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(_idbStore, 'readwrite');
+          tx.objectStore(_idbStore).clear();
+          tx.oncomplete = function() { resolve(); };
+          tx.onerror = function(e) { reject(e); };
+        });
+      });
+    }
+
     // ── 데이터 캐시 (전체 한 번에 로드) ──
     var CACHE_VERSION = 'v7_keywordCol'; // G열 keyword 추가, 열 이동 G~AC → H~AD
     let allRowsCache = []; // [{row, colA, colB, colG, colH, colI, colJ, colK, ...}, ...]
@@ -4708,85 +4752,60 @@
 
     // 전체 데이터를 캐시에서 로드 (없으면 서버에서 로드)
     function loadAllData(forceReload) {
-      // 강제 리로드가 아닌 경우 캐시 먼저 확인 (화면 초기화 없이 즉시 표시)
-      if (!forceReload) {
-        var cachedData = null;
-        var storageType = sessionStorage.getItem('dataStorageType');
-        var cachedVersion = localStorage.getItem('cacheVersion') || sessionStorage.getItem('cacheVersion') || '';
-        // 캐시 버전이 다르면 이전 캐시 무효화
-        if (cachedVersion !== CACHE_VERSION) {
-          localStorage.removeItem('allRowsCache');
-          sessionStorage.removeItem('allRowsCache');
-          localStorage.setItem('cacheVersion', CACHE_VERSION);
-          sessionStorage.setItem('cacheVersion', CACHE_VERSION);
-          cachedData = null;
-        } else {
-          if (storageType === 'local') {
-            cachedData = localStorage.getItem('allRowsCache');
-          } else {
-            cachedData = sessionStorage.getItem('allRowsCache');
-          }
-        }
-        if (cachedData) {
-          try {
-            var rows = JSON.parse(cachedData);
-            if (rows && rows.length > 0) {
-              allRowsCache = rows;
+      function _loadFromServer() {
+        // 서버에서 로드 시에만 화면 초기화
+        document.getElementById('apaDisplay').innerHTML = '';
+        var colBChipEl = document.getElementById('colBChip');
+        if (colBChipEl) colBChipEl.textContent = '';
+        var colGSpanEl = document.getElementById('colGSpan');
+        if (colGSpanEl) colGSpanEl.textContent = '';
+        var colJChipEl = document.getElementById('colJChip');
+        if (colJChipEl) colJChipEl.innerHTML = '??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+        var resultLabelEl = document.querySelector('.result-label');
+        if (resultLabelEl) resultLabelEl.textContent = '';
+
+        fetch(GAS_URL + '?action=getAllData')
+          .then(function(response) { return response.json(); })
+          .then(function(result) {
+            if (result.success) {
+              allRowsCache = result.rows;
               dataLoaded = true;
               dataIndex = findFirstReadyIndex();
-              displayCurrentRow();
-              return;
+              // IndexedDB에 캐시 저장
+              persistCache();
+              if (allRowsCache.length > 0) {
+                displayCurrentRow();
+              } else {
+                showAlertModal('시트에 데이터가 없습니다.');
+              }
+            } else {
+              showAlertModal(result.message || '데이터를 불러올 수 없습니다.');
             }
-          } catch(e) {
-            // 파싱 실패 시 서버에서 다시 로드
-          }
-        }
+          })
+          .catch(function(err) {
+            showAlertModal('서버 연결 오류: ' + err.message);
+          });
       }
 
-      // 서버에서 로드 시에만 화면 초기화
-      document.getElementById('apaDisplay').innerHTML = '';
-      var colBChipEl = document.getElementById('colBChip');
-      if (colBChipEl) colBChipEl.textContent = '';
-      var colGSpanEl = document.getElementById('colGSpan');
-      if (colGSpanEl) colGSpanEl.textContent = '';
-      var colJChipEl = document.getElementById('colJChip');
-      if (colJChipEl) colJChipEl.innerHTML = '??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
-      var resultLabelEl = document.querySelector('.result-label');
-      if (resultLabelEl) resultLabelEl.textContent = '';
-
-      // 서버에서 로드
-      fetch(GAS_URL + '?action=getAllData')
-        .then(function(response) { return response.json(); })
-        .then(function(result) {
-          if (result.success) {
-            allRowsCache = result.rows;
+      if (!forceReload) {
+        // IndexedDB에서 캐시 로드 시도
+        Promise.all([idbGet('cacheVersion'), idbGet('allRowsCache')]).then(function(results) {
+          var cachedVer = results[0];
+          var rows = results[1];
+          if (cachedVer === CACHE_VERSION && rows && rows.length > 0) {
+            allRowsCache = rows;
             dataLoaded = true;
             dataIndex = findFirstReadyIndex();
-            // 캐시 갱신 (버전 포함)
-            try {
-              sessionStorage.setItem('allRowsCache', JSON.stringify(result.rows));
-              sessionStorage.setItem('dataLoaded', 'true');
-              sessionStorage.setItem('cacheVersion', CACHE_VERSION);
-            } catch(e) {
-              try {
-                localStorage.setItem('allRowsCache', JSON.stringify(result.rows));
-                localStorage.setItem('dataLoaded', 'true');
-                localStorage.setItem('cacheVersion', CACHE_VERSION);
-                sessionStorage.setItem('dataStorageType', 'local');
-              } catch(e2) {}
-            }
-            if (allRowsCache.length > 0) {
-              displayCurrentRow();
-            } else {
-              showAlertModal('시트에 데이터가 없습니다.');
-            }
+            displayCurrentRow();
           } else {
-            showAlertModal(result.message || '데이터를 불러올 수 없습니다.');
+            _loadFromServer();
           }
-        })
-        .catch(function(err) {
-          showAlertModal('서버 연결 오류: ' + err.message);
+        }).catch(function() {
+          _loadFromServer();
         });
+      } else {
+        _loadFromServer();
+      }
     }
 
     // ── Navigation (캐시 기반, 즉시 반응) ──
@@ -4946,16 +4965,8 @@
         setReloadStepState(3, 'active');
         await sleepMs(300);
         try {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(result.rows));
-          sessionStorage.setItem('dataLoaded', 'true');
-          sessionStorage.setItem('cacheVersion', CACHE_VERSION);
+          persistCache();
         } catch(e) {
-          try {
-            localStorage.setItem('allRowsCache', JSON.stringify(result.rows));
-            localStorage.setItem('dataLoaded', 'true');
-            localStorage.setItem('cacheVersion', CACHE_VERSION);
-            sessionStorage.setItem('dataStorageType', 'local');
-          } catch(e2) {}
         }
         setReloadStepState(3, 'done');
 
@@ -5037,12 +5048,7 @@
           span.textContent = '';
         }
         if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colG = newVal;
-        // 캐시 갱신
-        try {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
-        } catch(e) {
-          try { localStorage.setItem('allRowsCache', JSON.stringify(allRowsCache)); } catch(e2) {}
-        }
+        persistCache();
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -5095,11 +5101,7 @@
           span.textContent = '';
         }
         if (allRowsCache[dataIndex]) allRowsCache[dataIndex].col_keyword = newVal;
-        try {
-          sessionStorage.setItem('allRowsCache', JSON.stringify(allRowsCache));
-        } catch(e) {
-          try { localStorage.setItem('allRowsCache', JSON.stringify(allRowsCache)); } catch(e2) {}
-        }
+        persistCache();
         fetch(GAS_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -5895,6 +5897,7 @@
         sessionStorage.removeItem('dataStorageType');
         localStorage.removeItem('allRowsCache');
         localStorage.removeItem('dataLoaded');
+        await idbClear();
       } catch(e) {}
       setLogoutStepState(1, 'done');
 
@@ -6670,14 +6673,6 @@
           else if (tab === 'result') buildResultTable();
           else if (tab === 'apaalpha') buildApaAlphaList();
           if (buildPanel) buildPanel.style.visibility = '';
-          // 초기 배율 적용
-          if (_vizInitScales[tab]) {
-            var is = _vizInitScales[tab];
-            vizZoomState[tab] = { scale: is.scale||1, panX: is.panX||0, panY: is.panY||0 };
-            vizApplyTransform(tab);
-            updateVizZoomLabel(tab);
-            _vizFitted[tab] = true;
-          }
         }, 100);
       }
       // Track current SVG
@@ -6947,8 +6942,9 @@
         if (plResult && plResult.VH) VH = plResult.VH;
       }
 
-      // === Setup SVG — responsive, fits container ===
+      // === Setup SVG — fixed size, scaled by transform wrapper ===
       svgEl.innerHTML='';
+      svgEl.setAttribute('width', VW);
       svgEl.removeAttribute('width');
       svgEl.removeAttribute('height');
       svgEl.setAttribute('viewBox','0 0 '+VW+' '+VH);
@@ -7426,8 +7422,6 @@
       buildNetworkPlot({svgId:'eduwordSvg',emptyId:'eduwordEmpty',
       levels:levelsArr,
       nodeSpacing:120,levelH:200,
-      maxLevelForWidth: 3,
-      fixedVH: 70 + 3*200 + 70,
       customSort:function(LA){
         if(LA[1]&&LA[1].length>1) LA[1].sort(function(a,b){ return b.count-a.count; });
         if(LA[2]&&LA[2].length>1){
@@ -7564,6 +7558,8 @@
           }
           _vizBuilt['eduword'] = false;
           buildEduWordPlot();
+          // SVG auto-fit이므로 zoom을 1.0으로 리셋
+          vizZoomState.eduword = {scale: 1, panX: 0, panY: 0};
           vizApplyTransform('eduword');
           updateVizZoomLabel('eduword');
         }, 300);
@@ -9442,11 +9438,6 @@
     }
     var _vizInitScales = {};
     function _applyInitScale(tab) {
-      if (_vizInitScales[tab]) {
-        var is = _vizInitScales[tab];
-        vizZoomState[tab] = { scale: is.scale||1, panX: is.panX||0, panY: is.panY||0 };
-        vizApplyTransform(tab); updateVizZoomLabel(tab);
-      }
     }
     function vizFitToView(tab) {
       if (_vizFitted[tab]) { vizApplyTransform(tab); updateVizZoomLabel(tab); return; }
@@ -9456,8 +9447,17 @@
       if (!container || !wrap) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return; }
       var svg = wrap.querySelector('svg');
       if (!svg) { vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return; }
-      var svgW = parseFloat(svg.getAttribute('width')) || svg.getBoundingClientRect().width;
-      var svgH = parseFloat(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
+      // viewBox 기준으로 SVG 고유 크기 계산
+      var vb = svg.getAttribute('viewBox');
+      var svgW, svgH;
+      if (vb) {
+        var vbParts = vb.split(/\s+/);
+        svgW = parseFloat(vbParts[2]) || 0;
+        svgH = parseFloat(vbParts[3]) || 0;
+      } else {
+        svgW = parseFloat(svg.getAttribute('width')) || svg.getBoundingClientRect().width;
+        svgH = parseFloat(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
+      }
       var containerW = container.clientWidth;
       var containerH = container.clientHeight;
       if (svgW <= 0 || svgH <= 0 || containerW <= 0 || containerH <= 0) {
@@ -9473,12 +9473,6 @@
       var panX = (containerW - scaledW) / 2;
       var panY = Math.max(0, (containerH - scaledH) / 2);
       vizZoomState[tab] = { scale: fitScale, panX: panX, panY: panY };
-      if (_vizInitScales[tab]) {
-        var is = _vizInitScales[tab];
-        vizZoomState[tab].scale = is.scale||1;
-        vizZoomState[tab].panX = is.panX||0;
-        vizZoomState[tab].panY = is.panY||0;
-      }
       _vizFitted[tab] = true;
       vizApplyTransform(tab);
       updateVizZoomLabel(tab);
