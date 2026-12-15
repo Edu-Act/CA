@@ -1357,8 +1357,20 @@
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
+      position: relative;
     }
     .rt-th:hover { background: #eef1f5; }
+    .rt-th .rt-resize-handle {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 5px;
+      cursor: col-resize;
+      background: transparent;
+    }
+    .rt-th .rt-resize-handle:hover,
+    .rt-th .rt-resize-handle.rt-resizing {
+      background: #4a7cdf;
+    }
     #rtDropdown div {
       padding: 6px 14px;
       font-size: 13px;
@@ -1918,7 +1930,7 @@
           <button onclick="printVizTab('result')" style="padding:4px 10px; font-size:13px; border:1px solid #ccc; border-radius:4px; cursor:pointer; background:#f5f5f5; color:#333;" title="인쇄">🖨️</button>
         </div>
         <div id="resultTableContainer" style="flex:1; overflow:auto;">
-          <table id="resultTable" style="width:100%; border-collapse:collapse; font-size:13px;">
+          <table id="resultTable" style="width:max-content; min-width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed;">
             <thead>
               <tr style="position:sticky; top:0; background:#f8f9fa; z-index:2;">
                 <th class="rt-th" style="text-align:center; min-width:40px;" data-col="colA">No. <i class="ti ti-chevron-down" style="font-size:11px; opacity:0.5;"></i></th>
@@ -3802,47 +3814,7 @@
           if (ib) { ib.disabled = false; ib.focus(); }
           return;
         }
-        // Enter on radio label → 섹션 닫기 + 다음 IA 활성화 (포커스는 Tab 후)
-        if (e.key === 'Enter' && _waitingEnterToClose) {
-          var info = _waitingEnterToClose;
-          _waitingEnterToClose = null;
-          e.preventDefault();
-          collapseSection(info.section);
-          var ib = document.getElementById(info.nextIaId);
-          if (ib) { ib.disabled = false; }
-          _waitingTabToIa = info.nextIaId;
-          return;
-        }
-        // Enter on radio label (institutional) → 섹션 닫기 → meaning 칩 포커스
-        if (e.key === 'Enter' && _postRadioAction === 'institutional') {
-          _postRadioAction = null;
-          e.preventDefault();
-          collapseSection('institutional');
-          var mc = document.getElementById('colJChip');
-          if (mc) { mc.setAttribute('tabindex', '-1'); mc.focus(); }
-          return;
-        }
-        // Enter on funcChipLabel → 기능 수정 모달
-        if (e.key === 'Enter' && _postFuncChipSection) {
-          var fc = document.getElementById('funcChipLabel');
-          if (document.activeElement === fc) {
-            _postFuncChipSection = null;
-            e.preventDefault();
-            _funcEditReturnToRadio = true;
-            startEditFunc();
-            return;
-          }
-        }
-        // Enter on meaning chip → meaning 수정 모달
-        if (e.key === 'Enter') {
-          var mc = document.getElementById('colJChip');
-          if (document.activeElement === mc) {
-            e.preventDefault();
-            _meaningEditReturnToNext = true;
-            startEditColJ();
-            return;
-          }
-        }
+        // (Enter 포커스 이동 비활성화됨)
       });
     })();
 
@@ -6749,12 +6721,75 @@
         vizZoomReset(tab);
       }
     }
+    // ── Result Table Column Resize ──
+    (function(){
+      var resizing=false, startX=0, startW=0, curTh=null;
+      function initResizeHandles(){
+        var ths=document.querySelectorAll('#resultTable .rt-th');
+        for(var i=0;i<ths.length;i++){
+          if(ths[i].querySelector('.rt-resize-handle')) continue;
+          var handle=document.createElement('div');
+          handle.className='rt-resize-handle';
+          ths[i].appendChild(handle);
+          // 초기 너비 설정
+          if(!ths[i].style.width){
+            ths[i].style.width=ths[i].offsetWidth+'px';
+          }
+        }
+      }
+      document.addEventListener('mousedown',function(e){
+        if(!e.target.classList.contains('rt-resize-handle')) return;
+        e.preventDefault(); e.stopPropagation();
+        curTh=e.target.parentElement;
+        startX=e.clientX;
+        startW=curTh.offsetWidth;
+        resizing=true;
+        e.target.classList.add('rt-resizing');
+        document.body.style.cursor='col-resize';
+        document.body.style.userSelect='none';
+      });
+      document.addEventListener('mousemove',function(e){
+        if(!resizing||!curTh) return;
+        var diff=e.clientX-startX;
+        var newW=Math.max(40, startW+diff);
+        curTh.style.width=newW+'px';
+      });
+      document.addEventListener('mouseup',function(){
+        if(!resizing) return;
+        resizing=false;
+        document.body.style.cursor='';
+        document.body.style.userSelect='';
+        var handles=document.querySelectorAll('.rt-resize-handle.rt-resizing');
+        for(var i=0;i<handles.length;i++) handles[i].classList.remove('rt-resizing');
+        curTh=null;
+      });
+      // 탭 전환 시 핸들 초기화
+      var origSwitch=window.switchVizTab;
+      if(origSwitch){
+        window.switchVizTab=function(tab,skip){
+          origSwitch(tab,skip);
+          if(tab==='result') setTimeout(initResizeHandles,200);
+        };
+      }
+      // 초기 로드 시에도 적용
+      setTimeout(function(){
+        initResizeHandles();
+        // MutationObserver로 테이블 재빌드 감지
+        var tbody=document.getElementById('resultTableBody');
+        if(tbody){
+          new MutationObserver(function(){ initResizeHandles(); }).observe(tbody,{childList:true});
+        }
+      },500);
+    })();
+
     // ── Result Table Header Dropdown (column-specific filter) ──
     var _rtFilterCol = null;  // which column is filtered
     var _rtFilterVal = null;  // filter value
 
     (function() {
       document.addEventListener('click', function(e) {
+        // 리사이즈 핸들 클릭은 무시
+        if (e.target.classList.contains('rt-resize-handle')) return;
         var th = e.target.closest('.rt-th');
         var dd = document.getElementById('rtDropdown');
         if (!th) { if (dd) dd.style.display = 'none'; return; }
