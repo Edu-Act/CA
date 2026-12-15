@@ -7051,6 +7051,11 @@
             var ewNm = tgtNode.dataset.name, ewLvl = parseInt(tgtNode.dataset.lvl);
             if (ewNm === '기타(n=1)' || ewNm === '기타(n=2)' || ewLvl === 1) return;
           }
+          // journalSvg의 Level 0, 3 노드는 외부 핸들러에서 처리
+          if (config.svgId === 'journalSvg') {
+            var jLvl = parseInt(tgtNode.dataset.lvl);
+            if (jLvl === 0 || jLvl === 3) return;
+          }
           var clickLvl = parseInt(tgtNode.dataset.lvl);
           var clickName = tgtNode.dataset.name;
           if (clickLvl === _curSelLvl && clickName === _curSelName) {
@@ -7674,7 +7679,8 @@
               var aHas=a.name.indexOf('{')!==-1?1:0, bHas=b.name.indexOf('{')!==-1?1:0;
               return aHas-bHas;
             }
-            return a.name.localeCompare(b.name,'ko');
+            // 같은 부모: count 내림차순 (많은 것이 왼쪽)
+            return b.count - a.count;
           });
           var useSp=customSp||sp;
           var tw=(LA[childLvl].length-1)*useSp;
@@ -7775,6 +7781,32 @@
         }
       },
       dataFn:function(rows){
+        // 사전 스캔: Level 4/5 이름이 여러 Level 3 분과에서 나오는지 확인
+        var _l4MultiParent = {}, _l5MultiParent = {};
+        for(var si=0;si<rows.length;si++){
+          var sr=rows[si];
+          var sl3Raw=String(sr.col_ref_cat1||'').replace(/[\[\]]/g,'').trim();
+          var sl4Raw=String(sr.col_ref_cat2||'').replace(/[\[\]]/g,'').trim();
+          var sl5Raw=String(sr.colQ||'').replace(/[\[\]]/g,'').trim();
+          if(!sl3Raw) continue;
+          var sl3s=sl3Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+          if(sl4Raw){
+            var sl4s=sl4Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+            for(var si4=0;si4<sl4s.length;si4++){
+              var sn4=sl4s[si4], sn3=sl3s[Math.min(si4,sl3s.length-1)];
+              if(!_l4MultiParent[sn4]) _l4MultiParent[sn4]=[];
+              if(_l4MultiParent[sn4].indexOf(sn3)===-1) _l4MultiParent[sn4].push(sn3);
+            }
+          }
+          if(sl5Raw){
+            var sl5s=sl5Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
+            for(var si5=0;si5<sl5s.length;si5++){
+              var sn5=sl5s[si5], sn3=sl3s[Math.min(si5,sl3s.length-1)];
+              if(!_l5MultiParent[sn5]) _l5MultiParent[sn5]=[];
+              if(_l5MultiParent[sn5].indexOf(sn3)===-1) _l5MultiParent[sn5].push(sn3);
+            }
+          }
+        }
         var ln=[{},{},{},{},{},{}], ed=[{},{},{},{},{}];
         var _jnlPalette=['#E86452','#5AD8A6','#9270CA','#6DC8EC','#FF9845','#F6BD16','#45B7D1','#D4A76A','#E8A87C','#73C0DE','#3BA272','#FC8452','#9A60B4','#EA7CCC','#5470C6','#91CC75','#EE6666','#FAC858','#73C0DE','#3BA272'];
         var _jnlColorMap={}, _jnlIdx=0;
@@ -7840,6 +7872,24 @@
           if(l3List.length===0) l3List=['(미분류)'];
           if(l4List.length===0) l4List=['(미분류)'];
           if(l5List.length===0) l5List=['(미분류)'];
+          // Level 4 동일 이름이 다른 Level 3 분과에 속할 경우 분과명 추가
+          if(_l4MultiParent){
+            for(var li4=0;li4<l4List.length;li4++){
+              var li3f=l3List[Math.min(li4, l3List.length-1)];
+              if(_l4MultiParent[l4List[li4]] && _l4MultiParent[l4List[li4]].length>1){
+                l4List[li4]=l4List[li4]+'{'+li3f+'}';
+              }
+            }
+          }
+          // Level 5 동일 이름이 다른 Level 3 분과에 속할 경우 분과명 추가
+          if(_l5MultiParent){
+            for(var li5=0;li5<l5List.length;li5++){
+              var li3=l3List[Math.min(li5, l3List.length-1)];
+              if(_l5MultiParent[l5List[li5]] && _l5MultiParent[l5List[li5]].length>1){
+                l5List[li5]=l5List[li5]+'{'+li3+'}';
+              }
+            }
+          }
           // 위치 매칭: l3List[a] → l4List[a] → l5List[a]
           // L5가 특수 파싱(교육구조론)으로 축소된 경우, L5는 마지막 위치의 L4에만 연결
           var maxLen=Math.max(l3List.length, l4List.length, l5List.length);
@@ -7911,7 +7961,16 @@
           return;
         }
         if(lvl !== 3) return;
+        // 더블클릭(하이라이트)과 싱글클릭(토글) 구분: 300ms 타이머
+        if(_jnlL3ClickTimer){ clearTimeout(_jnlL3ClickTimer); _jnlL3ClickTimer=null; return; }
         var clickedName = tgt.dataset.name;
+        _jnlL3ClickTimer = setTimeout(function(){
+          _jnlL3ClickTimer = null;
+          // 하이라이트가 활성 상태이면 하이라이트만 해제하고 return
+          if(_nwHighlighted['journalSvg']){
+            clearNwHighlight('journalSvg');
+            return;
+          }
         // 해당 Level 3 노드에서 나가는 엣지와 연결된 하위 노드 토글
         var edges = svg.querySelectorAll('.nw-edge');
         // 직접 연결된 Level 4 노드 이름 수집
@@ -7999,8 +8058,10 @@
             }
           }
         }
+        }, 300);
       });
     })();
+    var _jnlL3ClickTimer = null;
 
     function buildRefAllPlot(){var _RED=null;buildNetworkPlot({svgId:'refallSvg',emptyId:'refallEmpty',levels:[{label:'[교육적]?',color:'#5B8FF9'},{label:'참조 분과',color:'#5AD8A6'},{label:'참조 분야',color:'#9270CA'},{label:'참조 이론',color:'#6DC8EC'},{label:'기능',color:'#FF9845'}],nodeSpacing:70,levelH:170,
     customSort:function(LA){
