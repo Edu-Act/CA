@@ -472,10 +472,11 @@
     }
 
     .pdf-panel iframe { width: 100%; height: 100%; border: none; }
-    .pdf-panel::-webkit-scrollbar { width: 8px; }
-    .pdf-panel::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 4px; }
-    .pdf-panel::-webkit-scrollbar-thumb { background: #bbb; border-radius: 4px; }
-    .pdf-panel::-webkit-scrollbar-thumb:hover { background: #999; }
+    .pdf-panel::-webkit-scrollbar { width: 10px; }
+    .pdf-panel::-webkit-scrollbar-track { background: #e0e0e0; border-radius: 5px; }
+    .pdf-panel::-webkit-scrollbar-thumb { background: #888; border-radius: 5px; min-height: 40px; }
+    .pdf-panel::-webkit-scrollbar-thumb:hover { background: #666; }
+    .pdf-panel { scrollbar-width: auto; scrollbar-color: #888 #e0e0e0; }
     .pdf-placeholder { color: #aaa; font-size: 16px; font-weight: 500; }
 
     /* ── Right: Form Panel ── */
@@ -1513,6 +1514,7 @@
           <input type="text" id="colGInput" class="chip" style="display:none; border:1px solid #5b9bd5; outline:none; font-size:14px; padding:4px 10px; min-width:60px; max-width:16em;" />
           <div class="action-group" style="margin-left: auto; flex-shrink:0;">
             <button class="btn btn-info action-btn-h" onclick="reloadData()">Reload</button>
+            <button class="btn btn-success action-btn-h" onclick="window.open('https://docs.google.com/document/d/1GxKd2SB1HhtK4Mrmon3i733deQvZhKDRbu4LY4ce5zA/edit?pli=1&tab=t.0','_blank')" style="background:#2e86c1; border-color:#2874a6;">Article</button>
             <button class="btn btn-success action-btn-h" id="btnSheetAI" onclick="openSheetAI()" style="background:#8e44ad; border-color:#7d3c98;">Sheet(IA)</button>
             <button class="btn btn-success action-btn-h" id="btnSheet" onclick="openSheet()">Sheet(D)</button>
             <button class="btn action-btn-h" onclick="openVizModal()" style="background:#3498db; border-color:#2980b9; color:#fff; font-weight:700;">Result</button>
@@ -7577,6 +7579,25 @@
         if (!tgt) return;
         var nm = tgt.dataset.name;
         var lvl = parseInt(tgt.dataset.lvl);
+        // Level 0 클릭: Level 2 노드/엣지 토글 (기타 하위 포함)
+        if (lvl === 0) {
+          var allNodes = svg.querySelectorAll('.nw-node');
+          var anyL2Visible = false;
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)===2 && allNodes[ni].style.display!=='none'){
+              anyL2Visible=true; break;
+            }
+          }
+          var newDisp = anyL2Visible ? 'none' : '';
+          for(var ni=0;ni<allNodes.length;ni++){
+            if(parseInt(allNodes[ni].dataset.lvl)>=2) allNodes[ni].style.display=newDisp;
+          }
+          var allEdges = svg.querySelectorAll('.nw-edge');
+          for(var ei=0;ei<allEdges.length;ei++){
+            if(parseInt(allEdges[ei].dataset.fromLvl)>=1) allEdges[ei].style.display=newDisp;
+          }
+          return;
+        }
         if (lvl !== 1) return;
         // 기타 노드는 별도 처리
         if (nm === '기타(n=1)' || nm === '기타(n=2)') return;
@@ -7673,12 +7694,6 @@
           LA[childLvl].sort(function(a,b){
             var diff = childAvgX[a.name] - childAvgX[b.name];
             if(Math.abs(diff)>0.01) return diff;
-            // 같은 부모: {상식화} 포함된 항목은 원본 바로 오른쪽
-            var aBase=a.name.replace(/\{.*\}/,''), bBase=b.name.replace(/\{.*\}/,'');
-            if(aBase===bBase){
-              var aHas=a.name.indexOf('{')!==-1?1:0, bHas=b.name.indexOf('{')!==-1?1:0;
-              return aHas-bHas;
-            }
             // 같은 부모: count 내림차순 (많은 것이 왼쪽)
             return b.count - a.count;
           });
@@ -7768,7 +7783,7 @@
             }
           }
         }
-        // Level 3 노드: 이름 텍스트를 노드 오른쪽에 배치
+        // Level 3 노드: 이름(비율%)을 노드 오른쪽에 한 줄로 배치
         var l3Nodes = svgEl.querySelectorAll('.nw-node[data-lvl="3"]');
         for(var ni=0; ni<l3Nodes.length; ni++){
           var nd = l3Nodes[ni];
@@ -7778,42 +7793,26 @@
           var circle = nd.querySelector('circle');
           var r = circle ? parseFloat(circle.getAttribute('r')) : 8;
           var txts = nd.querySelectorAll('text');
-          var labelText = null;
+          var labelText = null, pctText = null, pctVal = '';
           for(var ti=0; ti<txts.length; ti++){
             var t = txts[ti];
             if(t.getAttribute('fill')==='#fff') continue;
             var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
-            if(!isPct){
-              t.setAttribute('text-anchor','start');
-              t.setAttribute('x', pos.x + r + 4);
-              t.setAttribute('y', pos.y + 4);
-              labelText = t;
-            }
+            if(isPct){ pctText = t; pctVal = t.textContent.trim(); }
+            else { labelText = t; }
           }
-          for(var ti=0; ti<txts.length; ti++){
-            var t = txts[ti];
-            if(t.getAttribute('fill')==='#fff') continue;
-            var isPct = (t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
-            if(isPct && labelText){
-              var bbox = labelText.getBBox();
-              var labelCenterX = bbox.x + bbox.width / 2;
-              t.setAttribute('text-anchor','middle');
-              t.setAttribute('x', labelCenterX);
-              t.setAttribute('y', pos.y + 16);
-            }
+          if(labelText){
+            // 이름(비율%) 형태로 합치기
+            var nameOnly = labelText.textContent.trim();
+            labelText.textContent = nameOnly + '(' + pctVal + ')';
+            labelText.setAttribute('text-anchor','start');
+            labelText.setAttribute('x', pos.x + r + 4);
+            labelText.setAttribute('y', pos.y + 4);
           }
+          // % 텍스트 숨기기
+          if(pctText) pctText.style.display = 'none';
         }
-        // 초기 상태: Level 4,5 노드 및 Level 3→4, 4→5 엣지 숨기기
-        var allNodes = svgEl.querySelectorAll('.nw-node');
-        for(var ni=0;ni<allNodes.length;ni++){
-          var lvl=parseInt(allNodes[ni].dataset.lvl);
-          if(lvl>=4) allNodes[ni].style.display='none';
-        }
-        var allEdges = svgEl.querySelectorAll('.nw-edge');
-        for(var ei=0;ei<allEdges.length;ei++){
-          var fromLvl=parseInt(allEdges[ei].dataset.fromLvl);
-          if(fromLvl>=3) allEdges[ei].style.display='none';
-        }
+        // 초기 상태: Level 4,5 모두 보이는 상태로 시작
       },
       dataFn:function(rows){
         // 사전 스캔: Level 4/5 이름이 여러 Level 3 분과에서 나오는지 확인
@@ -7887,22 +7886,25 @@
           var l5Raw=String(r.colQ||'').trim()||'(미분류)';
           var l3List=l3Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
           var l4List=l4Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
-          // Level 5: 교육구조론(장상호)만 [] 단위 특수 파싱
+          // Level 5: [] 단위로 파싱, 교육구조론(장상호)+가르침/배움 → {상식화}
           var l5List;
-          if(l5Raw.indexOf('교육구조론(장상호)')!==-1 && l5Raw.indexOf('[')!==-1){
+          if(l5Raw.indexOf('[')!==-1){
             var l5Brackets=l5Raw.match(/\[([^\]]*)\]/g);
-            if(l5Brackets && l5Brackets.length>1){
+            if(l5Brackets && l5Brackets.length>0){
               var l5Parts=l5Brackets.map(function(s){return s.replace(/[\[\]]/g,'').trim();});
-              var hasCommon=false;
-              for(var bi=1;bi<l5Parts.length;bi++){
-                if(l5Parts[bi]==='가르침+배움'||l5Parts[bi]==='가르침'||l5Parts[bi]==='배움') hasCommon=true;
+              // [교육구조론(장상호)]+[가르침+배움] 패턴 처리
+              if(l5Parts.length===2 && l5Parts[0]==='교육구조론(장상호)' &&
+                 (l5Parts[1]==='가르침+배움'||l5Parts[1]==='가르침'||l5Parts[1]==='배움')){
+                l5List=['교육구조론(장상호){상식화}'];
+              } else {
+                // 각 bracket을 개별 항목으로
+                l5List=l5Parts;
               }
-              l5List=hasCommon ? [l5Parts[0]+'{상식화}'] : [l5Parts[0]];
             } else {
               l5List=[l5Raw.replace(/[\[\]]/g,'').trim()];
             }
           } else {
-            l5List=l5Raw.replace(/[\[\]]/g,'').split('+').map(function(s){return s.trim();}).filter(Boolean);
+            l5List=l5Raw.split('+').map(function(s){return s.trim();}).filter(Boolean);
           }
           if(l3List.length===0) l3List=['(미분류)'];
           if(l4List.length===0) l4List=['(미분류)'];
@@ -7943,23 +7945,20 @@
             var k23=l2+'→'+l3;
             if(!ed[2][k23])ed[2][k23]={from:l2,to:l3,fromLvl:2,toLvl:3,count:0,_rows:{},edgeColor:l2c};
             ed[2][k23]._rows[i]=1; ed[2][k23].count=Object.keys(ed[2][k23]._rows).length;
-            // Level 4
-            if(!ln[4][l4]){ln[4][l4]={count:0,_rows:{}};}
+            // Level 4: Level 3 색상을 따라감
+            if(!ln[4][l4]){ln[4][l4]={count:0,_rows:{},meta:{color:l3c}};}
             ln[4][l4]._rows[i]=1; ln[4][l4].count=Object.keys(ln[4][l4]._rows).length;
             var k34=l3+'→'+l4;
             if(!ed[3][k34])ed[3][k34]={from:l3,to:l4,fromLvl:3,toLvl:4,count:0,_rows:{},edgeColor:l3c};
             ed[3][k34]._rows[i]=1; ed[3][k34].count=Object.keys(ed[3][k34]._rows).length;
             // Level 5: 상식 제외, 가르침/배움 제외
-            // 교육구조론/교육소재론 계열은 교육본위론에만 연결
+            // Level 5: 상식 제외, 가르침/배움 제외
             if(l3!=='상식' && l4!=='가르침/배움'){
-              var _isEduTheory = (l5.indexOf('교육구조론')!==-1 || l5.indexOf('교육소재론')!==-1);
-              if(!_isEduTheory || l4==='교육본위론'){
-                if(!ln[5][l5]){ln[5][l5]={count:0,_rows:{}};}
-                ln[5][l5]._rows[i]=1; ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
-                var k45=l4+'→'+l5;
-                if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0,_rows:{},edgeColor:l3c};
-                ed[4][k45]._rows[i]=1; ed[4][k45].count=Object.keys(ed[4][k45]._rows).length;
-              }
+              if(!ln[5][l5]){ln[5][l5]={count:0,_rows:{},meta:{color:l3c}};}
+              ln[5][l5]._rows[i]=1; ln[5][l5].count=Object.keys(ln[5][l5]._rows).length;
+              var k45=l4+'→'+l5;
+              if(!ed[4][k45])ed[4][k45]={from:l4,to:l5,fromLvl:4,toLvl:5,count:0,_rows:{},edgeColor:l3c};
+              ed[4][k45]._rows[i]=1; ed[4][k45].count=Object.keys(ed[4][k45]._rows).length;
             }
           }
         }
