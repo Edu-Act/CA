@@ -333,11 +333,9 @@
     .ai-modal-value.ai-reason {
       overflow-y: auto;
       margin-bottom: 14px;
-      scrollbar-width: thin;
+      scrollbar-width: none;
     }
-    .ai-modal-value.ai-reason::-webkit-scrollbar { display: block; width: 6px; }
-    .ai-modal-value.ai-reason::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 3px; }
-    .ai-modal-value.ai-reason::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+    .ai-modal-value.ai-reason::-webkit-scrollbar { display: none; }
     .ai-modal-bottom-btns {
       display: flex;
       justify-content: center;
@@ -489,7 +487,7 @@
       padding-right: 4px;
       container-type: inline-size;
       container-name: formPanel;
-      min-width: 0;
+      min-width: 130px;
     }
 
     @container formPanel (max-width: 320px) {
@@ -676,7 +674,7 @@
       gap: 8px;
       white-space: normal;
       min-width: 0;
-      overflow: visible;
+      overflow: hidden;
     }
 
     .expand-header .header-save {
@@ -856,6 +854,10 @@
       flex-wrap: wrap;
       align-items: center;
     }
+    /* 패널 폭에 따라 버튼/콘텐츠 숨김 */
+    .form-panel.hide-zoom .btn-zoom-section { display: none !important; }
+    .form-panel.hide-content .expand-header .header-content { display: none !important; }
+    .form-panel.hide-content .expand-header .btn-note-section { display: none !important; }
 
     .header-check-items label {
       display: flex;
@@ -2921,6 +2923,7 @@
       var active = getActiveSection();
       if (active) adjustTextareaHeight(active);
       adjustMeaningChipWidth();
+      if(typeof checkHeaderBtnOverflow==='function') checkHeaderBtnOverflow();
     });
 
     function expandSection(section) {
@@ -2934,8 +2937,6 @@
       var btnId = 'btnSave' + section.charAt(0).toUpperCase() + section.slice(1);
       var btn = document.getElementById(btnId);
       if (btn) btn.disabled = true;
-      var iaBtn = document.getElementById('btnIa' + section.charAt(0).toUpperCase() + section.slice(1));
-      if (iaBtn) iaBtn.disabled = true;
       updateZoomBtnState(section);
       if (section === 'functioning') { document.getElementById('funcDropdown').style.display = 'none'; updateFuncChip(); }
     }
@@ -7855,6 +7856,62 @@
           // % 텍스트 숨기기
           if(pctText) pctText.style.display = 'none';
         }
+        // Level 5 노드: 텍스트 크기 통일 + 이론명/학자명/비율 분리 표시
+        var l5Nodes = svgEl.querySelectorAll('.nw-node[data-lvl="5"]');
+        for(var ni=0;ni<l5Nodes.length;ni++){
+          var nd = l5Nodes[ni];
+          var ndName = nd.dataset.name;
+          var pos = NP[5] && NP[5][ndName];
+          if(!pos) continue;
+          var circle = nd.querySelector('circle');
+          var r = circle ? parseFloat(circle.getAttribute('r')) : 8;
+          var txts = nd.querySelectorAll('text');
+          var labelTexts=[], pctText=null, pctVal='';
+          for(var ti=0;ti<txts.length;ti++){
+            var t=txts[ti];
+            if(t.getAttribute('fill')==='#fff') continue;
+            var isPct=(t.getAttribute('fill')==='#999' && t.textContent.indexOf('%')!==-1);
+            if(isPct){ pctText=t; pctVal=t.textContent.trim(); }
+            else { labelTexts.push(t); }
+          }
+          // 이름에서 학자명 분리: 이론명(학자명) → 이론명 + 학자명
+          var fullName = ndName.replace(/[\[\]]/g,'');
+          var theoryName = fullName, scholarName = '';
+          // {상식화} 등의 접미사 처리
+          var suffix = '';
+          var suffMatch = fullName.match(/(\{[^}]+\})$/);
+          if(suffMatch){ suffix = suffMatch[1]; fullName = fullName.replace(suffix,''); }
+          // (학자명) 추출
+          var schMatch = fullName.match(/\(([^)]+)\)$/);
+          if(schMatch){
+            scholarName = schMatch[1];
+            theoryName = fullName.replace(schMatch[0],'').trim();
+          }
+          if(suffix) theoryName = theoryName + suffix;
+          // 기존 라벨 텍스트 모두 숨기기
+          for(var ti=0;ti<labelTexts.length;ti++) labelTexts[ti].style.display='none';
+          if(pctText) pctText.style.display='none';
+          // 새 텍스트: 이론명
+          var NS='http://www.w3.org/2000/svg';
+          var t1=document.createElementNS(NS,'text');
+          t1.setAttribute('x',pos.x); t1.setAttribute('y',pos.y+r+12);
+          t1.setAttribute('text-anchor','middle'); t1.setAttribute('font-size','9');
+          t1.setAttribute('fill','#555'); t1.textContent=theoryName; nd.appendChild(t1);
+          var yOff = pos.y+r+12;
+          // 학자명 (없으면 공백)
+          var t2=document.createElementNS(NS,'text');
+          t2.setAttribute('x',pos.x); t2.setAttribute('y',yOff+11);
+          t2.setAttribute('text-anchor','middle'); t2.setAttribute('font-size','8');
+          t2.setAttribute('fill','#888');
+          t2.textContent = scholarName ? '('+scholarName+')' : ' ';
+          nd.appendChild(t2);
+          yOff += 11;
+          // 비율
+          var t3=document.createElementNS(NS,'text');
+          t3.setAttribute('x',pos.x); t3.setAttribute('y',yOff+11);
+          t3.setAttribute('text-anchor','middle'); t3.setAttribute('font-size','8');
+          t3.setAttribute('fill','#999'); t3.textContent=pctVal; nd.appendChild(t3);
+        }
         // 초기 상태: Level 4,5 모두 보이는 상태로 시작
       },
       dataFn:function(rows){
@@ -11086,6 +11143,7 @@
           var active = getActiveSection();
           if (active) setTimeout(function() { adjustTextareaHeight(active); }, 50);
           setTimeout(adjustMeaningChipWidth, 50);
+          setTimeout(checkHeaderBtnOverflow, 60);
           return;
         }
         lastMousedownTime = now;
@@ -11102,9 +11160,13 @@
         var offsetX = e.clientX - rect.left;
         var pct = (offsetX / rect.width) * 100;
         if (pct < 20) pct = 20;
-        if (pct > 80) pct = 80;
+        // 오른쪽 패널 최소 130px (IA+Save 버튼 영역) 보장
+        var maxPct = ((rect.width - 130) / rect.width) * 100;
+        if (maxPct < 20) maxPct = 20;
+        if (pct > maxPct) pct = maxPct;
         pdfPanel.style.flex = '0 0 ' + pct + '%';
         formPanel.style.flex = '0 0 ' + (100 - pct) + '%';
+        checkHeaderBtnOverflow();
       });
 
       document.addEventListener('mouseup', function() {
@@ -11117,7 +11179,23 @@
         var active = getActiveSection();
         if (active) setTimeout(function() { adjustTextareaHeight(active); }, 50);
         setTimeout(adjustMeaningChipWidth, 50);
+        checkHeaderBtnOverflow();
       });
+    })();
+
+    /* ── 오른쪽 패널 폭에 따라 헤더 버튼 숨김 처리 ── */
+    function checkHeaderBtnOverflow(){
+      var fp = document.querySelector('.form-panel');
+      if(!fp) return;
+      var w = fp.getBoundingClientRect().width;
+      fp.classList.toggle('hide-zoom', w < 340);
+      fp.classList.toggle('hide-content', w < 200);
+    }
+    /* ResizeObserver로 실시간 감지 */
+    (function(){
+      var fp = document.querySelector('.form-panel');
+      if(!fp || typeof ResizeObserver === 'undefined') return;
+      new ResizeObserver(function(){ checkHeaderBtnOverflow(); }).observe(fp);
     })();
   </script>
   <!-- Search Modal -->
