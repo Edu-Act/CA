@@ -1537,7 +1537,7 @@
         <div class="col-labels" style="width: 100%; gap: 0; display:flex; align-items:center; min-width:0;">
           <div id="meaningChipWrapper" style="display:flex; align-items:center; gap:0; min-width:0; flex:1; overflow:hidden;">
             <span id="colEqualSign" style="font-size:17px; font-weight:400; color:#666; flex-shrink:0; margin:0 4px;">=</span>
-            <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700; border-radius:20px; padding:4px 14px; white-space:nowrap; min-width:40px; overflow:hidden; text-overflow:ellipsis;" onclick="startEditColJ()">??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i></span>
+            <span class="chip" id="colJChip" title="클릭하여 수정" style="cursor:pointer; background:#f0e6d3; color:#6b4f2e; font-size:14px; font-weight:700; border-radius:20px; padding:4px 14px; white-space:nowrap; min-width:40px; overflow:hidden; text-overflow:ellipsis;" onclick="startEditColJ()"><i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i> ???</span>
             <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:14px; padding:4px 10px; min-width:60px; background:#fff8ef;" />
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-shrink:0; margin-left:auto;">
@@ -4524,7 +4524,6 @@
       // keyword/category 칩 색상 판정
       var kwVal = (d.col_keyword || '').trim();
       var catVal = (d.colG || '').trim();
-      var kwContainsCat = kwVal && catVal && kwVal.toLowerCase().indexOf(catVal.toLowerCase()) !== -1;
 
       // keyword 칩 (G열)
       var colBChip = document.getElementById('colBChip');
@@ -4533,11 +4532,6 @@
           colBChip.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(kwVal);
         } else {
           colBChip.innerHTML = '<i class="ti ti-click"></i> ???';
-        }
-        if (kwContainsCat) {
-          colBChip.style.background = '#d6eaf8'; colBChip.style.color = '#1a5276';
-        } else {
-          colBChip.style.background = '#fef3cd'; colBChip.style.color = '#856404';
         }
       }
 
@@ -4548,11 +4542,6 @@
           colGSpan.innerHTML = '<i class="ti ti-click"></i> ' + escapeHtml(catVal);
         } else {
           colGSpan.innerHTML = '<i class="ti ti-click"></i> ???';
-        }
-        if (kwContainsCat) {
-          colGSpan.style.background = '#d6eaf8'; colGSpan.style.color = '#1a5276';
-        } else {
-          colGSpan.style.background = '#e8edf3'; colGSpan.style.color = '#3a506b';
         }
       }
       // 결과 라벨
@@ -4565,11 +4554,18 @@
       // colJ 칩 업데이트
       var colJChip = document.getElementById('colJChip');
       if (colJChip) {
+        var isFormula = d._colJ_isFormula;
+        var iconStyle = isFormula
+          ? 'font-size:15px; vertical-align:middle; opacity:1; color:#d94520; font-weight:bold;'
+          : 'font-size:15px; vertical-align:middle; opacity:0.55;';
         if (d.colJ && d.colJ.trim()) {
-          colJChip.innerHTML = escapeHtml(d.colJ) + ' <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+          colJChip.innerHTML = '<i class="ti ti-click" style="' + iconStyle + '"></i> ' + escapeHtml(d.colJ);
         } else {
-          colJChip.innerHTML = '??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+          colJChip.innerHTML = '<i class="ti ti-click" style="' + iconStyle + '"></i> ???';
         }
+        colJChip.style.borderColor = '';
+        colJChip.style.borderWidth = '';
+        colJChip.style.borderStyle = '';
       }
       setTimeout(adjustMeaningChipWidth, 50);
 
@@ -4763,7 +4759,7 @@
         var colGSpanEl = document.getElementById('colGSpan');
         if (colGSpanEl) colGSpanEl.textContent = '';
         var colJChipEl = document.getElementById('colJChip');
-        if (colJChipEl) colJChipEl.innerHTML = '??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+        if (colJChipEl) colJChipEl.innerHTML = '<i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i> ???';
         var resultLabelEl = document.querySelector('.result-label');
         if (resultLabelEl) resultLabelEl.textContent = '';
 
@@ -5013,27 +5009,7 @@
       input.select();
     }
     function refreshChipColors() {
-      var d = allRowsCache[dataIndex];
-      if (!d) return;
-      var kwVal = (d.col_keyword || '').trim();
-      var catVal = (d.colG || '').trim();
-      var kwContainsCat = kwVal && catVal && kwVal.toLowerCase().indexOf(catVal.toLowerCase()) !== -1;
-      var colBChip = document.getElementById('colBChip');
-      if (colBChip) {
-        if (kwContainsCat) {
-          colBChip.style.background = '#d6eaf8'; colBChip.style.color = '#1a5276';
-        } else {
-          colBChip.style.background = '#fef3cd'; colBChip.style.color = '#856404';
-        }
-      }
-      var colGSpan = document.getElementById('colGSpan');
-      if (colGSpan) {
-        if (kwContainsCat) {
-          colGSpan.style.background = '#d6eaf8'; colGSpan.style.color = '#1a5276';
-        } else {
-          colGSpan.style.background = '#e8edf3'; colGSpan.style.color = '#3a506b';
-        }
-      }
+      // 색상 변경 기능 제거됨
     }
     function finishEditColG(save) {
       if (!isEditingColG) return;
@@ -5250,27 +5226,25 @@
       var newVal = document.getElementById('meaningEditField').value.trim();
       var span = document.getElementById('colJChip');
       if (newVal) {
-        span.innerHTML = escapeHtml(newVal) + ' <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+        span.innerHTML = '<i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i> ' + escapeHtml(newVal);
       } else {
-        span.innerHTML = '??? <i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i>';
+        span.innerHTML = '<i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i> ???';
       }
       var oldVal = document.getElementById('topNoteField').value || '';
       document.getElementById('topNoteField').value = newVal;
       document.getElementById('topNoteField').style.fontWeight = newVal ? '700' : '400';
       closeMeaningEdit();
-      if (newVal !== oldVal) {
-        if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colJ = newVal;
-        persistCache();
-        fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveField', row: currentRow, col: 24, value: newVal })
-        }).then(function(r) { return r.json(); }).then(function(res) {
-          if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
-        }).catch(function() {
-          showAlertModal('의미 저장 중 오류가 발생했습니다.');
-        });
-      }
+      if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colJ = newVal;
+      persistCache();
+      fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveField', row: currentRow, col: 24, value: newVal })
+      }).then(function(r) { return r.json(); }).then(function(res) {
+        if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
+      }).catch(function() {
+        showAlertModal('의미 저장 중 오류가 발생했습니다.');
+      });
     }
 
     function openSearchModal() {
