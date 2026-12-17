@@ -6942,6 +6942,21 @@
         if (plResult && plResult.VH) VH = plResult.VH;
       }
 
+      // postLayout 후 VW 재계산: 실제 노드 위치 기반
+      var minPX=Infinity, maxPX=0;
+      for(var li=0;li<NL;li++){
+        for(var nk in NP[li]){
+          var nx=NP[li][nk].x;
+          if(nx<minPX) minPX=nx;
+          if(nx>maxPX) maxPX=nx;
+        }
+      }
+      if(maxPX>0){
+        var neededW=maxPX+100;
+        if(minPX<40){ var shift=40-minPX; for(var li=0;li<NL;li++) for(var nk in NP[li]) NP[li][nk].x+=shift; neededW=maxPX+shift+100; }
+        if(neededW>VW) VW=neededW;
+      }
+
       // === Setup SVG — fixed size, scaled by transform wrapper ===
       svgEl.innerHTML='';
       svgEl.setAttribute('width', VW);
@@ -7883,7 +7898,7 @@
           }
         }
         regroupLevel(4, 3);
-        regroupLevel(5, 4);
+        regroupLevel(5, 4, 85);
       },
       afterDraw:function(svgEl, NP, LA, NL, VW){
         // Level 1 노드: 왼쪽 절반은 text-anchor:end(오른쪽 정렬→노드 왼쪽), 오른쪽 절반은 text-anchor:start(노드 오른쪽)
@@ -8109,8 +8124,12 @@
                  (l5Parts[1]==='가르침+배움'||l5Parts[1]==='가르침'||l5Parts[1]==='배움')){
                 l5List=['교육구조론(장상호){상식화}'];
               } else {
-                // 각 bracket을 개별 항목으로
-                l5List=l5Parts;
+                // 각 bracket 내 +로 연결된 항목도 분리
+                l5List=[];
+                for(var bp=0;bp<l5Parts.length;bp++){
+                  var bpItems=l5Parts[bp].split('+').map(function(s){return s.trim();}).filter(Boolean);
+                  for(var bpi=0;bpi<bpItems.length;bpi++) l5List.push(bpItems[bpi]);
+                }
               }
             } else {
               l5List=[l5Raw.replace(/[\[\]]/g,'').trim()];
