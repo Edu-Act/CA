@@ -2593,22 +2593,34 @@
       if (journalName && journalName.trim()) {
         var jName = journalName.trim();
         var jNameSafe = jName.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        // 학술지명 위치 찾기
-        var idx = safe.indexOf(jNameSafe);
-        if (idx !== -1) {
-          // 학술지명 뒤에 이어지는 ", 숫자" 패턴이 권(volume)
+        // 학술지명 뒤에 ", 숫자(호)" 패턴이 오는 정확한 위치를 찾기
+        var bestIdx = -1;
+        var searchFrom = 0;
+        while (true) {
+          var idx = safe.indexOf(jNameSafe, searchFrom);
+          if (idx === -1) break;
           var afterJournal = safe.substring(idx + jNameSafe.length);
-          var volMatch = afterJournal.match(/^(,\s*)(\d+)/);
+          // 학술지명 바로 뒤가 ", 숫자" 이면 정확한 매칭
+          if (/^,\s*\d/.test(afterJournal)) { bestIdx = idx; break; }
+          // 학술지명 바로 뒤가 ". " 또는 문장 끝이면 볼륨 없는 학술지명
+          if (/^[.,\s]/.test(afterJournal) || afterJournal.length === 0) {
+            if (bestIdx === -1) bestIdx = idx;
+          }
+          searchFrom = idx + 1;
+        }
+        // 아무 매칭도 없으면 첫 번째 출현 위치 사용
+        if (bestIdx === -1) bestIdx = safe.indexOf(jNameSafe);
+        if (bestIdx !== -1) {
+          var afterJ = safe.substring(bestIdx + jNameSafe.length);
+          var volMatch = afterJ.match(/^(,\s*)(\d+)/);
           if (volMatch) {
-            // 학술지명 + ", 권" 을 굵게
-            var before = safe.substring(0, idx);
+            var before = safe.substring(0, bestIdx);
             var boldPart = '<b>' + jNameSafe + volMatch[1] + volMatch[2] + '</b>';
-            var after = afterJournal.substring(volMatch[0].length);
+            var after = afterJ.substring(volMatch[0].length);
             return before + boldPart + after;
           } else {
-            // 권 번호가 없으면 학술지명만 굵게
-            var before = safe.substring(0, idx);
-            var after = safe.substring(idx + jNameSafe.length);
+            var before = safe.substring(0, bestIdx);
+            var after = safe.substring(bestIdx + jNameSafe.length);
             return before + '<b>' + jNameSafe + '</b>' + after;
           }
         }
@@ -5234,8 +5246,19 @@
       document.getElementById('topNoteField').value = newVal;
       document.getElementById('topNoteField').style.fontWeight = newVal ? '700' : '400';
       closeMeaningEdit();
-      if (allRowsCache[dataIndex]) allRowsCache[dataIndex].colJ = newVal;
+      // 직접 입력 = 텍스트이므로 수식 아님
+      if (allRowsCache[dataIndex]) {
+        allRowsCache[dataIndex].colJ = newVal;
+        allRowsCache[dataIndex]._colJ_isFormula = false;
+      }
       persistCache();
+      // 칩 아이콘을 텍스트(회색) 스타일로 즉시 갱신
+      var iconStyle = 'font-size:15px; vertical-align:middle; opacity:0.55;';
+      if (newVal) {
+        span.innerHTML = '<i class="ti ti-click" style="' + iconStyle + '"></i> ' + escapeHtml(newVal);
+      } else {
+        span.innerHTML = '<i class="ti ti-click" style="' + iconStyle + '"></i> ???';
+      }
       fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
