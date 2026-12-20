@@ -3870,9 +3870,12 @@
       var shouldFocusIa = _afterNextFocusIa;
       _afterNextFocusIa = false;
       if (!dataLoaded) return;
-      if (dataIndex < allRowsCache.length - 1) {
+      // 다음 유효한 행 찾기 (colA가 있는 행)
+      var nextIdx = dataIndex + 1;
+      while(nextIdx < allRowsCache.length && !String(allRowsCache[nextIdx].colA || '').trim()) nextIdx++;
+      if (nextIdx < allRowsCache.length) {
         checkUnsavedAndRun(function() {
-          dataIndex++;
+          dataIndex = nextIdx;
           displayCurrentRow();
           if (shouldFocusIa) {
             setTimeout(function() {
@@ -4833,18 +4836,22 @@
     // ── Navigation (캐시 기반, 즉시 반응) ──
     function navPrev() {
       if (!dataLoaded) return;
-      if (dataIndex > 0) {
+      var prevIdx = dataIndex - 1;
+      while(prevIdx >= 0 && !String(allRowsCache[prevIdx].colA || '').trim()) prevIdx--;
+      if (prevIdx >= 0) {
         checkUnsavedAndRun(function() {
-          dataIndex--;
+          dataIndex = prevIdx;
           displayCurrentRow();
         });
       }
     }
     function navNext() {
       if (!dataLoaded) return;
-      if (dataIndex < allRowsCache.length - 1) {
+      var nextIdx = dataIndex + 1;
+      while(nextIdx < allRowsCache.length && !String(allRowsCache[nextIdx].colA || '').trim()) nextIdx++;
+      if (nextIdx < allRowsCache.length) {
         checkUnsavedAndRun(function() {
-          dataIndex++;
+          dataIndex = nextIdx;
           displayCurrentRow();
         });
       } else {
