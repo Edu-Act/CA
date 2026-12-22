@@ -8385,10 +8385,11 @@
           if(!r) continue;
           var apa = String(r.colH || '').trim();
           var jnl = String(r.colB || '').trim();
-          if(apa) apaList.push({apa: apa, journal: jnl});
+          var colA = String(r.colA || '').trim();
+          if(apa) apaList.push({apa: apa, journal: jnl, no: colA});
         }
         if(apaList.length === 0) return;
-        apaList.sort(function(a,b){ return a.apa.localeCompare(b.apa); });
+        apaList.sort(function(a,b){ var na=parseInt(a.no)||0, nb=parseInt(b.no)||0; return na-nb; });
 
         // 세로 트리 렌더링 (줄기선 + 가지선 + 텍스트)
         var NS = 'http://www.w3.org/2000/svg';
@@ -8460,7 +8461,9 @@
           nt.setAttribute('y', itemY + 3);
           nt.setAttribute('text-anchor', 'start'); nt.setAttribute('font-size', '9');
           nt.setAttribute('fill', '#444');
-          var apaStr = apaList[ai].apa;
+          var noStr = apaList[ai].no;
+          var padNo = noStr ? (('000'+noStr).slice(-3)) : '???';
+          var apaStr = '{' + padNo + '} ' + apaList[ai].apa;
           var jnlStr = apaList[ai].journal;
           // 학술지명+권 볼드 처리
           var boldIdx = -1, boldEnd = -1;
