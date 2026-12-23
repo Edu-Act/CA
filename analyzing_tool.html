@@ -2265,6 +2265,20 @@
       var field2 = document.getElementById('aiModalField2');
       if (field2) field2.style.lineHeight = (_aiModalBaseLineH * scale).toFixed(2);
     }
+    // IA 모달에서 'a' → Apply, 'c' → Cancel
+    document.addEventListener('keydown', function(e) {
+      var overlay = document.getElementById('aiModalOverlay');
+      if (!overlay || !overlay.classList.contains('active')) return;
+      if (e.key !== 'a' && e.key !== 'A' && e.key !== 'c' && e.key !== 'C') return;
+      // 편집 가능한 요소에 포커스 중이면 무시
+      var tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.activeElement && document.activeElement.isContentEditable) return;
+      e.preventDefault();
+      if (e.key === 'a' || e.key === 'A') applyAiToSection();
+      else closeAiModal();
+    });
+
     function closeAiModal() {
       document.getElementById('aiModalOverlay').classList.remove('active');
       currentAiSection = null;
