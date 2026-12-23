@@ -1966,7 +1966,7 @@
   </div>
 
   <!-- AI 분석 결과 모달 -->
-  <div class="ai-modal-overlay" id="aiModalOverlay">
+  <div class="ai-modal-overlay" id="aiModalOverlay" tabindex="-1" style="outline:none;">
     <div class="ai-modal-box" id="aiModalBox" onclick="event.stopPropagation();">
       <div class="ai-modal-title" id="aiModalTitle" style="cursor:move; user-select:none;">AI 분석 결과</div>
       <div class="ai-modal-body" id="aiModalBody" style="flex:1; overflow-y:hidden; padding:0 4px; display:flex; flex-direction:column; min-height:0;">
@@ -2184,18 +2184,9 @@
       if (lhBtn2) lhBtn2.textContent = '↕ × 1.0';
 
       overlay.classList.add('active');
-      // 첫 번째 보이는 텍스트 박스에 포커스 (functioning은 field2 먼저)
+      // 포커스를 모달 자체에 (텍스트 박스가 아닌 곳)
       setTimeout(function() {
-        if (section === 'functioning') {
-          document.getElementById('aiModalField2').focus();
-        } else {
-          var f1row = document.getElementById('aiModalField1Row');
-          if (f1row && f1row.style.display !== 'none') {
-            document.getElementById('aiModalField1').focus();
-          } else {
-            document.getElementById('aiModalField2').focus();
-          }
-        }
+        overlay.focus();
       }, 150);
     }
 
