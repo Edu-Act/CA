@@ -6520,6 +6520,7 @@
           setTimeout(function() {
             _vizBuilt['journal'] = true;
             buildJournalPlot();
+            setTimeout(function(){ vizFitToView('journal'); }, 50);
             // 나머지 탭 버튼 모두 활성화
             for (var bi = 1; bi < buildOrder.length; bi++) {
               var btn = document.getElementById(tabBtnIds[buildOrder[bi]]);
@@ -6696,6 +6697,11 @@
           else if (tab === 'result') buildResultTable();
           else if (tab === 'apaalpha') buildApaAlphaList();
           if (buildPanel) buildPanel.style.visibility = '';
+          // 빌드 후 플롯 중앙 배치
+          var plotTabs = ['eduword','journal','refall','concept','catmeaning','treemap','confusing'];
+          if (plotTabs.indexOf(tab) !== -1) {
+            setTimeout(function(){ vizFitToView(tab); }, 50);
+          }
         }, 100);
       }
       // Track current SVG
@@ -6994,12 +7000,12 @@
       // Reset wrapper
       var wrapEl=svgEl.parentElement;
       if(wrapEl && wrapEl.classList.contains('viz-transform-wrapper')){
-        wrapEl.style.cssText='width:100%; height:100%; display:flex; align-items:center; justify-content:center; transform-origin:0 0;';
+        wrapEl.style.cssText='width:100%; height:100%; transform-origin:0 0;';
       }
       // Pan container
       var panCont = wrapEl ? wrapEl.parentElement : null;
       if(panCont && panCont.classList.contains('viz-pan-container')){
-        panCont.style.cssText='flex:1; display:flex; align-items:center; justify-content:center; overflow:hidden;';
+        panCont.style.cssText='flex:1; overflow:hidden; cursor:grab;';
       }
       // Panel
       var panel=svgEl.closest('[id^="vizPanel"]');
@@ -9974,16 +9980,9 @@
       if (svgW <= 0 || svgH <= 0 || containerW <= 0 || containerH <= 0) {
         vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 }; _applyInitScale(tab); _vizFitted[tab]=true; return;
       }
-      var scaleX = containerW / svgW;
-      var scaleY = containerH / svgH;
-      var fitScale = Math.min(scaleX, scaleY, 1); // 1 이하로만 축소, 확대는 하지 않음
-      fitScale = Math.max(0.1, fitScale); // 최소 0.1
-      // Center the SVG
-      var scaledW = svgW * fitScale;
-      var scaledH = svgH * fitScale;
-      var panX = (containerW - scaledW) / 2;
-      var panY = Math.max(0, (containerH - scaledH) / 2);
-      vizZoomState[tab] = { scale: fitScale, panX: panX, panY: panY };
+      // SVG는 width:100% + preserveAspectRatio로 자동 맞춤
+      // transform은 scale=1, pan=0으로 시작 (사용자가 zoom/pan 조작)
+      vizZoomState[tab] = { scale: 1, panX: 0, panY: 0 };
       _vizFitted[tab] = true;
       vizApplyTransform(tab);
       updateVizZoomLabel(tab);
