@@ -5147,11 +5147,13 @@
     }
     document.addEventListener('DOMContentLoaded', function() {
       var colBIn = document.getElementById('colBInput');
-      colBIn.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') { e.preventDefault(); finishEditColB(true); }
-        if (e.key === 'Escape') { finishEditColB(false); }
-      });
-      colBIn.addEventListener('blur', function() { finishEditColB(true); });
+      if(colBIn){
+        colBIn.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') { e.preventDefault(); finishEditColB(true); }
+          if (e.key === 'Escape') { finishEditColB(false); }
+        });
+        colBIn.addEventListener('blur', function() { finishEditColB(true); });
+      }
     });
 
     // ── 의미(J열) 칩 인라인 편집 ──
@@ -5304,7 +5306,11 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'saveField', row: currentRow, col: 24, value: newVal })
       }).then(function(r) { return r.json(); }).then(function(res) {
-        if (!res.success) showAlertModal('의미 저장 실패: ' + (res.message || ''));
+        if (res.success) {
+          updateResultLabel(res.colK);
+        } else {
+          showAlertModal('의미 저장 실패: ' + (res.message || ''));
+        }
       }).catch(function() {
         showAlertModal('의미 저장 중 오류가 발생했습니다.');
       });
@@ -6554,7 +6560,8 @@
       window.addEventListener('resize', function(){ alignNavButtons(); });
       // 분류 추가 팝오버 Enter 키
       ['1','2','3'].forEach(function(num) {
-        document.getElementById('catPopInput' + num).addEventListener('keydown', function(e) {
+        var cpInput = document.getElementById('catPopInput' + num);
+        if(cpInput) cpInput.addEventListener('keydown', function(e) {
           if (e.key === 'Enter') { e.preventDefault(); confirmPopover('cat' + num); }
         });
       });
