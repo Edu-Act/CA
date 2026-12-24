@@ -5512,6 +5512,75 @@
     function openSheet() { window.open('https://docs.google.com/spreadsheets/d/1cjLPZ13HsKBWOrLOrK3znGBHoAYUaO3HlSHmtLpAIPY/edit?gid=839042060#gid=839042060', '_blank'); }
     function openSheetAI() { var w=Math.round(1080*1.2),h=738; var left=Math.round((screen.width-w)/2); var top=Math.round((screen.height-h)/2); window.open('https://docs.google.com/spreadsheets/d/1q-4cSNmPKqZVpBBjmx4TcYd-W3PmAHJVOBqD8i1iv8o/edit?gid=0#gid=0', '_blank', 'width='+w+',height='+h+',left='+left+',top='+top+',scrollbars=yes,resizable=yes'); }
     function printPage() {
+      showPrintSelectModal();
+    }
+    function showPrintSelectModal() {
+      var d = allRowsCache[dataIndex];
+      if (!d) return;
+      // 모달이 이미 있으면 제거
+      var old = document.getElementById('printSelectOverlay');
+      if (old) old.remove();
+
+      // 3열 × 3행 배치, 기본 체크: referencing, functioning, institutional, meaning
+      var grid = [
+        [
+          { key: 'overview', label: '연구의 개요', has: !!(d.col_overview && String(d.col_overview).trim()), def: false },
+          { key: 'confusing', label: '혼동 여부', has: !!(d.colL && String(d.colL).trim()), def: false },
+          { key: 'eduword', label: '제시된 "교육적 00"', has: !!(d.colN && String(d.colN).trim()), def: false }
+        ],
+        [
+          { key: 'referencing', label: '참조 영역', has: !!(d.col_ref_cat1 && String(d.col_ref_cat1).trim()), def: true },
+          { key: 'functioning', label: '결과/기능', has: !!(d.colS && String(d.colS).trim()), def: true },
+          { key: 'institutional', label: '개념 有/無', has: !!(d.colO && String(d.colO).trim()), def: true }
+        ],
+        [
+          { key: 'meaning', label: 'meaning', has: !!(d.colG || d.colJ), def: true },
+          { key: 'note', label: '{Note} 메모', has: !!(String(d.col_memo_confusing||'').trim() || String(d.col_memo_institutional||'').trim() || String(d.col_memo_referencing||'').trim() || String(d.col_memo_functioning||'').trim()), def: false },
+          null
+        ]
+      ];
+
+      // 오른쪽 영역(form-panel) 기준 중앙, 위쪽
+      var _fp = document.querySelector('.form-panel');
+      var _fpR = _fp ? _fp.getBoundingClientRect() : {left:0,width:window.innerWidth,top:0,height:window.innerHeight};
+      var _mW = 460;
+      var _mL = Math.max(10, _fpR.left + (_fpR.width - _mW) / 2);
+      var _mT = Math.max(10, _fpR.top + _fpR.height * 0.2 - 70);
+      var html = '<div id="printSelectOverlay" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.15);z-index:99999;" onclick="if(event.target===this)this.remove();">';
+      html += '<div style="position:fixed;left:'+_mL+'px;top:'+_mT+'px;background:#fff;border-radius:12px;padding:24px 28px;min-width:460px;box-shadow:0 8px 32px rgba(0,0,0,0.25);" onclick="event.stopPropagation();">';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">';
+      html += '<div style="font-size:16px;font-weight:700;color:#333;">인쇄 항목 선택</div>';
+      html += '<div style="display:flex;gap:10px;">';
+      html += '<button onclick="document.getElementById(\'printSelectOverlay\').remove();" style="padding:7px 16px;border:1px solid #ddd;border-radius:8px;background:#f5f5f5;cursor:pointer;font-size:13px;">취소</button>';
+      html += '<button onclick="doPrintSelected();" style="padding:7px 16px;border:none;border-radius:8px;background:#4a7cdf;color:#fff;cursor:pointer;font-size:13px;font-weight:600;">인쇄</button>';
+      html += '</div></div>';
+      html += '<hr style="border:none;border-top:1px solid #eee;margin:12px 0 10px;">';
+      html += '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 16px;">';
+      for (var ri = 0; ri < grid.length; ri++) {
+        for (var ci = 0; ci < grid[ri].length; ci++) {
+          var s = grid[ri][ci];
+          if (!s) { html += '<div></div>'; continue; }
+          var disabled = !s.has;
+          var checked = s.has && s.def;
+          html += '<label style="display:flex;align-items:center;gap:6px;padding:5px 0;cursor:' + (disabled ? 'default' : 'pointer') + ';opacity:' + (disabled ? '0.35' : '1') + ';">';
+          html += '<input type="checkbox" data-print-key="' + s.key + '" ' + (checked ? 'checked' : '') + (disabled ? ' disabled' : '') + ' style="width:15px;height:15px;accent-color:#4a7cdf;">';
+          html += '<span style="font-size:13px;color:#444;">' + s.label + '</span>';
+          html += '</label>';
+        }
+      }
+      html += '</div></div></div>';
+      document.body.insertAdjacentHTML('beforeend', html);
+    }
+    function doPrintSelected() {
+      var checks = document.querySelectorAll('#printSelectOverlay input[data-print-key]');
+      var selected = {};
+      for (var i = 0; i < checks.length; i++) {
+        if (checks[i].checked) selected[checks[i].getAttribute('data-print-key')] = true;
+      }
+      document.getElementById('printSelectOverlay').remove();
+      executePrint(selected);
+    }
+    function executePrint(selected) {
       var d = allRowsCache[dataIndex];
       if (d) {
         // No. 세자리 숫자
@@ -5530,7 +5599,7 @@
         var reasonsHtml = '';
 
         // Section 0: 연구의 개요
-        if (d.col_overview && String(d.col_overview).trim()) {
+        if (selected.overview && d.col_overview && String(d.col_overview).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 연구의 개요</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_overview) + '</div>';
@@ -5538,7 +5607,7 @@
         }
 
         // Section eduword: 제시된 교육적 00 (연구의 개요 다음)
-        if (d.colN && String(d.colN).trim()) {
+        if (selected.eduword && d.colN && String(d.colN).trim()) {
           var eduTitle = (d.colG && String(d.colG).trim()) ? '제시된 "' + escapeHtml(d.colG) + '"' : '제시된 "교육적 00"';
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* ' + eduTitle + '</div>';
@@ -5547,7 +5616,7 @@
         }
 
         // Section 1: 교육≠교육학 / 교육=교육학
-        if (d.colL && String(d.colL).trim()) {
+        if (selected.confusing && d.colL && String(d.colL).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 혼동 여부: ' + escapeHtml(d.colL) + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colM || '') + '</div>';
@@ -5555,7 +5624,7 @@
         }
 
         // Section 3: 참조 영역 (R열=col_ref_cat1, S열=col_ref_cat2, T열=colQ, V열=colS)
-        if (d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
+        if (selected.referencing && d.col_ref_cat1 && String(d.col_ref_cat1).trim()) {
           var refTop = String(d.col_ref_cat1).trim();
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 참조 영역: ' + escapeHtml(refTop) + '</div>';
@@ -5623,7 +5692,7 @@
         }
 
         // Section 2: 결과/기능
-        if (d.colS && String(d.colS).trim()) {
+        if (selected.functioning && d.colS && String(d.colS).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 결과/기능: ' + escapeHtml(d.colS) + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.col_func_reason || '') + '</div>';
@@ -5631,7 +5700,7 @@
         }
 
         // Section 4: 개념 有/無
-        if (d.colO && String(d.colO).trim()) {
+        if (selected.institutional && d.colO && String(d.colO).trim()) {
           reasonsHtml += '<div class="print-reason-block">';
           reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
           reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
@@ -5640,7 +5709,7 @@
 
         // 문서 맨 마지막: "category" = 'meaning'
         var meaningVal = d.colJ || '';
-        if (category.trim() || meaningVal.trim()) {
+        if (selected.meaning && (category.trim() || meaningVal.trim())) {
           reasonsHtml += '<div class="print-footer-line">';
           reasonsHtml += '"' + escapeHtml(category) + '" = \'' + escapeHtml(meaningVal) + '\'';
           reasonsHtml += '</div>';
@@ -5651,7 +5720,7 @@
         var noteAL = String(d.col_memo_institutional || '').trim();
         var noteAM = String(d.col_memo_referencing || '').trim();
         var noteAN = String(d.col_memo_functioning || '').trim();
-        if (noteAK || noteAL || noteAM || noteAN) {
+        if (selected.note && (noteAK || noteAL || noteAM || noteAN)) {
           reasonsHtml += '<div style="margin-top:8em;"></div>';
           reasonsHtml += '<div style="font-weight:700; font-size:12px; margin-bottom:1em;">{Note}</div>';
           if (noteAK) reasonsHtml += '<div style="font-size:11px; margin-bottom:0.6em; white-space:pre-wrap;">' + escapeHtml(noteAK) + '</div>';
