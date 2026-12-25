@@ -3979,6 +3979,10 @@
         rl.style.background = '#ededed'; rl.style.color = '#888';
       }
     }
+    function showResultLabelSaving() {
+      var rl = document.querySelector('.result-label');
+      if (rl) { rl.textContent = 'Now Saving...'; rl.style.background = '#fff3cd'; rl.style.color = '#856404'; }
+    }
     function updateResultLabel(colK) {
       if (colK !== undefined && colK !== null) {
         var jStr = String(colK);
@@ -3993,6 +3997,7 @@
 
     // ── savePair: 모든 섹션의 저장을 통합 처리 ──
     function doSave(type) {
+      showResultLabelSaving();
       if (type === 'overview') {
         var textVal = document.getElementById('overviewTextField').value.trim();
         fetch(GAS_URL, {
@@ -4809,7 +4814,7 @@
         var colJChipEl = document.getElementById('colJChip');
         if (colJChipEl) colJChipEl.innerHTML = '<i class="ti ti-click" style="font-size:15px; vertical-align:middle; opacity:0.55;"></i> ???';
         var resultLabelEl = document.querySelector('.result-label');
-        if (resultLabelEl) resultLabelEl.textContent = '';
+        if (resultLabelEl) { resultLabelEl.textContent = 'Loading...'; resultLabelEl.style.background = '#e3e3e3'; resultLabelEl.style.color = '#888'; }
 
         fetch(GAS_URL + '?action=getAllData')
           .then(function(response) { return response.json(); })
@@ -5301,6 +5306,7 @@
       } else {
         span.innerHTML = '<i class="ti ti-click" style="' + iconStyle + '"></i> ???';
       }
+      showResultLabelSaving();
       fetch(GAS_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -5610,9 +5616,13 @@
         var noStr = String(d.colA || '');
         while (noStr.length < 3) noStr = '0' + noStr;
 
-        // 제목줄: {001} category
+        // 제목줄: {001} category = meaning
         var category = d.colG || '';
-        var titleParts = '{' + noStr + '} ' + category;
+        var meaningVal = d.colJ || '';
+        var titleParts = '{' + noStr + '} \'' + category + '\'';
+        if (selected.meaning && meaningVal.trim()) {
+          titleParts += ' = "' + meaningVal.trim() + '"';
+        }
         document.getElementById('printTitleLine').textContent = titleParts;
 
         // APA (학술지명+권 굵게, 내어쓰기)
@@ -5724,19 +5734,15 @@
 
         // Section 4: 개념 有/無
         if (selected.institutional && d.colO && String(d.colO).trim()) {
-          reasonsHtml += '<div class="print-reason-block">';
+          reasonsHtml += '<div class="print-reason-block" style="margin-bottom:0;">';
           reasonsHtml += '<div class="print-reason-title">* 개념 有/無: ' + escapeHtml(d.colO) + '</div>';
-          reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP || '') + '</div>';
+          if (d.colP && String(d.colP).trim()) {
+            reasonsHtml += '<div class="print-reason-text">' + escapeHtml(d.colP) + '</div>';
+          }
           reasonsHtml += '</div>';
         }
 
-        // 문서 맨 마지막: "category" = 'meaning'
-        var meaningVal = d.colJ || '';
-        if (selected.meaning && (category.trim() || meaningVal.trim())) {
-          reasonsHtml += '<div class="print-footer-line">';
-          reasonsHtml += '"' + escapeHtml(category) + '" = \'' + escapeHtml(meaningVal) + '\'';
-          reasonsHtml += '</div>';
-        }
+        // meaning은 제목줄에 표시되므로 하단 블록 생략
 
         // {Note} - AK~AN열 (메모) 내용이 하나라도 있으면 표시
         var noteAK = String(d.col_memo_confusing || '').trim();
