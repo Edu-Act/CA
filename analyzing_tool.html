@@ -1639,7 +1639,7 @@
               <span class="section-check" id="checkEduWord" style="display:none;">✓</span>
             </div>
           </div>
-          <button class="btn-ai-section" id="btnIaEduword" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('eduword');" disabled>IA</button><button class="btn-levelh-section" id="btnLevelHEduword" onclick="if(this.disabled){return;}event.stopPropagation(); cycleLevelH('eduword');" disabled>↕ 320</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('eduword');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
+          <button class="btn-ai-section" id="btnIaEduword" onclick="if(this.disabled){return;}event.stopPropagation(); showAiModal('eduword');" disabled>IA</button><button class="btn-zoom-section" id="btnZoomEduword" onclick="if(this.disabled){return;}event.stopPropagation(); cycleZoom('eduword');" disabled>× 1.0</button><button class="btn btn-save-section header-save" id="btnSaveEduword" onclick="if(this.disabled){return;}event.stopPropagation(); saveSection('eduword');" disabled>Save</button>
         </div>
         <div class="expand-body">
           <textarea class="form-textarea textarea-tall" id="eduwordTextField" placeholder="제시된 '교육적 00'을 입력하세요..." spellcheck="false"></textarea>
@@ -5667,17 +5667,13 @@
         if (selected.meaning && meaningVal.trim()) {
           var mVal = meaningVal.trim();
           var html = escapeHtml('{' + noStr + '} \'' + category + '\'') + ' =';
-          // meaning에서 첫 {xxx} 위치 찾기
+          // meaning에서 첫 {xxx} 앞까지만 표시 (참조 정보 제외)
           var firstBraceIdx = mVal.indexOf('{');
           if (firstBraceIdx > 0) {
-            // {xxx} 앞의 텍스트 (따옴표 부분) → = 옆 같은 줄
             var beforeBrace = mVal.substring(0, firstBraceIdx).trim();
-            var afterBrace = mVal.substring(firstBraceIdx).trim();
             html += '"' + escapeHtml(beforeBrace) + '"';
-            html += '<br>&nbsp;&nbsp;&nbsp;&nbsp;' + escapeHtml(afterBrace);
           } else if (firstBraceIdx === 0) {
-            // {xxx}로 시작 → 바로 다음 줄
-            html += '<br>&nbsp;&nbsp;&nbsp;&nbsp;' + escapeHtml(mVal);
+            // {xxx}로 시작 → meaning 표시 없음
           } else {
             // {xxx} 없음 → 전체를 따옴표로 감싸서 = 옆
             html += '"' + escapeHtml(mVal) + '"';
@@ -12055,10 +12051,26 @@
         e.preventDefault();
         var now = Date.now();
         if (now - lastMousedownTime < 350) {
-          // 더블클릭 — 초기 비율로 복원
+          // 더블클릭 — 오른쪽 패널 축소/복원 토글
           lastMousedownTime = 0;
-          pdfPanel.style.flex = '0 0 60%';
-          formPanel.style.flex = '1';
+          var isCollapsed = formPanel.dataset.collapsed === '1';
+          if (isCollapsed) {
+            // 복원: 이전 비율 또는 기본 60%
+            var prevPct = formPanel.dataset.prevPdfPct || '60';
+            pdfPanel.style.flex = '0 0 ' + prevPct + '%';
+            formPanel.style.flex = '1';
+            formPanel.dataset.collapsed = '0';
+            resizer.style.display = '';
+          } else {
+            // 축소: 현재 비율 저장 후 오른쪽 0%
+            var rect2 = container.getBoundingClientRect();
+            var curPct = (pdfPanel.getBoundingClientRect().width / rect2.width * 100).toFixed(1);
+            formPanel.dataset.prevPdfPct = curPct;
+            pdfPanel.style.flex = '0 0 100%';
+            formPanel.style.flex = '0 0 0%';
+            formPanel.style.overflow = 'hidden';
+            formPanel.dataset.collapsed = '1';
+          }
           var active = getActiveSection();
           if (active) setTimeout(function() { adjustTextareaHeight(active); }, 50);
           setTimeout(adjustMeaningChipWidth, 50);
