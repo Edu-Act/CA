@@ -355,7 +355,7 @@
         // IndexedDB에 데이터 캐시 저장
         try {
           await idbSet('allRowsCache', dataResult.rows);
-          await idbSet('cacheVersion', 'v8_newColStructure');
+          await idbSet('cacheVersion', 'v9_meaningAiFix');
           sessionStorage.setItem('dataLoaded', 'true');
         } catch (storageErr) {
           console.warn('IndexedDB 캐시 저장 실패:', storageErr);

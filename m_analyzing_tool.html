@@ -1363,6 +1363,7 @@
             </label>
           </div>
         </div>
+        <span id="colKChip" style="flex-shrink:0; font-size:11px; font-weight:600; color:#555; background:#e8e8e8; padding:3px 8px; border-radius:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; display:none;"></span>
         <button class="btn btn-save-section header-save" id="btnLoad" style="flex-shrink:0; min-width:60px; background:#4a7cdf; border-color:#4a7cdf; color:#fff;" onclick="event.stopPropagation(); loadPdf();">Read</button>
       </div>
       <div class="expand-body" id="apaExpandBody" style="display:none; padding:6px 10px 36px; max-height:30vh; overflow-y:auto;">
@@ -1564,8 +1565,8 @@
       </div>
 
       <!-- 모든 섹션 닫기 버튼 -->
-      <div style="padding:8px 0 20px;">
-        <button id="btnCloseAllSections" onclick="closeAllSectionsAndScrollTop()" style="display:none; width:100%; padding:10px 0; border:1px solid #ccc; border-radius:8px; background:#f5f5f5; color:#666; font-size:13px; font-weight:600; cursor:pointer;">▲ 모든 섹션 닫기</button>
+      <div style="padding:8px 0 60px;">
+        <button id="btnCloseAllSections" onclick="closeAllSectionsAndScrollTop()" style="display:none; width:100%; padding:16px 0; border:1px solid #ccc; border-radius:8px; background:#f5f5f5; color:#666; font-size:15px; font-weight:600; cursor:pointer;">▲ 모든 섹션 닫기</button>
       </div>
 
       </div><!-- /analysisContent -->
@@ -2330,7 +2331,8 @@
         setTimeout(function(){
           var sb=document.getElementById(_saveBtnId); if(sb)sb.focus();
           autoResizeTextarea(_appliedSection2);
-        }, 100);
+          scrollSectionToTop(_appliedSection2);
+        }, 150);
         return;
       }
 
@@ -2481,7 +2483,8 @@
       setTimeout(function(){
         var sb=document.getElementById(_saveBtnId2); if(sb)sb.focus();
         autoResizeTextarea(_appliedSection);
-      }, 100);
+        scrollSectionToTop(_appliedSection);
+      }, 150);
     }
 
     // PDF 패널 가운데 + 위쪽에 모달 배치
@@ -2761,6 +2764,15 @@
       if (section === 'functioning') updateFuncChip();
       // 텍스트박스 높이를 PDF viewer 경계에 맞춰 즉시 조절
       updateCloseAllBtnVisibility();
+    }
+
+    function scrollSectionToTop(section) {
+      var el = getSectionEl(section);
+      if (!el) return;
+      var topBar = document.getElementById('topBar');
+      var topBarH = topBar ? topBar.offsetHeight : 0;
+      var rect = el.getBoundingClientRect();
+      window.scrollBy({ top: rect.top - topBarH, behavior: 'smooth' });
     }
 
     function adjustMeaningChipWidth() {
@@ -5679,15 +5691,47 @@
       var num = String(d.colA || '').trim();
       var author = String(d.colD || '').trim();
       var year = String(d.colE || '').trim();
-      var journal = String(d.colB || '').trim();
-      var cat = String(d.colG || '').trim();
-      var parts = [];
-      var prefix = num ? (num.padStart(3, '0') + '-') : '';
-      if (author) parts.push(prefix + author + (year ? '(' + year + ')' : ''));
-      else if (prefix) parts.push(prefix);
-      if (journal) parts.push(journal);
-      if (cat) parts.push(cat);
-      el.textContent = parts.join(' / ') || '(연구물 정보)';
+      var prefix = num ? ('{' + num.padStart(3, '0') + '} ') : '';
+      var authorPart = author ? (author + (year ? '(' + year + ')' : '')) : '';
+      var text = prefix + authorPart;
+      // 모든 섹션 저장 완료 여부 확인
+      var allDone = true;
+      allSections.forEach(function(sec) { if (isSectionEmpty(sec)) allDone = false; });
+      var dM = allRowsCache[dataIndex];
+      var meaningDone = !!(dM.colJ && String(dM.colJ).trim() && !dM._colJ_isFormula);
+      if (!meaningDone) allDone = false;
+      el.textContent = text || '(연구물 정보)';
+      // K열 칩 업데이트
+      var colKChip = document.getElementById('colKChip');
+      if (colKChip) {
+        var colK = String(d.colK || '').trim();
+        if (colK) {
+          var chipText = colK;
+          if (colK.indexOf('Analyzed') !== -1) chipText = 'Analyzed';
+          else if (colK.indexOf('Ready') !== -1) chipText = 'Ready';
+          colKChip.textContent = chipText;
+          colKChip.style.display = '';
+          var isLarge = allDone || chipText === 'Ready';
+          colKChip.style.fontSize = isLarge ? '13px' : '11px';
+          colKChip.style.background = allDone ? '#c8e6c9' : '#e8e8e8';
+          colKChip.style.color = allDone ? '#2e7d32' : '#555';
+          if (isLarge) {
+            var readBtn = document.getElementById('btnLoad');
+            if (readBtn) {
+              var h = readBtn.offsetHeight;
+              colKChip.style.height = h + 'px';
+              colKChip.style.lineHeight = h + 'px';
+              colKChip.style.padding = '0 10px';
+            }
+          } else {
+            colKChip.style.height = '';
+            colKChip.style.lineHeight = '';
+            colKChip.style.padding = '3px 8px';
+          }
+        } else {
+          colKChip.style.display = 'none';
+        }
+      }
     }
 
     // ── AI Migrate 모달 ──
