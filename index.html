@@ -391,7 +391,9 @@
             document.getElementById('step6Text').textContent = '분석 페이지로 이동 중...';
             setStepState(6, 'done');
             btnLabel.textContent = '이동 중...';
-            window.location.href = 'analyzing_tool.html?email=' + encodeURIComponent(email);
+            var isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            var targetPage = isMobile ? 'm_analyzing_tool.html' : 'analyzing_tool.html';
+            window.location.href = targetPage + '?email=' + encodeURIComponent(email);
           }
         }, 1000);
 
