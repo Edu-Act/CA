@@ -2065,10 +2065,19 @@
       var lhBtn2 = document.getElementById('btnLineHAiModal');
       if (lhBtn2) lhBtn2.textContent = '↕ × 1.0';
 
+      // 스크롤 위치 초기화
+      var f2Reset = document.getElementById('aiModalField2');
+      if (f2Reset) f2Reset.scrollTop = 0;
+      var f1Reset = document.getElementById('aiModalField1');
+      if (f1Reset) f1Reset.scrollTop = 0;
+      var bodyReset = document.getElementById('aiModalBody');
+      if (bodyReset) bodyReset.scrollTop = 0;
+
       overlay.classList.add('active');
       // field2 높이를 직접 계산: 모달 높이 - (타이틀 + field1 + field2라벨 + 버튼) = 나머지
       setTimeout(function() {
         _resizeAiModalField2();
+        if (f2Reset) f2Reset.scrollTop = 0;
         overlay.focus();
       }, 50);
     }
@@ -6436,7 +6445,34 @@
       // Open 버튼으로 전환
       updateAllSectionButtons();
       updateCloseAllBtnVisibility();
+      markSavedSectionHeaders();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      // K열 값 서버에서 새로 가져와서 상태 칩 업데이트
+      if (currentRow && currentRow >= 2) {
+        var colKChip = document.getElementById('colKChip');
+        if (colKChip) {
+          colKChip.textContent = 'Loading...';
+          colKChip.style.display = '';
+          colKChip.style.background = '#fff3e0';
+          colKChip.style.color = '#e65100';
+          colKChip.style.fontSize = '13px';
+          colKChip.style.height = '30px';
+          colKChip.style.lineHeight = '30px';
+          colKChip.style.padding = '0 10px';
+          colKChip.style.borderRadius = '6px';
+        }
+        fetch(GAS_URL + '?action=getColK&row=' + currentRow)
+          .then(function(r) { return r.json(); })
+          .then(function(res) {
+            if (res.success) {
+              updateResultLabel(res.colK);
+              if (typeof updateApaSummary === 'function') updateApaSummary();
+            }
+          })
+          .catch(function() {
+            if (colKChip) { colKChip.textContent = '오류'; colKChip.style.background = '#ffcdd2'; colKChip.style.color = '#c62828'; }
+          });
+      }
     }
 
     // 하나라도 열린 섹션이 있으면 닫기 버튼 표시
