@@ -480,6 +480,7 @@
       overflow: visible;
       transition: box-shadow 0.2s;
       flex-shrink: 0;
+      margin-top: 3px;
     }
 
     .expand-section.active {
@@ -1364,7 +1365,7 @@
           </div>
         </div>
         <span id="colKChip" style="flex-shrink:0; font-size:11px; font-weight:600; color:#555; background:#e8e8e8; padding:3px 8px; border-radius:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; display:none;"></span>
-        <button class="btn btn-save-section header-save" id="btnLoad" style="flex-shrink:0; min-width:60px; background:#4a7cdf; border-color:#4a7cdf; color:#fff;" onclick="event.stopPropagation(); loadPdf();">Read</button>
+        <button id="btnLoad" style="flex-shrink:0; font-size:13px; font-weight:600; color:#555; background:#e8e8e8; padding:7px 12px; border-radius:6px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; height:30px;" onclick="event.stopPropagation(); loadPdf();"><i class="ti ti-file-description" style="font-size:16px;"></i></button>
       </div>
       <div class="expand-body" id="apaExpandBody" style="display:none; padding:6px 10px 36px; max-height:30vh; overflow-y:auto;">
         <div id="apaDisplay" style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; font-weight:400; font-size:15px; color:#000; white-space:pre-wrap; word-break:break-word; line-height:1.75; user-select:text; text-align:justify;"></div>
@@ -1395,8 +1396,8 @@
         <div class="expand-header" onclick="toggleSectionExpand('overview')">
           <div class="header-content">
             <div class="header-check-items">
-              <label id="overviewLabel" style="font-size:14px; font-weight:600; color:#555; cursor:pointer; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleSectionExpand('overview');if(_waitingTabToIa){var ib=document.getElementById(_waitingTabToIa);if(ib)ib.disabled=false;}}">
-                <i class="ti ti-file-description" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
+              <label id="overviewLabel" style="cursor:pointer; outline:none;" onkeydown="if(event.key==='Enter'){event.preventDefault();toggleSectionExpand('overview');if(_waitingTabToIa){var ib=document.getElementById(_waitingTabToIa);if(ib)ib.disabled=false;}}">
+                <i class="ti ti-clipboard-text" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
                 연구의 개요
               </label>
               <span class="section-check" id="checkOverview" style="display:none;">✓</span>
@@ -1542,11 +1543,11 @@
       </div>
 
       <!-- ⑥ 교육적 접근? (meaning) -->
-      <div class="expand-section section-meaning" id="sectionMeaning" style="margin-top:2px;">
+      <div class="expand-section section-meaning" id="sectionMeaning">
         <div class="expand-header" onclick="toggleMeaningSection()">
           <div class="header-content">
             <div class="header-check-items">
-              <label style="font-size:14px; font-weight:600; color:#555; cursor:pointer;">
+              <label style="cursor:pointer;">
                 <i class="ti ti-bulb" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
                 교육적 접근?
               </label>
@@ -1565,7 +1566,7 @@
       </div>
 
       <!-- 모든 섹션 닫기 버튼 -->
-      <div style="padding:8px 0 60px;">
+      <div style="padding:8px 0 100vh;">
         <button id="btnCloseAllSections" onclick="closeAllSectionsAndScrollTop()" style="display:none; width:100%; padding:16px 0; border:1px solid #ccc; border-radius:8px; background:#f5f5f5; color:#666; font-size:15px; font-weight:600; cursor:pointer;">▲ 모든 섹션 닫기</button>
       </div>
 
@@ -5711,23 +5712,13 @@
           else if (colK.indexOf('Ready') !== -1) chipText = 'Ready';
           colKChip.textContent = chipText;
           colKChip.style.display = '';
-          var isLarge = allDone || chipText === 'Ready';
-          colKChip.style.fontSize = isLarge ? '13px' : '11px';
+          colKChip.style.fontSize = '13px';
           colKChip.style.background = allDone ? '#c8e6c9' : '#e8e8e8';
           colKChip.style.color = allDone ? '#2e7d32' : '#555';
-          if (isLarge) {
-            var readBtn = document.getElementById('btnLoad');
-            if (readBtn) {
-              var h = readBtn.offsetHeight;
-              colKChip.style.height = h + 'px';
-              colKChip.style.lineHeight = h + 'px';
-              colKChip.style.padding = '0 10px';
-            }
-          } else {
-            colKChip.style.height = '';
-            colKChip.style.lineHeight = '';
-            colKChip.style.padding = '3px 8px';
-          }
+          colKChip.style.height = '30px';
+          colKChip.style.lineHeight = '30px';
+          colKChip.style.padding = '0 10px';
+          colKChip.style.borderRadius = '6px';
         } else {
           colKChip.style.display = 'none';
         }
