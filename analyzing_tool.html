@@ -5444,6 +5444,24 @@
           applyFuncEdit();
         }
       });
+      // S 키 → 활성 섹션 Save (텍스트 입력 중이 아닐 때)
+      document.addEventListener('keydown', function(e) {
+        if (e.key !== 's' && e.key !== 'S') return;
+        var tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (document.activeElement && document.activeElement.isContentEditable) return;
+        // 모달이 열려있으면 무시
+        var aiOverlay = document.getElementById('aiModalOverlay');
+        if (aiOverlay && aiOverlay.classList.contains('active')) return;
+        var active = getActiveSection();
+        if (!active) return;
+        var btnId = 'btnSave' + active.charAt(0).toUpperCase() + active.slice(1);
+        var btn = document.getElementById(btnId);
+        if (btn && !btn.disabled) {
+          e.preventDefault();
+          saveSection(active);
+        }
+      });
     })();
 
     // ── 기능 편집 모달 ──
@@ -5775,15 +5793,15 @@
         [
           { key: 'overview', label: '연구의 개요', has: !!(d.col_overview && String(d.col_overview).trim()), def: false },
           { key: 'confusing', label: '혼동 여부', has: !!(d.colL && String(d.colL).trim()), def: false },
-          { key: 'eduword', label: '제도적 개념화', has: !!(d.colN && String(d.colN).trim()), def: false }
+          { key: 'eduword', label: '제도적 개념화', has: !!(d.colN && String(d.colN).trim()), def: true }
         ],
         [
-          { key: 'referencing', label: '참조 영역', has: !!(d.colP && String(d.colP).trim()), def: false },
-          { key: 'functioning', label: '결과/기능', has: !!(d.colR && String(d.colR).trim()), def: false },
-          { key: 'institutional', label: '개념 有/無', has: !!(d.col_meaning_yn && String(d.col_meaning_yn).trim()), def: true }
+          { key: 'referencing', label: '참조 영역', has: !!(d.colP && String(d.colP).trim()), def: true },
+          { key: 'functioning', label: '결과/기능', has: !!(d.colR && String(d.colR).trim()), def: true },
+          { key: 'institutional', label: '개념 有/無', has: !!(d.col_meaning_yn && String(d.col_meaning_yn).trim()), def: false }
         ],
         [
-          { key: 'meaning', label: 'meaning', has: !!(d.colG || d.colJ), def: true },
+          { key: 'meaning', label: 'meaning', has: !!(d.colG || d.colJ), def: false },
           { key: 'note', label: '{Note} 메모', has: !!(String(d.col_memo_confusing||'').trim() || String(d.col_memo_institutional||'').trim() || String(d.col_memo_referencing||'').trim() || String(d.col_memo_functioning||'').trim()), def: false },
           null
         ]
