@@ -1547,9 +1547,9 @@
         <div class="expand-header" onclick="toggleMeaningSection()">
           <div class="header-content">
             <div class="header-check-items">
-              <label style="cursor:pointer;">
+              <label id="meaningLabel" style="cursor:pointer;">
                 <i class="ti ti-bulb" style="font-size:16px; vertical-align:middle; margin-right:4px;"></i>
-                교육적 접근?
+                <span id="meaningLabelText">교육적 접근?</span>
               </label>
               <span class="section-check" id="checkMeaning" style="display:none;">✓</span>
             </div>
@@ -4572,8 +4572,13 @@
       markSavedSectionHeaders();
       // IA 버튼 활성/비활성 갱신
       updateIaButtonStates();
-      // APA 요약 + meaning 텍스트 업데이트
+      // APA 요약 + meaning 헤더 + 텍스트 업데이트
       if (typeof updateApaSummary === 'function') updateApaSummary();
+      var mLabelText = document.getElementById('meaningLabelText');
+      if (mLabelText) {
+        var sheetH = String(d.colG || '').trim();
+        mLabelText.textContent = sheetH ? (sheetH + '?') : '교육적 접근?';
+      }
       var mtf = document.getElementById('meaningTextField');
       if (mtf) {
         var meaningVal = (d.colJ && String(d.colJ).trim()) ? d.colJ : (d.col_meaning_ai || '');
