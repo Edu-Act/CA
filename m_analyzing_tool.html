@@ -14,7 +14,7 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       background-color: #f0f2f5;
       color: #333;
-      font-size: 14px;
+      font-size: 16.5px;
       display: block;
     }
 
@@ -40,16 +40,16 @@
       font-weight: 600;
       color: #555;
       min-width: 36px;
-      font-size: 13px;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
     .top-bar input[type="text"] {
-      height: 30px;
+      height: 34px;
       padding: 0 10px;
       border: 1px solid #ccc;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 15px;
       background: #fafbfc;
       transition: border-color 0.2s;
       flex: 1;
@@ -94,11 +94,11 @@
 
     /* ── Buttons ── */
     .btn {
-      height: 30px;
+      height: 34px;
       padding: 5px 14px;
       border: none;
       border-radius: 5px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -130,7 +130,7 @@
       background: #4a7cdf;
       color: #fff;
       padding: 7px 16px;
-      font-size: 13px;
+      font-size: 15px;
     }
     .btn-save-section:hover:not(:disabled) { background: #3a65c0; }
     .btn-ai-section {
@@ -138,7 +138,7 @@
       color: #5a9e62;
       border: 1px solid #c8e6c9;
       padding: 7px 12px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       border-radius: 6px;
       cursor: pointer;
@@ -217,7 +217,7 @@
       color: #555;
       border: 1px solid #ccc;
       padding: 4px 7px;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
       border-radius: 5px;
       cursor: pointer;
@@ -252,7 +252,7 @@
       z-index: 10001;
     }
     .nav-confirm-msg {
-      font-size: 14px;
+      font-size: 16px;
       color: #333;
       margin-bottom: 20px;
       line-height: 1.6;
@@ -267,7 +267,7 @@
       padding: 8px 18px;
       border: none;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: background 0.2s;
@@ -309,7 +309,7 @@
       border-bottom: 1px solid #e8e8e8;
     }
     .ai-modal-value {
-      font-size: 14px;
+      font-size: 16.5px;
       color: #222;
       background: #f8f9fa;
       border: 1px solid #e0e0e0;
@@ -423,42 +423,10 @@
       gap: 4px;
       overflow: visible;
       padding: 0 2px;
-      container-type: inline-size;
-      container-name: formPanel;
       min-width: 130px;
     }
 
-    @container formPanel (max-width: 320px) {
-
-      .expand-header { padding: 6px 8px; font-size: 12px; gap: 6px; }
-      .expand-header input[type="radio"] { width: 14px; height: 14px; }
-      .expand-header .header-content { gap: 6px; font-size: 12px; }
-      .expand-header .header-content label { font-size: 12px; }
-      .section-check { font-size: 13px !important; }
-      .btn-save-section { font-size: 11px; padding: 4px 10px; }
-      .btn-zoom-section { font-size: 10px; padding: 4px 6px; min-width: 36px; }
-      .form-textarea { font-size: 12px; padding: 6px 10px; }
-      .expand-body { font-size: 12px; }
-      .expand-body select { font-size: 11px; }
-      .expand-body .cat-row label { font-size: 11px; }
-      .expand-body .cat-row button { font-size: 11px; padding: 4px 8px; }
-    }
-
-    @container formPanel (max-width: 200px) {
-
-      .expand-header { padding: 4px 6px; font-size: 10px; gap: 4px; }
-      .expand-header input[type="radio"] { width: 12px; height: 12px; }
-      .expand-header .header-content { gap: 4px; font-size: 10px; }
-      .expand-header .header-content label { font-size: 10px; }
-      .section-check { font-size: 11px !important; }
-      .btn-save-section { font-size: 9px; padding: 3px 6px; }
-      .btn-zoom-section { font-size: 8px; padding: 3px 4px; min-width: 30px; }
-      .form-textarea { font-size: 10px; padding: 4px 8px; }
-      .expand-body { font-size: 10px; }
-      .expand-body select { font-size: 9px; }
-      .expand-body .cat-row label { font-size: 9px; }
-      .expand-body .cat-row button { font-size: 9px; padding: 3px 6px; }
-    }
+    /* container queries 제거됨 — 모바일 전용 */
 
     .form-panel::-webkit-scrollbar { display: none; }
     .form-panel { scrollbar-width: none; -ms-overflow-style: none; }
@@ -519,9 +487,16 @@
       align-items: center;
       gap: 1ch;
       padding: 12px 10px;
-      font-size: 14px;
+      font-size: 17px !important;
       font-weight: 500;
       user-select: none;
+    }
+    .expand-header label,
+    .expand-header .header-content,
+    .expand-header .header-content label,
+    .expand-header .header-check-items,
+    .expand-header .header-check-items label {
+      font-size: 17px !important;
     }
 
     .expand-header input[type="radio"] {
@@ -758,7 +733,7 @@
       border: none;
       border-top: 1px solid #e0e0e0;
       padding: 10px 16px;
-      font-size: 15px;
+      font-size: 17.5px;
       font-family: inherit;
       resize: none;
       background: #fafbfc;
@@ -1228,6 +1203,8 @@
     </div>
   </div>
 
+  <!-- PDF 모달은 JS로 동적 생성 -->
+
   <!-- ── 로그아웃 확인 모달 ── -->
   <div class="modal-overlay" id="logoutModal">
     <div class="modal-box" style="min-width: 380px;">
@@ -1344,28 +1321,23 @@
     <input type="text" id="apaUrlField" style="display:none;" />
     <input type="text" id="colJChipInput" class="chip" style="display:none; border:1px solid #e0a854; outline:none; font-size:13px; padding:3px 8px; min-width:60px; background:#fff8ef;" />
     <span class="result-label" style="display:none;"></span>
-    <!-- 1행: << + Concept Analyzer ▼ + >> -->
-    <div class="top-row" style="gap:0; align-items:center; padding:4px 0;">
-      <button id="btnPrev" style="width:114px; min-width:114px; height:36px; font-size:28px; padding:0; border-radius:8px; background:transparent; border:none; color:#4a7cdf; cursor:pointer; font-weight:300; display:flex; align-items:center; justify-content:center; line-height:1;" onclick="navPrev()">‹</button>
-      <div style="flex:1; text-align:center; cursor:pointer;" onclick="event.stopPropagation(); toggleMobileMenu();">
-        <span id="titleText" style="font-size:16px; font-weight:800; color:#333; letter-spacing:0.3px;">Concept Analyzer</span>
-        <span id="btnMenu" style="font-size:12px; color:#888; padding:2px 4px; vertical-align:middle;">▼</span>
-      </div>
-      <button id="btnNext" style="width:114px; min-width:114px; height:36px; font-size:28px; padding:0; border-radius:8px; background:transparent; border:none; color:#4a7cdf; cursor:pointer; font-weight:300; display:flex; align-items:center; justify-content:center; line-height:1;" onclick="navNext()">›</button>
-    </div>
     <input type="text" class="nav-input" id="navLabel" value="No." style="display:none;" />
+    <span id="titleText" style="display:none;">Concept Analyzer</span>
     <!-- APA 섹션 (헤더 고정 영역) -->
-    <div class="expand-section" id="sectionApa" style="margin-top:4px; border:1px solid transparent; border-radius:8px;">
-      <div class="expand-header" onclick="toggleApaSection()" style="background:#f0f0f0; padding:6px 10px;">
-        <div class="header-content" style="overflow:hidden; min-width:0;">
+    <div class="expand-section" id="sectionApa" style="margin-top:0; border:1px solid transparent; border-radius:8px;">
+      <div class="expand-header" onclick="toggleApaSection()" style="background:#f0f0f0; padding:6px 0;">
+        <button id="btnPrev" style="flex-shrink:0; width:75px; height:45px; font-size:26px; padding:0; border-radius:6px 0 0 6px; background:#e8e8e8; border:none; color:#4a7cdf; cursor:pointer; font-weight:300; display:flex; align-items:center; justify-content:center; line-height:1;" onclick="event.stopPropagation(); navPrev();">‹</button>
+        <div class="header-content" style="overflow:hidden; min-width:0; flex:1; padding:0 4px;">
           <div class="header-check-items" style="overflow:hidden; min-width:0;">
-            <label id="apaHeaderLabel" style="font-size:15px; font-weight:700; color:#333; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; outline:none;">
+            <label id="apaHeaderLabel" style="font-size:17px; font-weight:700; color:#333; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:block; outline:none;">
               <span id="apaSummaryText"></span>
             </label>
           </div>
         </div>
         <span id="colKChip" style="flex-shrink:0; font-size:11px; font-weight:600; color:#555; background:#e8e8e8; padding:3px 8px; border-radius:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px; display:none;"></span>
-        <button id="btnLoad" style="flex-shrink:0; font-size:13px; font-weight:600; color:#555; background:#e8e8e8; padding:7px 12px; border-radius:6px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; height:30px;" onclick="event.stopPropagation(); loadPdf();"><i class="ti ti-file-description" style="font-size:16px;"></i></button>
+        <button id="btnLoad" style="flex-shrink:0; font-size:16.5px; font-weight:600; color:#555; background:#e8e8e8; padding:7px 12px; border-radius:6px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px; height:45px;" onclick="event.stopPropagation(); loadPdf();"><i class="ti ti-file-description" style="font-size:20px;"></i></button>
+        <button id="btnMenu" style="flex-shrink:0; font-size:16.5px; font-weight:600; color:#555; background:#e8e8e8; padding:7px 12px; border-radius:6px; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; height:45px;" onclick="event.stopPropagation(); toggleMobileMenu();">☰</button>
+        <button id="btnNext" style="flex-shrink:0; width:75px; height:45px; font-size:26px; padding:0; border-radius:0 6px 6px 0; background:#e8e8e8; border:none; color:#4a7cdf; cursor:pointer; font-weight:300; display:flex; align-items:center; justify-content:center; line-height:1;" onclick="event.stopPropagation(); navNext();">›</button>
       </div>
       <div class="expand-body" id="apaExpandBody" style="display:none; padding:6px 10px 36px; max-height:30vh; overflow-y:auto;">
         <div id="apaDisplay" style="font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; font-weight:400; font-size:15px; color:#000; white-space:pre-wrap; word-break:break-word; line-height:1.75; user-select:text; text-align:justify;"></div>
@@ -1374,10 +1346,10 @@
   </div>
 
   <!-- 모바일 메뉴 드롭다운 (body 직속) -->
-  <div id="mobileMenuDropdown" style="display:none; position:fixed; background:#fff; border:1px solid #ddd; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,0.2); z-index:99999; flex-direction:row;">
-    <button onclick="reloadData(); closeMobileMenu();" style="flex:none; text-align:center; padding:10px 16px; border:none; background:none; font-size:15px; font-weight:500; cursor:pointer; border-right:1px solid #eee; white-space:nowrap;">Reload</button>
-    <button onclick="printPage(); closeMobileMenu();" style="flex:none; text-align:center; padding:10px 16px; border:none; background:none; font-size:15px; font-weight:500; cursor:pointer; border-right:1px solid #eee; white-space:nowrap;">Print</button>
-    <button onclick="confirmLogout(); closeMobileMenu();" style="flex:none; text-align:center; padding:10px 16px; border:none; background:none; font-size:15px; font-weight:500; cursor:pointer; color:#c0392b; white-space:nowrap;">Log-out</button>
+  <div id="mobileMenuDropdown" style="display:none; position:fixed; background:#fff; border:1px solid #ddd; border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.2); z-index:99999; flex-direction:row; right:6px;">
+    <button onclick="reloadData(); closeMobileMenu();" style="flex:none; text-align:center; padding:14px 20px; border:none; background:none; font-size:17px; font-weight:600; cursor:pointer; border-right:1px solid #eee; white-space:nowrap;">Reload</button>
+    <button onclick="printPage(); closeMobileMenu();" style="flex:none; text-align:center; padding:14px 20px; border:none; background:none; font-size:17px; font-weight:600; cursor:pointer; border-right:1px solid #eee; white-space:nowrap;">Print</button>
+    <button onclick="confirmLogout(); closeMobileMenu();" style="flex:none; text-align:center; padding:14px 20px; border:none; background:none; font-size:17px; font-weight:600; cursor:pointer; color:#c0392b; white-space:nowrap;">Log-out</button>
   </div>
 
   <!-- ── Main Content ── -->
@@ -1518,7 +1490,7 @@
         </div>
         <div class="expand-body">
           <div id="funcDropdownGroup" style="display:none; margin-bottom:2px; margin-top:10px;">
-            <textarea id="funcChipLabel" readonly spellcheck="false" onclick="event.stopPropagation(); event.preventDefault(); this.removeAttribute('readonly'); this.style.background='#fff'; this.focus();" onblur="this.setAttribute('readonly',''); this.style.background='#fff';" style="width:100%; box-sizing:border-box; background:#fff; border:none; padding:10px 16px; font-size:15px; font-weight:600; font-family:inherit; color:inherit; resize:none; outline:none; min-height:28px; line-height:1.75; text-align:justify; overflow-y:hidden;" rows="1"></textarea>
+            <textarea id="funcChipLabel" readonly spellcheck="false" onclick="event.stopPropagation(); event.preventDefault(); this.removeAttribute('readonly'); this.style.background='#fff'; this.focus();" onblur="this.setAttribute('readonly',''); this.style.background='#fff';" style="width:100%; box-sizing:border-box; background:#fff; border:none; padding:10px 16px; font-size:17.5px; font-weight:600; font-family:inherit; color:inherit; resize:none; outline:none; min-height:28px; line-height:1.75; text-align:justify; overflow-y:hidden;" rows="1"></textarea>
             <select id="funcDropdown" onchange="updateSaveButtonState('functioning'); updateFuncChip();" style="display:none;"><option value="" disabled selected>결과 혹은 기능 선택</option></select>
           </div>
           <textarea class="form-textarea textarea-tall" id="functioningTextField" placeholder="" spellcheck="false"></textarea>
@@ -1561,7 +1533,7 @@
             <span class="chip" id="colJChip" style="display:none;"><i class="ti ti-click"></i> ???</span>
             <input type="text" id="colJChipInput" style="display:none;" />
           </div>
-          <textarea class="form-textarea" id="meaningTextField" placeholder="" spellcheck="false" style="font-size:15px; font-weight:600; overflow:hidden; resize:none; min-height:36px;" oninput="autoResizeMeaningTextField()"></textarea>
+          <textarea class="form-textarea" id="meaningTextField" placeholder="" spellcheck="false" style="font-size:17.5px; font-weight:600; overflow:hidden; resize:none; min-height:36px;" oninput="autoResizeMeaningTextField()"></textarea>
         </div>
       </div>
 
@@ -1785,7 +1757,7 @@
         <div id="aiModalField1Row">
           <div id="aiModalField1Label" style="display:none;"></div>
           <div id="aiModalField1Wrapper" style="display:flex; gap:6px; margin-bottom:6px;">
-            <div class="ai-modal-value ai-judgment" id="aiModalField1" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14.5px; flex:1; outline:none; letter-spacing:0.6px;">-</div>
+            <div class="ai-modal-value ai-judgment" id="aiModalField1" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:16.5px; flex:1; outline:none; letter-spacing:0.6px;">-</div>
             <div id="aiModalExtra1" style="display:none; flex:1; min-width:0;">
               <div class="ai-modal-value ai-judgment" id="aiModalExtraField1" contenteditable="true" spellcheck="false" style="min-height:24px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14.5px; color:#666; outline:none; letter-spacing:0.6px;">-</div>
             </div>
@@ -1800,7 +1772,7 @@
         </div>
         <div id="aiModalField2Row" style="flex:1 1 0; display:flex; flex-direction:column; min-height:0; overflow:hidden;">
           <div id="aiModalField2Label" style="display:none;"></div>
-          <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalField2" contenteditable="true" spellcheck="false" style="overflow-y:auto; white-space:pre-wrap; font-size:14.5px; margin-bottom:0; letter-spacing:0.3px; line-height:2.0; outline:none; padding-right:10px;">-</div>
+          <div class="ai-modal-value ai-reason with-scrollbar" id="aiModalField2" contenteditable="true" spellcheck="false" style="overflow-y:auto; white-space:pre-wrap; font-size:16.5px; margin-bottom:0; letter-spacing:0.3px; line-height:2.0; outline:none; padding-right:10px;">-</div>
         </div>
       </div>
       <div class="ai-modal-bottom-btns">
@@ -2142,7 +2114,7 @@
     })();
 
     // AI 모달 텍스트 줌
-    var _aiModalBaseFontSize = 14.5;    // AI 모달 줄간격
+    var _aiModalBaseFontSize = 16.5;    // AI 모달 줄간격
     var _aiModalBaseLineH = 2.0;    // IA 모달에서 'a' → Apply, 'c' → Cancel
     document.addEventListener('keydown', function(e) {
       var overlay = document.getElementById('aiModalOverlay');
@@ -4145,7 +4117,7 @@
     }
 
     function loadPdf() {
-      const url = document.getElementById('pdfUrlField').value.trim();
+      var url = document.getElementById('pdfUrlField').value.trim();
       if (!url) {
         showAlertModal('PDF URL이 입력되지 않았습니다.');
         return;
@@ -4156,14 +4128,12 @@
         showAlertModal('유효하지 않은 URL 형식입니다.');
         return;
       }
-      // 모바일: PDF를 새 탭에서 열기
       var loadUrl = url;
       var driveMatch = url.match(/drive\.google\.com\/file\/d\/([^\/]+)/);
       if (driveMatch) {
-        // 모바일에서는 /view가 적합 (/preview는 iframe용)
         loadUrl = 'https://drive.google.com/file/d/' + driveMatch[1] + '/view';
       }
-      // 팝업 차단 방지: a 태그 클릭으로 열기
+      // 새 탭에서 열기
       var a = document.createElement('a');
       a.href = loadUrl;
       a.target = '_blank';
@@ -5726,11 +5696,11 @@
           else if (colK.indexOf('Ready') !== -1) chipText = 'Ready';
           colKChip.textContent = chipText;
           colKChip.style.display = '';
-          colKChip.style.fontSize = '13px';
+          colKChip.style.fontSize = '16.5px';
           colKChip.style.background = allDone ? '#c8e6c9' : '#e8e8e8';
           colKChip.style.color = allDone ? '#2e7d32' : '#555';
-          colKChip.style.height = '30px';
-          colKChip.style.lineHeight = '30px';
+          colKChip.style.height = '45px';
+          colKChip.style.lineHeight = '45px';
           colKChip.style.padding = '0 10px';
           colKChip.style.borderRadius = '6px';
         } else {
@@ -6400,19 +6370,18 @@
       var dd = document.getElementById('mobileMenuDropdown');
       if (!dd) return;
       if (dd.style.display === 'none') {
-        var titleEl = document.getElementById('titleText');
-        if (titleEl) {
-          var rect = titleEl.getBoundingClientRect();
-          var centerX = rect.left + rect.width / 2;
-          dd.style.top = (rect.bottom + 8) + 'px';
+        var nextBtn = document.getElementById('btnNext');
+        var menuBtn = document.getElementById('btnMenu');
+        var anchorBtn = nextBtn || menuBtn;
+        if (anchorBtn) {
+          var rect = anchorBtn.getBoundingClientRect();
+          var menuRect = menuBtn ? menuBtn.getBoundingClientRect() : rect;
+          dd.style.top = (menuRect.bottom + 4) + 'px';
           dd.style.left = '';
-          dd.style.right = '';
           dd.style.width = 'auto';
           dd.style.minWidth = 'auto';
-          // 위치 설정 후 너비 계산하여 중앙 배치
           dd.style.display = 'flex';
-          var ddW = dd.offsetWidth;
-          dd.style.left = Math.max(8, centerX - ddW / 2) + 'px';
+          dd.style.right = (window.innerWidth - rect.right) + 'px';
           return;
         }
         dd.style.display = 'flex';
@@ -6460,9 +6429,9 @@
           colKChip.style.display = '';
           colKChip.style.background = '#fff3e0';
           colKChip.style.color = '#e65100';
-          colKChip.style.fontSize = '13px';
-          colKChip.style.height = '30px';
-          colKChip.style.lineHeight = '30px';
+          colKChip.style.fontSize = '16.5px';
+          colKChip.style.height = '45px';
+          colKChip.style.lineHeight = '45px';
           colKChip.style.padding = '0 10px';
           colKChip.style.borderRadius = '6px';
         }
@@ -6659,6 +6628,20 @@
           if (e.key === 'Enter') { e.preventDefault(); confirmPopover('cat' + num); }
         });
       });
+
+      // ── 30분 무입력 시 자동 로그아웃 ──
+      var _autoLogoutTimer = null;
+      var AUTO_LOGOUT_MS = 30 * 60 * 1000; // 30분
+      function resetAutoLogoutTimer() {
+        if (_autoLogoutTimer) clearTimeout(_autoLogoutTimer);
+        _autoLogoutTimer = setTimeout(function() {
+          performLogout();
+        }, AUTO_LOGOUT_MS);
+      }
+      ['click','touchstart','keydown','scroll','mousemove'].forEach(function(evt) {
+        document.addEventListener(evt, resetAutoLogoutTimer, { passive: true });
+      });
+      resetAutoLogoutTimer();
 
     });
 
