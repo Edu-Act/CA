@@ -6629,17 +6629,25 @@
         });
       });
 
-      // ── 30분 무입력 시 자동 로그아웃 ──
-      var _autoLogoutTimer = null;
-      var AUTO_LOGOUT_MS = 30 * 60 * 1000; // 30분
+      // ── 15분 무입력 시 자동 로그아웃 (슬립 대응) ──
+      var AUTO_LOGOUT_MS = 15 * 60 * 1000; // 15분
+      var _lastActivityTime = Date.now();
       function resetAutoLogoutTimer() {
-        if (_autoLogoutTimer) clearTimeout(_autoLogoutTimer);
-        _autoLogoutTimer = setTimeout(function() {
+        _lastActivityTime = Date.now();
+      }
+      function checkAutoLogout() {
+        if (Date.now() - _lastActivityTime >= AUTO_LOGOUT_MS) {
           performLogout();
-        }, AUTO_LOGOUT_MS);
+        }
       }
       ['click','touchstart','keydown','scroll','mousemove'].forEach(function(evt) {
         document.addEventListener(evt, resetAutoLogoutTimer, { passive: true });
+      });
+      // 주기적 체크 (1분마다)
+      setInterval(checkAutoLogout, 60 * 1000);
+      // 화면 복귀 시 즉시 체크
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) checkAutoLogout();
       });
       resetAutoLogoutTimer();
 
